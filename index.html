@@ -6630,7 +6630,7 @@ function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, root, logoSrc } 
     if (!state.searchQuery.trim()) state.preSearchId = state.selectedId;
     state.searchQuery = q;
     searchClear.hidden = false;
-    const found = findMatches(t).slice(0, 5);
+    const found = findMatches(t);
     state.searchMatchIds = found.map((s) => s.id);
     if (found.length) {
       state.selectedId = found[0].id;
@@ -6712,20 +6712,13 @@ function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, root, logoSrc } 
   }
 
   function pagedRows(list, from) {
-    const shown = list.slice(0, state.listLimit);
-    const wrap = h('div', { class: 'od-rows' }, shown.map((s) => slotRow(s, {
+    const wrap = h('div', { class: 'od-rows' }, list.map((s) => slotRow(s, {
       selected: s.id === state.selectedId,
       meta: `${walkFt(s.id).toFixed(1)} ft`,
       onClick: () => { soundFX.click(); openSlot(s.id, { from }); },
     })));
     const out = [wrap];
     if (!list.length) out.push(h('div', { class: 'od-empty' }, 'All clear'));
-    if (list.length > shown.length) {
-      out.push(h('button', {
-        type: 'button', class: 'od-more-btn',
-        onClick: () => { soundFX.click(); state.listLimit += 5; render(); },
-      }, 'Show more'));
-    }
     return out;
   }
 
@@ -6943,9 +6936,8 @@ function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, root, logoSrc } 
       return list;
     }
     const items = s.items || [];
-    const shown = state.itemsAll ? items : items.slice(0, 5);
     const exact = s.tracking === 'exact' || s.tracking === 'raw_stock';
-    for (const item of shown) {
+    for (const item of items) {
       const row = h('div', { class: 'od-item' }, h('span', { class: 'od-item-name', title: item.name }, item.name));
       if (exact) {
         const q = item.qty ?? 0;
@@ -6982,14 +6974,7 @@ function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, root, logoSrc } 
       list.append(row);
     }
     if (!items.length) list.append(h('div', { class: 'od-item' }, h('span', { class: 'od-item-meta' }, 'Empty')));
-    const wrap = h('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px' } }, list);
-    if (items.length > 5) {
-      wrap.append(h('button', {
-        type: 'button', class: 'od-more-btn',
-        onClick: () => { soundFX.click(); state.itemsAll = !state.itemsAll; render(); },
-      }, state.itemsAll ? 'Show less' : `Show all ${items.length}`));
-    }
-    return wrap;
+    return list;
   }
 
   function screenCleanup() {
