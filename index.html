@@ -641,11 +641,6 @@ const FIXTURES = [
     x: 5.2, z: 4.8, rotY: -Math.PI * 0.78, w: 2.8, d: 1.5, h: 3.2, y: 0,
     color: '#3a3f47', editable: true, tiers: 3,
   },
-  {
-    id: 'KIOSK', name: 'Base Station Kiosk — YOU ARE HERE', type: 'kiosk',
-    x: -1.2, z: 5.6, rotY: Math.PI, w: 1.8, d: 1.2, h: 4.6, y: 0,
-    color: '#111827', editable: true,
-  },
 ];
 
 // ---------------------------------------------------------------------------
@@ -1915,11 +1910,19 @@ function searchSlots(query) {
  * plus 1.5 ft of clearance; the walk blends straight-line and aisle (Manhattan) distance.
  */
 function computeWalkDistanceFt(fixtureId, slotWorldPos) {
-  const kiosk = getFixture('KIOSK');
-  if (!kiosk) return 0;
   const facing = (f) => ({ x: Math.sin(f.rotY), z: Math.cos(f.rotY) });
-  const kn = facing(kiosk);
-  const start = { x: kiosk.x + kn.x * (kiosk.d / 2 + 1.0), z: kiosk.z + kn.z * (kiosk.d / 2 + 1.0) };
+  const kiosk = getFixture('KIOSK');
+  let start;
+  if (kiosk) {
+    const kn = facing(kiosk);
+    start = { x: kiosk.x + kn.x * (kiosk.d / 2 + 1.0), z: kiosk.z + kn.z * (kiosk.d / 2 + 1.0) };
+  } else {
+    const om = getFixture('OMEGA-CASE');
+    if (!om) return 0;
+    const on = facing(om);
+    const ot = { x: Math.cos(om.rotY), z: -Math.sin(om.rotY) };
+    start = { x: om.x + ot.x * 1.72 + on.x * (om.d / 2 + 1.25), z: om.z + ot.z * 1.72 + on.z * (om.d / 2 + 1.25) };
+  }
 
   const fx = getFixture(fixtureId);
   let target;
@@ -1983,7 +1986,6 @@ const DEFAULT_FIXTURES = [
   { id: 'KENNEDY-2', name: 'Kennedy 2 (Mechanical)', type: 'tool_chest', x: 8.0, z: 2.4, rotY: -Math.PI / 2, w: 2.4, d: 1.5, h: 4.6, color: '#1d4ed8', editable: true },
   { id: 'OVERHEAD-STOCK', name: 'Overhead Stock Rack', type: 'stock_rack', x: 8.1, z: 1.05, rotY: -Math.PI / 2, w: 6.2, d: 1.3, h: 2, color: '#ea580c', editable: true },
   { id: 'HW-CART', name: 'Hardware Cart', type: 'cart', x: 5.2, z: 4.8, rotY: -Math.PI * 0.78, w: 2.8, d: 1.5, h: 3.2, color: '#ca8a04', editable: true },
-  { id: 'KIOSK', name: 'Base Station Kiosk', type: 'kiosk', x: -1.2, z: 5.6, rotY: Math.PI, w: 1.8, d: 1.2, h: 4.6, color: '#0ea5e9', editable: true },
 ];
 
 const ROOM = { x0: -11.5, x1: 9.5, z0: -6.0, z1: 7.5 };
@@ -2875,8 +2877,11 @@ function standPoint(fx, slot) {
 }
 
 function kioskPoint(fixtures) {
-  const k = getFixtures(fixtures).find((f) => f.id === 'KIOSK' || f.type === 'kiosk');
-  return k ? standPoint(k) : { x: -1.2, z: 4.3 };
+  const fxs = getFixtures(fixtures);
+  const k = fxs.find((f) => f.id === 'KIOSK' || f.type === 'kiosk');
+  if (k) return standPoint(k);
+  const om = fxs.find((f) => f.id === 'OMEGA-CASE');
+  return om ? localToWorld(om, 1.72, om.d / 2 + 1.15) : { x: 5.6, z: -1.7 };
 }
 
 function pointForTarget(id, { fixtures, slots, getSlotPosition }) {
@@ -3027,6 +3032,7 @@ function build(container, st) {
       [-1, 1].forEach((k) => g.append(sv('line', { x1: (k * fx.w) / 6, y1: -fx.d / 2, x2: (k * fx.w) / 6, y2: fx.d / 2, class: 'uiw-fx-div' })));
     }
     if (fx.id === 'KIOSK' || fx.type === 'kiosk') g.append(sv('rect', { x: -fx.w / 2 + 0.25, y: fx.d / 2 - 0.3, width: fx.w - 0.5, height: 0.16, class: 'uiw-fx-screen' }));
+    if (fx.id === 'OMEGA-CASE') g.append(sv('rect', { x: 0.96, y: 0.12, width: 1.52, height: 0.22, rx: 0.05, class: 'uiw-fx-screen' }));
     placeGroup(g, fx);
     fxLayer.append(g);
     groups.set(fx.id, g);
@@ -3906,7 +3912,6 @@ const DEFAULT_FIXTURES = [
   { id: 'KENNEDY-2', name: 'Kennedy 2', type: 'kennedy', x: 8.0, z: 2.4, rotY: -Math.PI / 2, w: 2.4, d: 1.5, h: 4.6 },
   { id: 'OVERHEAD-STOCK', name: 'Overhead Stock Rack', type: 'stock', x: 8.1, z: 1.05, rotY: -Math.PI / 2, w: 6.2, d: 1.3, h: 2.0 },
   { id: 'HW-CART', name: 'Hardware Cart', type: 'cart', x: 5.2, z: 4.8, rotY: -Math.PI * 0.78, w: 2.8, d: 1.5, h: 3.2 },
-  { id: 'KIOSK', name: 'Shop Base Station', type: 'kiosk', x: -1.2, z: 5.6, rotY: Math.PI, w: 1.8, d: 1.2, h: 4.6 },
 ];
 
 const RACK_BAYS = {
@@ -4305,6 +4310,33 @@ function makeTextureKit(maxAniso, theme = 'default') {
         fitFont(g, sub, w - (sx + mw + 64) - 40, 54, 400, LEXEND); g.fillText(sub, sx + mw + 64, h / 2 + 3);
       }));
     },
+    keyboard() {
+      return cached('keyboard', () => canvasTex(384, 144, (g, w, h) => {
+        g.fillStyle = '#1b232c'; g.fillRect(0, 0, w, h);
+        const rows = [
+          [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.8],
+          [1.4, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.4],
+          [1.7, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2.1],
+          [2.1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2.7],
+          [1.3, 1.3, 1.3, 6.2, 1.2, 1.2, 1.1, 1.2],
+        ];
+        const pad = 10, gap = 4, rh = (h - pad * 2 - gap * 4) / 5;
+        rows.forEach((row, r) => {
+          const total = row.reduce((a, b) => a + b, 0);
+          const unit = (w - pad * 2 - gap * (row.length - 1)) / total;
+          let x = pad;
+          const y = pad + r * (rh + gap);
+          row.forEach((kw, c) => {
+            const kwPx = kw * unit;
+            const isEsc = r === 0 && c === 0;
+            const isEnter = r === 2 && c === row.length - 1;
+            g.fillStyle = isEsc ? '#5AC7DA' : isEnter ? '#1C8EA6' : (c === 0 || c === row.length - 1 ? '#334155' : '#e8f4f8');
+            rr(g, x, y, kwPx, rh, 3); g.fill();
+            x += kwPx + gap;
+          });
+        });
+      }));
+    },
     battery(id) {
       return cached('bat:' + id, () => canvasTex(128, 224, (g, w, h) => {
         g.fillStyle = '#26282c'; g.fillRect(0, 0, w, h);
@@ -4671,6 +4703,9 @@ function createStorageRoom3D({ canvas, stageWrap, overlayLayer, fixtures = [], s
   const LED_IDLE = new THREE.Color(0x1d222b);
   const strips = [];
   function makeStrip(parent, length, count, x, y, z) {
+    if (BLUEPRINT) {
+      return { group: new THREE.Group(), inst: null, count, length, xs: [], effects: [], selSeg: null, dirty: false };
+    }
     const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g);
     box(g, length + 0.05, 0.034, 0.03, P.alu, 0, 0, -0.014).userData.noShadow = true;
     const inst = new THREE.InstancedMesh(ledGeo, new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }), count);
@@ -5145,15 +5180,55 @@ function createStorageRoom3D({ canvas, stageWrap, overlayLayer, fixtures = [], s
   function buildBench(parent) {
     const top = box(parent, OM.W - 0.14, 0.16, OM.D - 0.08, P.maple, 0, 0, 0);
     void top;
-    // red cordless drill resting at the back-right of the bench
-    const d = new THREE.Group(); d.position.set(2.45, 0.08, -0.75); d.rotation.y = 0.6; parent.add(d);
+    // red cordless drill resting at the back-left of the bench
+    const d = new THREE.Group(); d.position.set(-2.42, 0.08, -0.68); d.rotation.y = -0.5; parent.add(d);
     cyl(d, 0.09, 0.42, P.mRed, 0, 0.42, 0, 'z', 14);
     cyl(d, 0.04, 0.16, P.chrome, 0, 0.42, 0.28, 'z', 10);
     box(d, 0.12, 0.3, 0.14, P.black, 0, 0.22, -0.08);
     box(d, 0.2, 0.12, 0.28, P.mRed, 0, 0.06, -0.06);
-    // bench vise
+    // bench vise on front-left corner
     box(parent, 0.4, 0.18, 0.3, P.steelDark, -2.6, 0.17, 1.0);
     box(parent, 0.36, 0.14, 0.06, P.aluDark, -2.6, 0.2, 1.18);
+
+    // ---- Base Station Computer inserted on the RIGHT side of the Omega Case bench ----
+    const desk = new THREE.Group();
+    desk.position.set(1.72, 0.08, 0);
+    parent.add(desk);
+
+    // Soft slate desk mat
+    rbox(desk, 1.88, 0.016, 0.78, P.steelDark, 0.06, 0.008, 0.62, 0.01);
+
+    // Monitor stand (brushed aluminum base + angled neck) sitting clear in front of hutch
+    rbox(desk, 0.56, 0.03, 0.36, P.alu, 0, 0.015, 0.14, 0.012);
+    const neck = box(desk, 0.14, 0.34, 0.06, P.aluDark, 0, 0.18, 0.08);
+    neck.rotation.x = 0.14;
+
+    // Widescreen monitor panel facing +Z
+    const mon = new THREE.Group();
+    mon.position.set(0, 0.62, 0.14);
+    mon.rotation.x = -0.08;
+    desk.add(mon);
+    rbox(mon, 1.54, 0.90, 0.065, P.black, 0, 0, 0, 0.025);
+    box(mon, 1.48, 0.04, 0.01, P.steelDark, 0, -0.43, 0.032);
+    labelPlane(mon, TX.screen(), 1.44, 0.80, 0, 0.015, 0.036, 0, { emissive: BLUEPRINT ? 0.85 : 1.15 });
+
+    // Compact mechanical keyboard (with procedural keycap rows)
+    const kb = new THREE.Group();
+    kb.position.set(-0.18, 0.04, 0.68);
+    kb.rotation.x = 0.09;
+    desk.add(kb);
+    rbox(kb, 1.06, 0.042, 0.36, P.plasticDark, 0, 0, 0, 0.012);
+    const kbTop = mesh(kb, planeGeo(1.00, 0.32), M({ map: TX.keyboard(), roughness: 0.55 }), 0, 0.023, 0);
+    kbTop.rotation.x = -Math.PI / 2;
+
+    // Wireless mouse + scroll wheel on right side of keyboard
+    const mouse = new THREE.Group();
+    mouse.position.set(0.64, 0.04, 0.70);
+    mouse.rotation.y = -0.08;
+    desk.add(mouse);
+    rbox(mouse, 0.17, 0.052, 0.27, P.plasticDark, 0, 0, 0, 0.024);
+    rbox(mouse, 0.15, 0.02, 0.11, P.aluDark, 0, 0.024, -0.06, 0.01);
+    cyl(mouse, 0.015, 0.03, P.tagBlue, 0, 0.032, -0.05, 'x', 10);
   }
   function buildPacks(parent, h) {
     const blocks = [[0.8, 0], [0.7, 0.85], [0.55, 1.6]];
@@ -5327,32 +5402,21 @@ function createStorageRoom3D({ canvas, stageWrap, overlayLayer, fixtures = [], s
     husky.strip = makeStrip(g, 2.5, 26, 0, 5.82, 0.84);
   }
 
-  // ================================================================ SHOP BASE STATION KIOSK
-  const KIOSK_RING_LOCAL = new V3(0, 0.025, -1.3);
+  // ================================================================ BASE STATION FLOOR MARKER (Front-Right of Omega Bench)
+  const KIOSK_RING_LOCAL = new V3(1.72, 0.025, OM.D / 2 + 1.25);
   const kiosk = { ring: null, ring2: null };
   {
-    const g = fixtureRecs.get('KIOSK').group;
-    contactShadow(g, 1.9, 1.5, 0.5);
-    rbox(g, 1.4, 0.08, 1.0, P.steelDark, 0, 0.04, 0, 0.03);
-    box(g, 0.34, 3.4, 0.28, P.aluDark, 0, 1.78, 0.05);
-    box(g, 1.5, 0.06, 0.7, P.steelDark, 0, 3.32, -0.25);
-    box(g, 1.1, 0.04, 0.36, P.black, -0.08, 3.37, -0.33);
-    box(g, 0.14, 0.08, 0.22, P.mRed, 0.6, 3.39, -0.3);
-    const mon = new THREE.Group(); mon.position.set(0, 4.08, -0.02); mon.rotation.x = 0.12; g.add(mon);
-    rbox(mon, 1.75, 1.08, 0.09, P.black, 0, 0, 0, 0.03);
-    labelPlane(mon, TX.screen(), 1.64, 1.025, 0, 0, -0.047, Math.PI, { emissive: BLUEPRINT ? 0.95 : 1.25 });
-    box(g, 0.2, 0.5, 0.12, P.aluDark, 0, 3.75, 0.06);
-    // floor marker
+    const g = omega.group;
     const ringMat = new THREE.MeshBasicMaterial({ color: BLUEPRINT ? BP.ink : COL.select, transparent: true, opacity: 0.85, depthWrite: false, toneMapped: false, blending: GLOW_BLEND });
-    const ring = new THREE.Mesh(new THREE.RingGeometry(0.72, 0.84, 64), ringMat);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.72, 64), ringMat);
     ring.rotation.x = -Math.PI / 2; ring.position.copy(KIOSK_RING_LOCAL); ring.userData.noShadow = true; g.add(ring);
     const ring2Mat = ringMat.clone(); if (BLUEPRINT) ring2Mat.color.set(BP.deep);
-    const ring2 = new THREE.Mesh(new THREE.RingGeometry(0.88, 0.92, 64), ring2Mat);
+    const ring2 = new THREE.Mesh(new THREE.RingGeometry(0.76, 0.80, 64), ring2Mat);
     ring2.rotation.x = -Math.PI / 2; ring2.position.copy(KIOSK_RING_LOCAL); ring2.userData.noShadow = true; g.add(ring2);
-    const disk = new THREE.Mesh(new THREE.CircleGeometry(0.72, 48), new THREE.MeshBasicMaterial({ color: BLUEPRINT ? BP.ink : COL.select, transparent: true, opacity: 0.12, depthWrite: false, toneMapped: false, blending: THREE.NormalBlending }));
+    const disk = new THREE.Mesh(new THREE.CircleGeometry(0.62, 48), new THREE.MeshBasicMaterial({ color: BLUEPRINT ? BP.ink : COL.select, transparent: true, opacity: 0.11, depthWrite: false, toneMapped: false, blending: THREE.NormalBlending }));
     disk.rotation.x = -Math.PI / 2; disk.position.copy(KIOSK_RING_LOCAL); disk.position.y = 0.02; g.add(disk);
-    const yah = new THREE.Mesh(planeGeo(1.9, 0.594), new THREE.MeshBasicMaterial({ map: TX.youAreHere(), transparent: true, depthWrite: false, toneMapped: false }));
-    yah.rotation.set(-Math.PI / 2, 0, Math.PI); yah.position.set(1.95, 0.03, KIOSK_RING_LOCAL.z); g.add(yah);
+    const yah = new THREE.Mesh(planeGeo(1.7, 0.53), new THREE.MeshBasicMaterial({ map: TX.youAreHere(), transparent: true, depthWrite: false, toneMapped: false }));
+    yah.rotation.set(-Math.PI / 2, 0, 0); yah.position.set(KIOSK_RING_LOCAL.x, 0.03, KIOSK_RING_LOCAL.z + 1.02); g.add(yah);
     kiosk.ring = ring; kiosk.ring2 = ring2;
   }
 
@@ -5673,8 +5737,8 @@ function createStorageRoom3D({ canvas, stageWrap, overlayLayer, fixtures = [], s
     const movers = [...recs.values()].filter((r) => r.mover);
     const outs = movers.filter((r) => isCheckedOut(r.slot)).sort((a, b) => a.id.localeCompare(b.id));
     outs.forEach((r, i) => {
-      const col = i % 4, layer = Math.floor(i / 4);
-      r.mover.bench.set(-2.13 + col * 1.42, OM.benchTop + r.size.y / 2 + 0.01 + layer * 0.56, 0.5);
+      const col = i % 2, layer = Math.floor(i / 2);
+      r.mover.bench.set(-2.05 + col * 1.46, OM.benchTop + r.size.y / 2 + 0.01 + layer * 0.54, 0.45);
     });
     for (const r of movers) {
       const out = isCheckedOut(r.slot);
@@ -5694,9 +5758,8 @@ function createStorageRoom3D({ canvas, stageWrap, overlayLayer, fixtures = [], s
     return out.normalize();
   }
   function kioskFloorPoint(out = new V3()) {
-    const fr = fixtureRecs.get('KIOSK');
-    fr.group.updateWorldMatrix(true, false);
-    return out.copy(KIOSK_RING_LOCAL).applyMatrix4(fr.group.matrixWorld).setY(0.06);
+    omega.group.updateWorldMatrix(true, false);
+    return out.copy(KIOSK_RING_LOCAL).applyMatrix4(omega.group.matrixWorld).setY(0.06);
   }
   function clampFloor(v) { v.x = clamp(v.x, ROOM.x0 + 0.5, ROOM.x1 - 0.5); v.z = clamp(v.z, ROOM.z0 + 0.5, ROOM.z1 - 0.4); return v; }
   function routeGeom(rec) {
@@ -5708,10 +5771,9 @@ function createStorageRoom3D({ canvas, stageWrap, overlayLayer, fixtures = [], s
     return { p, f, end, approach };
   }
   function kioskSidePoint(towardX) {
-    const fr = fixtureRecs.get('KIOSK');
-    const k = fr.group.position;
-    const side = Math.sign(towardX - k.x) || 1;
-    return clampFloor(new V3(k.x + side * 1.35, 0.06, k.z));
+    const start = kioskFloorPoint(new V3());
+    const dx = Math.abs(towardX - start.x);
+    return clampFloor(new V3(start.x + Math.sign(towardX - start.x) * Math.min(1.4, dx * 0.35), 0.06, start.z + 1.35));
   }
   function floorCurveFor(points) {
     const pts = [];
@@ -5991,7 +6053,7 @@ function createStorageRoom3D({ canvas, stageWrap, overlayLayer, fixtures = [], s
       case 'kennedy': { const a = fixturePose('KENNEDY-1'), b = fixturePose('KENNEDY-2'); const tgt = a.p.clone().add(b.p).multiplyScalar(0.5).setY(3.4); return [tgt.clone().addScaledVector(a.f, 9).add(new V3(0, 2.8, 1.2)), tgt]; }
       case 'cart_stock': { const a = fixturePose('HW-CART').p, b = fixturePose('OVERHEAD-STOCK').p; const tgt = a.clone().lerp(b, 0.5).setY(3.8); return [tgt.clone().add(new V3(-7.5, 2.2, 3.2)), tgt]; }
       case 'top_down': return [new V3(-0.8, 27, 1.4), new V3(-0.8, 0, 0.9)];
-      case 'kiosk_pov': { const k = kioskFloorPoint(); const { f } = fixturePose('KIOSK'); return [k.clone().setY(5.3), k.clone().addScaledVector(f, 7).setY(2.8)]; }
+      case 'kiosk_pov': { const k = kioskFloorPoint(); const { f } = fixturePose('OMEGA-CASE'); return [k.clone().setY(5.3), k.clone().addScaledVector(f, 7).setY(2.8)]; }
       case 'room_iso': default: return [new V3(-3.5, 14.5, 17.5), new V3(-0.8, 2.0, -0.2)];
     }
   }
@@ -6764,24 +6826,14 @@ function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, root, logoSrc } 
       h('span', { class: 'od-bar-title grow' }, s.title || s.label || s.id),
       h('span', { class: 'od-bar-meta', 'data-dist': '' }, `${walkFt(s.id).toFixed(1)} ft`)));
 
-    // ---- 3–4 plain-English actions
+    // ---- Contextual actions
     const actions = h('div', { class: 'od-actions' });
-    actions.append(h('button', {
-      type: 'button', class: 'od-btn primary',
-      onClick: () => {
-        soundFX.wledChime();
-        blink(s.id);
-        sync3D();
-        if (state.stageView === '3d') room3d.focusSlot(s.id);
-        showToast(`Lights on · ${s.id}`);
-      },
-    }, icon('light'), 'Blink light'));
 
     const hasComps = Array.isArray(s.compartments) && s.compartments.length > 0;
     const hasTools = Array.isArray(s.tools) && s.tools.length > 0;
     if (hasComps || hasTools) {
       actions.append(h('button', {
-        type: 'button', class: `od-btn${state.lookInside ? ' on' : ''}`,
+        type: 'button', class: `od-btn ${state.lookInside ? 'on' : 'primary'}`,
         onClick: () => { soundFX.click(); state.lookInside = !state.lookInside; render(); },
       }, state.lookInside ? 'Close' : 'Look inside'));
     }
@@ -6867,8 +6919,7 @@ function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, root, logoSrc } 
             render();
           },
         }, s.missingFlag ? 'Mark found' : 'Report missing'),
-        tabBtn('add', 'Add item'),
-        tabBtn('led', 'LED code'));
+        tabBtn('add', 'Add item'));
       out.push(row);
 
       if (state.moreTab === 'qr') {
@@ -6907,12 +6958,6 @@ function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, root, logoSrc } 
         });
         out.push(h('div', { class: 'od-inset' }, form));
         requestAnimationFrame(() => input.focus({ preventScroll: true }));
-      } else if (state.moreTab === 'led') {
-        const wled = renderWledPayload(s, {
-          categoryMeta: CATEGORY_META,
-          onTestFlash: () => { blink(s.id); sync3D(); showToast(`Lights on · ${s.id}`); },
-        });
-        out.push(h('div', { class: 'od-inset' }, wled));
       }
     }
 
