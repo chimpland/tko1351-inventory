@@ -3,11 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>TKO 1351 — Inventory</title>
-<meta name="description" content="Interactive 3D reverse-blueprint inventory for FRC Team 1351 (TKO Robotics)." />
-<meta property="og:title" content="TKO 1351 — Inventory" />
-<meta property="og:description" content="Interactive 3D storage room map for FRC Team 1351." />
-<link rel="icon" type="image/png" href="data:image/png;base64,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" />
+<title>TKO 1351 — Inventory & Team Ops</title>
 <style>
   @font-face {
     font-family: "Lexend Deca";
@@ -414,227 +410,151 @@
   .od-seg button { padding: 0 8px; font-size: 12px; }
   .od-btn { padding: 0 11px; }
   .od-row-meta.hide-narrow { display: none; }
+  .od-ops-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .od-ops-form { flex-wrap: wrap; }
+  .od-in-sm { width: 100%; }
+}
+
+/* ---------- Team Ops & Zoom Chat Bot Console ---------- */
+.od-ops-tabs {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;
+  padding: 4px; border-radius: 10px; border: 1px solid var(--od-line); background: var(--od-tint);
+}
+.od-ops-tab {
+  appearance: none; height: 32px; padding: 0 8px; border: 0; border-radius: 7px;
+  background: transparent; color: var(--od-blue); font-size: 12.5px; font-weight: 400;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  transition: background .15s ease, color .15s ease;
+}
+.od-ops-tab:hover { background: rgba(255, 255, 255, 0.7); }
+.od-ops-tab.on { background: #ffffff; color: var(--od-ink); font-weight: 500; box-shadow: 0 1px 2px rgba(14, 90, 120, 0.1); }
+
+.od-subpills { display: flex; flex-wrap: wrap; gap: 6px; }
+.od-subpill {
+  appearance: none; display: inline-flex; align-items: center; gap: 5px;
+  height: 28px; padding: 0 10px; border-radius: 999px;
+  border: 1px solid var(--od-line); background: #ffffff; color: var(--od-blue); font-size: 12px;
+}
+.od-subpill:hover { border-color: var(--od-teal); background: var(--od-tint); }
+.od-subpill.on { background: var(--od-blue); border-color: var(--od-blue); color: #ffffff; }
+.od-subpill em { font-style: normal; font-size: 11px; opacity: 0.8; }
+
+.od-ops-form { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.od-ops-form input, .od-shift-form input, .od-select {
+  height: 34px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--od-line);
+  background: #ffffff; color: var(--od-ink); font: inherit; font-size: 13px; outline: none; min-width: 0;
+}
+.od-ops-form input { flex: 1; }
+.od-ops-form input:focus, .od-shift-form input:focus, .od-select:focus { border-color: var(--od-blue-2); }
+.od-select { flex: none; padding-right: 6px; }
+.od-in-sm { flex: 0 0 92px !important; width: 92px; }
+.od-arrow { color: var(--od-muted); font-size: 13px; flex: none; }
+
+.od-btn-sm { height: 34px; padding: 0 12px; font-size: 12.5px; }
+.od-btn-xs { height: 26px; padding: 0 9px; font-size: 11.5px; border-radius: 6px; }
+
+.od-sec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; }
+.od-sec-head strong { font-size: 13px; font-weight: 500; color: var(--od-ink); }
+
+.od-ops-list { display: flex; flex-direction: column; gap: 6px; }
+.od-ops-item {
+  border: 1px solid var(--od-line); border-radius: 9px; padding: 9px 11px;
+  background: #ffffff; display: flex; flex-direction: column; gap: 5px;
+}
+.od-ops-item.is-blocked { border-color: color-mix(in srgb, var(--destructive) 42%, var(--od-line)); background: #fffafa; }
+.od-ops-item.is-done { opacity: 0.72; }
+.od-ops-item-top { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.od-subbadge {
+  font-size: 11px; font-weight: 500; padding: 1px 7px; border-radius: 5px;
+  background: var(--od-tint); color: var(--od-blue); border: 1px solid var(--od-line);
+}
+.od-ops-owner { font-size: 11.5px; color: var(--od-muted); margin-left: auto; }
+.od-ops-title { font-size: 13.5px; color: var(--od-ink); line-height: 1.38; }
+.od-ops-mentor, .od-ops-why { font-size: 12px; color: var(--od-muted); line-height: 1.4; }
+.od-ops-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.od-code-btn { cursor: pointer; }
+.od-code-btn:hover { border-color: var(--od-blue); background: #dff4fa; }
+
+.od-shift-form {
+  display: flex; flex-direction: column; gap: 6px; padding: 10px;
+  border: 1px solid var(--od-line); border-radius: 9px; background: var(--od-tint);
+}
+.od-shift-card {
+  border: 1px solid var(--od-line); border-radius: 9px; padding: 10px 12px;
+  background: #ffffff; display: flex; flex-direction: column; gap: 6px;
+}
+.od-shift-lines { display: flex; flex-direction: column; gap: 3px; font-size: 12.5px; color: var(--od-ink); }
+.od-shift-lines .is-warn { color: var(--warning); }
+
+/* Zoom Team Chat Sandbox */
+.od-chat-bar {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+  padding: 7px 10px; border: 1px solid var(--od-line); border-radius: 9px; background: var(--od-tint);
+}
+.od-chat-badge {
+  font-size: 11.5px; font-weight: 500; padding: 2px 8px; border-radius: 6px;
+  background: #2d8cff; color: #ffffff;
+}
+.od-chat-as { font-size: 12px; color: var(--od-muted); }
+
+.od-quick-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.od-qchip {
+  appearance: none; height: 26px; padding: 0 9px; border-radius: 999px;
+  border: 1px solid var(--od-line); background: #ffffff; color: var(--od-blue);
+  font-size: 11.5px; white-space: nowrap;
+}
+.od-qchip:hover { border-color: var(--od-teal); background: var(--od-tint); }
+
+.od-chat-stream {
+  display: flex; flex-direction: column; gap: 8px;
+  max-height: 360px; overflow-y: auto; padding: 10px;
+  border: 1px solid var(--od-line); border-radius: 10px; background: #f8fdff;
+}
+.od-chat-msg { display: flex; flex-direction: column; gap: 4px; }
+.od-chat-meta { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--od-muted); }
+.od-chat-meta strong { color: var(--od-ink); font-weight: 500; }
+.od-chat-cmd {
+  display: inline-block; align-self: flex-start; padding: 4px 9px; border-radius: 7px;
+  background: #ffffff; border: 1px solid var(--od-line); color: var(--od-ink);
+  font-family: var(--font-mono); font-size: 12.5px;
+}
+
+/* Authentic Zoom Chatbot Card */
+.od-zcard {
+  border: 1px solid #b5dfec; border-left: 3.5px solid #2d8cff; border-radius: 8px;
+  background: #ffffff; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;
+}
+.od-zcard-head { display: flex; flex-direction: column; gap: 1px; }
+.od-zcard-head strong { font-size: 13.5px; font-weight: 500; color: var(--od-ink); }
+.od-zcard-head small { font-size: 11.5px; color: var(--od-muted); word-break: break-all; }
+.od-zcard-msg { font-size: 12.5px; color: var(--od-ink); white-space: pre-wrap; line-height: 1.45; }
+.od-zcard-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px; }
+.od-zcard-field { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 1px; padding-top: 4px; border-top: 1px solid #edf7fa; }
+.od-zcard-field.is-short { grid-column: span 1; }
+.od-zcard-field .k { font-size: 11.5px; font-weight: 500; color: var(--od-blue); }
+.od-zcard-field .v { font-size: 12px; color: var(--od-ink); white-space: pre-wrap; word-break: break-word; line-height: 1.4; }
+.od-zcard-actions { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 4px; }
+.od-zcard-slots { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; padding-top: 4px; border-top: 1px dashed var(--od-line); }
+.od-zcard-slotlbl { font-size: 11px; color: var(--od-muted); }
+
+/* Connect Zoom setup bits */
+.od-copy-row {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 6px 8px; border-radius: 7px; border: 1px solid var(--od-line); background: var(--od-tint);
+}
+.od-copy-row .k { font-size: 11.5px; font-weight: 500; color: var(--od-ink); min-width: 112px; }
+.od-copy-row code { flex: 1; min-width: 0; font-family: var(--font-mono); font-size: 11.5px; color: var(--od-blue); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.od-code-block {
+  margin: 0; padding: 9px 11px; border-radius: 8px;
+  border: 1px solid var(--od-line); background: #f4fbfd;
+  font-family: var(--font-mono); font-size: 11.5px; color: var(--od-ink);
+  overflow-x: auto; line-height: 1.5;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .od-screen { animation: none; }
   .od-hint, .od-toast, .od-card, .od-btn { transition: none; }
 }
-
-
-  /* =====================================================================
-     FULL-SCREEN RESPONSIVE WEB APP LAYOUT (Edge-to-Edge Reverse Blueprint)
-     ===================================================================== */
-  html, body {
-    margin: 0;
-    padding: 0;
-    width: 100%;
-    height: 100%;
-    background: #ffffff;
-  }
-
-  #officialDemo {
-    width: 100%;
-    min-height: 100dvh;
-  }
-
-  .bp-sheet {
-    width: 100% !important;
-    max-width: none !important;
-    margin: 0 !important;
-    border: 0 !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
-  }
-
-  /* Hide boxed corner ticks on full-bleed viewport */
-  .bp-sheet > .od-reg {
-    display: none;
-  }
-
-  /* ---- DESKTOP WIDESCREEN SPLIT WORKSPACE (>= 861px) ---- */
-  @media (min-width: 861px) {
-    html, body {
-      overflow: hidden;
-    }
-
-    #officialDemo {
-      height: 100dvh;
-      overflow: hidden;
-    }
-
-    .bp-sheet {
-      height: 100dvh;
-      padding: 0 !important;
-      display: grid !important;
-      grid-template-columns: minmax(0, 1fr) clamp(360px, 29vw, 430px);
-      grid-template-rows: 64px minmax(0, 1fr);
-      grid-template-areas:
-        "head search"
-        "stage side";
-      background-color: #ffffff;
-    }
-
-    /* Top-left architectural masthead */
-    .od-head {
-      grid-area: head;
-      margin: 0 !important;
-      padding: 0 22px;
-      height: 64px;
-      border-bottom: 1px solid #cce9f2;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(8px);
-      z-index: 10;
-    }
-    .od-logo-img { height: 32px !important; }
-    .od-brand { font-size: 17px !important; gap: 9px !important; }
-
-    /* Top-right search header directly over sidebar */
-    .od-search {
-      grid-area: search;
-      margin: 0 !important;
-      padding: 10px 18px;
-      height: 64px;
-      border-bottom: 1px solid #cce9f2;
-      border-left: 1px solid #cce9f2;
-      background: #ffffff;
-      z-index: 10;
-    }
-    .od-search > span, .od-search > i, .od-search > svg {
-      left: 31px !important;
-    }
-    .od-search input {
-      height: 42px !important;
-      font-size: 14px !important;
-      padding: 0 38px 0 38px !important;
-    }
-    .od-search-clear {
-      right: 24px !important;
-    }
-
-    /* Full-bleed left 3D canvas stage */
-    .od-stage {
-      grid-area: stage;
-      height: 100% !important;
-      min-height: 0;
-      border: 0 !important;
-      border-radius: 0 !important;
-      background:
-        linear-gradient(rgba(42, 166, 185, 0.08) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(42, 166, 185, 0.08) 1px, transparent 1px),
-        linear-gradient(rgba(42, 166, 185, 0.04) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(42, 166, 185, 0.04) 1px, transparent 1px),
-        radial-gradient(ellipse at 50% 46%, rgba(238, 249, 252, 0.65) 0%, #ffffff 78%) !important;
-      background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px, 100% 100% !important;
-    }
-    .od-stage-btns {
-      top: 16px !important;
-      right: 18px !important;
-      gap: 8px !important;
-    }
-    .od-stage-btn {
-      height: 34px !important;
-      padding: 0 14px !important;
-      font-size: 13px !important;
-      box-shadow: 0 2px 10px rgba(14, 90, 120, 0.06);
-    }
-    .od-floor {
-      padding: 20px !important;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .od-floor > * {
-      width: 100%;
-      max-width: 880px;
-    }
-
-    /* Right progressive-disclosure rail */
-    .od-tray, .od-results {
-      grid-area: side;
-      margin: 0 !important;
-      padding: 20px 18px 28px;
-      height: 100%;
-      overflow-y: auto;
-      border-left: 1px solid #cce9f2;
-      background:
-        linear-gradient(rgba(42, 166, 185, 0.045) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(42, 166, 185, 0.045) 1px, transparent 1px),
-        #ffffff;
-      background-size: 20px 20px;
-    }
-    .od-results[hidden], .od-tray[hidden] {
-      display: none !important;
-    }
-
-    /* Calm 2x2 Home & Shop cards in right rail */
-    .od-cards {
-      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-      gap: 12px !important;
-    }
-    .od-card {
-      height: 112px !important;
-      padding: 16px 12px !important;
-      gap: 10px !important;
-      font-size: 14px !important;
-    }
-    .od-cards.compact .od-card {
-      height: 92px !important;
-    }
-
-    /* Browse 5 categories as clean vertical rows in sidebar */
-    .od-cards.five {
-      grid-template-columns: 1fr !important;
-      gap: 8px !important;
-    }
-    .od-cards.five .od-card {
-      height: 54px !important;
-      flex-direction: row !important;
-      justify-content: flex-start !important;
-      padding: 10px 16px !important;
-      gap: 12px !important;
-    }
-    .od-cards.five .od-count {
-      position: static !important;
-      margin-left: auto;
-      font-size: 12px !important;
-    }
-
-    /* Room view 4 toggles -> clean 2x2 inside rail */
-    .od-toggles {
-      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    }
-
-    /* 12-Battery grid -> clean 3x4 matching the physical Omega rack! */
-    .od-batt {
-      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    }
-
-    /* Tarkov tray fits comfortably inside 390px rail */
-    .uiw-tarkov-tray {
-      gap: 4px !important;
-      padding: 5px !important;
-    }
-    .uiw-comp {
-      padding: 5px 4px !important;
-    }
-    .uiw-comp-spec {
-      display: none !important;
-    }
-  }
-
-  /* ---- MOBILE / TABLET FULL-BLEED (<= 860px) ---- */
-  @media (max-width: 860px) {
-    .bp-sheet {
-      min-height: 100dvh;
-      padding: 12px 14px 28px !important;
-    }
-    .od-stage {
-      height: 44dvh !important;
-      min-height: 290px;
-      max-height: 420px;
-    }
-  }
 
 </style>
 <script type="importmap">
@@ -9126,6 +9046,931 @@ function createSheetsSync({ SLOTS, FIXTURES = [], CATEGORY_META = {}, onSynced, 
 
 return { TEMPLATE_HEADERS, parseCsv, parseSheetSource, applyRowsToSlots, buildInventoryRows, exportSlotsToCsv, exportSlotsToTsv, exportSlotsToXlsx, createSheetsSync };
 })();
+const OpsZoom = (() => {
+// ops-zoom.js — TKO 1351 Team Ops Board + Live Zoom Team Chat Bot Console
+// Integrates cleanly inside the Reverse-Blueprint shell and talks to the live Cloudflare Worker.
+
+const SUBTEAMS = [
+  { key: 'all', label: 'All' },
+  { key: 'mech', label: 'Mech' },
+  { key: 'cad', label: 'CAD' },
+  { key: 'elec', label: 'Elec' },
+  { key: 'sw', label: 'Software' },
+  { key: 'drive', label: 'Drive' },
+  { key: 'leads', label: 'Leads' },
+];
+
+const QUICK_COMMANDS = [
+  { label: '/tko brief', cmd: '/tko brief' },
+  { label: '/tko stock bearing', cmd: '/tko stock bearing' },
+  { label: '/tko bat', cmd: '/tko bat' },
+  { label: '/tko lowstock', cmd: '/tko lowstock' },
+  { label: '/tko recap', cmd: '/tko recap' },
+  { label: '+ goal', cmd: '/tko goal mech mount intake rollers @maya' },
+  { label: '+ handoff', cmd: '/tko handoff elec->sw CAN IDs 11-14 by Thu 4pm' },
+  { label: '+ decide', cmd: '/tko decide intake 2in flex wheels — rigid jammed off-angle' },
+  { label: '+ block', cmd: '/tko block climber waiting on 1/4 polycarb' },
+  { label: '+ need', cmd: '/tko need 6 Kraken X60' },
+];
+
+const CHANNELS = ['#tko-build', '#cad', '#mech', '#elec', '#sw', '#leads'];
+
+const SUBTEAM_LABELS = Object.fromEntries(SUBTEAMS.map((s) => [s.key, s.label]));
+const subLabel = (k) => SUBTEAM_LABELS[k] || String(k || 'Team').toUpperCase();
+
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  if (attrs) {
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v == null || v === false) continue;
+      if (k === 'class') el.className = v;
+      else if (k === 'html') el.innerHTML = v;
+      else if (k === 'style' && typeof v === 'object') Object.assign(el.style, v);
+      else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2).toLowerCase(), v);
+      else if (v === true) el.setAttribute(k, '');
+      else el.setAttribute(k, String(v));
+    }
+  }
+  for (const kid of kids.flat(Infinity)) {
+    if (kid == null || kid === false) continue;
+    el.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+  }
+  return el;
+}
+
+function shortDate(iso) {
+  if (!iso) return '';
+  try {
+    const d = new Date(iso);
+    return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  } catch {
+    return '';
+  }
+}
+
+function shortTime(iso) {
+  if (!iso) return '';
+  try {
+    const d = new Date(iso);
+    return d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+  } catch {
+    return '';
+  }
+}
+function createOpsZoom({
+  defaultApiBase,
+  SLOTS,
+  onStateChange,
+  onApplySlotOverrides,
+  onFocusSlot,
+  showToast,
+  soundFX,
+} = {}) {
+  const STORAGE_KEY = 'tko1351_ops_api_base';
+  const USER_KEY = 'tko1351_ops_user';
+
+  let apiBase = (() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const fromUrl = params.get('api');
+      if (fromUrl) {
+        localStorage.setItem(STORAGE_KEY, fromUrl.replace(/\/+$/, ''));
+        return fromUrl.replace(/\/+$/, '');
+      }
+      return (localStorage.getItem(STORAGE_KEY) || defaultApiBase || '').replace(/\/+$/, '');
+    } catch {
+      return (defaultApiBase || '').replace(/\/+$/, '');
+    }
+  })();
+
+  let userName = (() => {
+    try { return localStorage.getItem(USER_KEY) || 'Ben'; } catch { return 'Ben'; }
+  })();
+
+  const store = {
+    connected: false,
+    loading: false,
+    busy: false,
+    error: null,
+    tab: 'board',          // board | chat | decisions | setup
+    subteamFilter: 'all',
+    channel: '#tko-build',
+    showShiftForm: false,
+    showHandoffForm: false,
+    health: null,
+    objectives: [],
+    handoffs: [],
+    decisions: [],
+    needs: [],
+    shifts: [],
+    slotOverrides: [],
+    chatLog: [],
+    config: { incomingWebhookConfigured: false, autoPushZoom: false },
+  };
+
+  function applyOverridesToSlots(overrides) {
+    if (!Array.isArray(SLOTS) || !Array.isArray(overrides)) return false;
+    let changed = false;
+    const byId = new Map(SLOTS.map((s) => [s.id, s]));
+    for (const ov of overrides) {
+      const s = byId.get(ov.slot_id);
+      if (!s) continue;
+      if (s.battery && ov.battery_state && s.battery.state !== ov.battery_state) {
+        s.battery.state = ov.battery_state;
+        s.goesToComp = ov.battery_state !== 'quarantine';
+        if (s.items?.[0]) {
+          s.items[0].status = ov.battery_state === 'ready' ? 'ok' : ov.battery_state === 'charging' ? 'low' : 'out';
+        }
+        changed = true;
+      }
+      if (!s.battery && ov.status && s.items?.[0] && s.items[0].status !== ov.status) {
+        const it = s.items[0];
+        const min = it.min ?? 2;
+        it.status = ov.status;
+        it.qty = ov.status === 'out' ? 0 : ov.status === 'low' ? Math.max(1, min - 1) : Math.max(it.qty || 10, min * 2);
+        changed = true;
+      }
+    }
+    return changed;
+  }
+
+  function hydrate(data) {
+    if (!data) return;
+    store.connected = true;
+    store.error = null;
+    if (data.health) store.health = data.health;
+    if (Array.isArray(data.objectives)) store.objectives = data.objectives;
+    if (Array.isArray(data.handoffs)) store.handoffs = data.handoffs;
+    if (Array.isArray(data.decisions)) store.decisions = data.decisions;
+    if (Array.isArray(data.needs)) store.needs = data.needs;
+    if (Array.isArray(data.shifts)) store.shifts = data.shifts;
+    if (Array.isArray(data.slotOverrides)) {
+      store.slotOverrides = data.slotOverrides;
+      const changed = applyOverridesToSlots(data.slotOverrides);
+      if (changed && typeof onApplySlotOverrides === 'function') onApplySlotOverrides();
+    }
+    if (Array.isArray(data.chatLog)) store.chatLog = data.chatLog;
+    if (data.config) store.config = data.config;
+    if (typeof onStateChange === 'function') onStateChange();
+  }
+
+  async function api(path, opts = {}) {
+    if (!apiBase) throw new Error('Bot server URL is not set');
+    const res = await fetch(`${apiBase}${path}`, {
+      method: opts.method || 'GET',
+      headers: opts.body ? { 'Content-Type': 'application/json' } : undefined,
+      body: opts.body ? JSON.stringify(opts.body) : undefined,
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+    return data;
+  }
+
+  async function refresh({ silent = false } = {}) {
+    if (!apiBase) return false;
+    if (!silent) { store.loading = true; onStateChange?.(); }
+    try {
+      const data = await api('/api/state');
+      store.loading = false;
+      hydrate(data);
+      return true;
+    } catch (err) {
+      store.loading = false;
+      store.connected = false;
+      store.error = err.message || 'Could not reach bot server';
+      onStateChange?.();
+      return false;
+    }
+  }
+
+  async function syncSlotOverride(slotId, { status, batteryState } = {}) {
+    if (!apiBase || !store.connected) return;
+    try {
+      const res = await api(`/api/slots/${encodeURIComponent(slotId)}`, {
+        method: 'POST',
+        body: { status: status || '', batteryState: batteryState || '', updatedBy: userName },
+      });
+      if (res.state) hydrate(res.state);
+    } catch {
+      // Non-fatal; local UI still updated cleanly.
+    }
+  }
+
+  async function runCommand(cmd, { pushToZoom = false } = {}) {
+    const clean = String(cmd || '').trim();
+    if (!clean) return;
+    store.busy = true;
+    onStateChange?.();
+    try {
+      const res = await api('/api/sim/command', {
+        method: 'POST',
+        body: { command: clean, channel: store.channel, userName, pushToZoom },
+      });
+      store.busy = false;
+      hydrate({ ...res.state, health: res.health });
+      if (res.card?.meta?.slotIds?.[0] && typeof onFocusSlot === 'function') {
+        onFocusSlot(res.card.meta.slotIds[0]);
+      }
+      if (pushToZoom) {
+        showToast?.(res.pushResult?.pushed ? 'Sent to Zoom channel' : (res.pushResult?.error || 'Zoom webhook not set'));
+      }
+    } catch (err) {
+      store.busy = false;
+      store.error = err.message;
+      showToast?.(err.message);
+      onStateChange?.();
+    }
+  }
+
+  async function runAction(value) {
+    if (!value) return;
+    store.busy = true;
+    onStateChange?.();
+    try {
+      const res = await api('/api/sim/action', {
+        method: 'POST',
+        body: { value, channel: store.channel, userName },
+      });
+      store.busy = false;
+      hydrate({ ...res.state, health: res.health });
+      if (res.card?.meta?.slotIds?.[0] && typeof onFocusSlot === 'function') {
+        onFocusSlot(res.card.meta.slotIds[0]);
+      }
+      soundFX?.click?.();
+    } catch (err) {
+      store.busy = false;
+      showToast?.(err.message);
+      onStateChange?.();
+    }
+  }
+
+  function getSummary() {
+    const openObjs = store.objectives.filter((o) => o.status !== 'done').length;
+    const blockedObjs = store.objectives.filter((o) => o.status === 'blocked').length;
+    const openHandoffs = store.handoffs.filter((x) => x.status !== 'done').length;
+    const pendingNeeds = store.needs.filter((x) => x.status !== 'arrived').length;
+    return {
+      connected: store.connected,
+      openObjs,
+      blockedObjs,
+      openHandoffs,
+      pendingNeeds,
+      mode: store.health?.mode || (store.connected ? 'sandbox_ready' : 'offline'),
+    };
+  }
+
+  function copyText(text, toastMsg = 'Copied') {
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast?.(toastMsg)).catch(() => showToast?.('Copy failed'));
+    } else {
+      showToast?.('Clipboard unavailable');
+    }
+  }
+
+  // ---------------------------------------------------------------- Renderers
+  function renderZoomCard(cardWrap, { allowSlotFly = true } = {}) {
+    const content = cardWrap?.content || cardWrap || {};
+    const meta = cardWrap?.meta || {};
+    const head = content.head || {};
+    const body = Array.isArray(content.body) ? content.body : [];
+
+    const cardEl = h('div', { class: 'od-zcard' },
+      head.text ? h('div', { class: 'od-zcard-head' },
+        h('strong', null, head.text),
+        head.sub_head?.text ? h('small', null, head.sub_head.text) : null) : null);
+
+    for (const item of body) {
+      if (item.type === 'message' && item.text) {
+        cardEl.append(h('div', { class: 'od-zcard-msg' }, item.text));
+      } else if (item.type === 'fields' && Array.isArray(item.items)) {
+        const grid = h('div', { class: 'od-zcard-fields' });
+        for (const f of item.items) {
+          grid.append(h('div', { class: `od-zcard-field${f.short ? ' is-short' : ''}` },
+            h('span', { class: 'k' }, f.key),
+            h('span', { class: 'v' }, f.value)));
+        }
+        cardEl.append(grid);
+      } else if (item.type === 'actions' && Array.isArray(item.items)) {
+        const actRow = h('div', { class: 'od-zcard-actions' });
+        for (const a of item.items) {
+          const styleCls = a.style === 'Primary' ? 'primary' : a.style === 'Danger' ? 'danger' : '';
+          actRow.append(h('button', {
+            type: 'button',
+            class: `od-btn od-btn-sm ${styleCls}`,
+            disabled: store.busy,
+            onClick: () => runAction(a.value),
+          }, a.text));
+        }
+        cardEl.append(actRow);
+      }
+    }
+
+    if (allowSlotFly && Array.isArray(meta.slotIds) && meta.slotIds.length) {
+      const slotBar = h('div', { class: 'od-zcard-slots' },
+        h('span', { class: 'od-zcard-slotlbl' }, '3D Room:'),
+        meta.slotIds.slice(0, 4).map((sid) => h('button', {
+          type: 'button',
+          class: 'od-code od-code-btn',
+          onClick: () => { soundFX?.click?.(); onFocusSlot?.(sid); showToast?.(`Focused ${sid}`); },
+        }, sid)));
+      cardEl.append(slotBar);
+    }
+
+    return cardEl;
+  }
+
+  function renderBoardTab() {
+    const out = [];
+
+    // Subteam filter pills + WIP counts
+    const pills = h('div', { class: 'od-subpills' },
+      SUBTEAMS.map((st) => {
+        const openCount = st.key === 'all'
+          ? store.objectives.filter((o) => o.status !== 'done').length
+          : store.objectives.filter((o) => o.subteam === st.key && o.status !== 'done').length;
+        return h('button', {
+          type: 'button',
+          class: `od-subpill${store.subteamFilter === st.key ? ' on' : ''}`,
+          onClick: () => { soundFX?.click?.(); store.subteamFilter = st.key; onStateChange?.(); },
+        }, st.label, openCount ? h('em', null, st.key === 'all' ? String(openCount) : `${openCount}/3`) : null);
+      }));
+    out.push(pills);
+
+    // Quick add objective form
+    const subSel = h('select', { class: 'od-select', 'aria-label': 'Subteam' },
+      SUBTEAMS.filter((s) => s.key !== 'all').map((s) => h('option', {
+        value: s.key,
+        selected: store.subteamFilter !== 'all' ? store.subteamFilter === s.key : s.key === 'mech',
+      }, s.label)));
+    const objTitleIn = h('input', { type: 'text', placeholder: 'Add meeting objective… (e.g. Freeze intake DXF)', maxlength: '120' });
+    const objOwnerIn = h('input', { type: 'text', class: 'od-in-sm', placeholder: '@owner', maxlength: '24' });
+    const objForm = h('form', { class: 'od-ops-form' },
+      subSel,
+      objTitleIn,
+      objOwnerIn,
+      h('button', { type: 'submit', class: 'od-btn primary od-btn-sm', disabled: store.busy }, '+ Goal'));
+    objForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const title = objTitleIn.value.trim();
+      if (!title) return;
+      soundFX?.click?.();
+      try {
+        const res = await api('/api/objectives', {
+          method: 'POST',
+          body: { subteam: subSel.value, title, owner: objOwnerIn.value.trim(), createdBy: userName },
+        });
+        objTitleIn.value = '';
+        objOwnerIn.value = '';
+        hydrate(res.state);
+        showToast?.('Objective added');
+      } catch (err) { showToast?.(err.message); }
+    });
+    out.push(objForm);
+
+    // Filtered objectives
+    const objs = store.subteamFilter === 'all'
+      ? store.objectives
+      : store.objectives.filter((o) => o.subteam === store.subteamFilter);
+
+    const objList = h('div', { class: 'od-ops-list' });
+    if (!objs.length) {
+      objList.append(h('div', { class: 'od-empty' }, 'No objectives for this filter yet. Add one above or type /tko goal in Zoom Chat.'));
+    } else {
+      for (const o of objs) {
+        const tagCls = o.status === 'done' ? 'ok' : o.status === 'blocked' ? 'bad' : 'info';
+        const tagText = o.status === 'done' ? 'Done' : o.status === 'blocked' ? 'Blocked' : 'Open';
+        const nextStatus = o.status === 'done' ? 'open' : 'done';
+        objList.append(h('div', { class: `od-ops-item is-${o.status}` },
+          h('div', { class: 'od-ops-item-top' },
+            h('span', { class: 'od-code' }, o.id),
+            h('span', { class: 'od-subbadge' }, subLabel(o.subteam)),
+            h('span', { class: `od-tag ${tagCls}` }, tagText),
+            o.owner ? h('span', { class: 'od-ops-owner' }, o.owner) : null,
+            o.slot_ref ? h('button', {
+              type: 'button', class: 'od-code od-code-btn', title: 'Focus in 3D room',
+              onClick: () => { soundFX?.click?.(); onFocusSlot?.(o.slot_ref); },
+            }, o.slot_ref) : null),
+          h('div', { class: 'od-ops-title' }, o.title),
+          o.mentor_ask ? h('div', { class: 'od-ops-mentor' }, `Mentor ask: ${o.mentor_ask}`) : null,
+          h('div', { class: 'od-ops-acts' },
+            h('button', {
+              type: 'button', class: `od-btn od-btn-xs ${o.status === 'done' ? '' : 'primary'}`,
+              onClick: async () => {
+                soundFX?.click?.();
+                const res = await api(`/api/objectives/${o.id}`, { method: 'PATCH', body: { status: nextStatus } });
+                hydrate(res.state);
+              },
+            }, o.status === 'done' ? 'Reopen' : 'Done'),
+            o.status !== 'done' ? h('button', {
+              type: 'button', class: `od-btn od-btn-xs ${o.status === 'blocked' ? '' : 'danger'}`,
+              onClick: async () => {
+                soundFX?.click?.();
+                const res = await api(`/api/objectives/${o.id}`, {
+                  method: 'PATCH',
+                  body: { status: o.status === 'blocked' ? 'open' : 'blocked' },
+                });
+                hydrate(res.state);
+              },
+            }, o.status === 'blocked' ? 'Unblock' : 'Block') : null,
+            h('button', {
+              type: 'button', class: 'od-btn od-btn-xs',
+              onClick: async () => {
+                soundFX?.click?.();
+                const res = await api(`/api/objectives/${o.id}`, { method: 'DELETE' });
+                hydrate(res.state);
+              },
+            }, '×'))));
+      }
+    }
+    out.push(objList);
+
+    // Cross-Subteam Handoffs section
+    const handoffs = store.subteamFilter === 'all'
+      ? store.handoffs
+      : store.handoffs.filter((x) => x.from_subteam === store.subteamFilter || x.to_subteam === store.subteamFilter);
+
+    const hoHead = h('div', { class: 'od-sec-head' },
+      h('strong', null, `Cross-Subteam Handoffs (${handoffs.filter((x) => x.status !== 'done').length} open)`),
+      h('button', {
+        type: 'button', class: 'od-btn od-btn-xs',
+        onClick: () => { soundFX?.click?.(); store.showHandoffForm = !store.showHandoffForm; onStateChange?.(); },
+      }, store.showHandoffForm ? 'Close' : '+ Handoff'));
+    out.push(hoHead);
+
+    if (store.showHandoffForm) {
+      const fromSel = h('select', { class: 'od-select' }, SUBTEAMS.filter((s) => s.key !== 'all').map((s) => h('option', { value: s.key, selected: s.key === 'cad' }, s.label)));
+      const toSel = h('select', { class: 'od-select' }, SUBTEAMS.filter((s) => s.key !== 'all').map((s) => h('option', { value: s.key, selected: s.key === 'mech' }, s.label)));
+      const hoIn = h('input', { type: 'text', placeholder: 'What needs to hand off? (e.g. Intake DXF rev 4)' });
+      const dueIn = h('input', { type: 'text', class: 'od-in-sm', placeholder: 'Due (Thu 4pm)' });
+      const hoForm = h('form', { class: 'od-ops-form' },
+        fromSel, h('span', { class: 'od-arrow' }, '→'), toSel, hoIn, dueIn,
+        h('button', { type: 'submit', class: 'od-btn primary od-btn-sm' }, 'Add'));
+      hoForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!hoIn.value.trim()) return;
+        const res = await api('/api/handoffs', {
+          method: 'POST',
+          body: { fromSubteam: fromSel.value, toSubteam: toSel.value, title: hoIn.value.trim(), dueSession: dueIn.value.trim(), owner: userName },
+        });
+        store.showHandoffForm = false;
+        hydrate(res.state);
+        showToast?.('Handoff logged');
+      });
+      out.push(hoForm);
+    }
+
+    if (handoffs.length) {
+      out.push(h('div', { class: 'od-ops-list' }, handoffs.map((x) => {
+        const cls = x.status === 'done' ? 'ok' : x.status === 'acked' ? 'info' : 'warn';
+        return h('div', { class: `od-ops-item is-${x.status}` },
+          h('div', { class: 'od-ops-item-top' },
+            h('span', { class: 'od-code' }, x.id),
+            h('span', { class: 'od-subbadge' }, `${subLabel(x.from_subteam)} → ${subLabel(x.to_subteam)}`),
+            h('span', { class: `od-tag ${cls}` }, x.status === 'acked' ? 'Acked' : x.status === 'done' ? 'Done' : 'Pending'),
+            x.due_session ? h('span', { class: 'od-ops-owner' }, x.due_session) : null),
+          h('div', { class: 'od-ops-title' }, x.title),
+          h('div', { class: 'od-ops-acts' },
+            x.status === 'pending' ? h('button', {
+              type: 'button', class: 'od-btn od-btn-xs',
+              onClick: async () => { const r = await api(`/api/handoffs/${x.id}`, { method: 'PATCH', body: { status: 'acked' } }); hydrate(r.state); },
+            }, 'Ack') : null,
+            x.status !== 'done' ? h('button', {
+              type: 'button', class: 'od-btn od-btn-xs primary',
+              onClick: async () => { const r = await api(`/api/handoffs/${x.id}`, { method: 'PATCH', body: { status: 'done' } }); hydrate(r.state); },
+            }, 'Done') : null,
+            h('button', {
+              type: 'button', class: 'od-btn od-btn-xs',
+              onClick: async () => { const r = await api(`/api/handoffs/${x.id}`, { method: 'DELETE' }); hydrate(r.state); },
+            }, '×')));
+      })));
+    }
+
+    // 15-sec Shop Shift Handoff card
+    const latestShift = store.shifts[0];
+    out.push(h('div', { class: 'od-sec-head' },
+      h('strong', null, 'Shop Shift Handoff (15-sec parity)'),
+      h('button', {
+        type: 'button', class: 'od-btn od-btn-xs',
+        onClick: () => { soundFX?.click?.(); store.showShiftForm = !store.showShiftForm; onStateChange?.(); },
+      }, store.showShiftForm ? 'Close' : '+ Log Shift')));
+
+    if (store.showShiftForm) {
+      const sSub = h('select', { class: 'od-select' }, SUBTEAMS.filter((s) => s.key !== 'all').map((s) => h('option', { value: s.key }, s.label)));
+      const sDone = h('input', { type: 'text', placeholder: 'Done: what is finished?' });
+      const sHalf = h('input', { type: 'text', placeholder: 'Half-built: what is in progress?' });
+      const sHold = h('input', { type: 'text', placeholder: "Don't touch yet: any unsafe/unwired state?" });
+      const sForm = h('form', { class: 'od-shift-form' },
+        h('div', { class: 'od-ops-form' }, sSub, sDone),
+        sHalf,
+        sHold,
+        h('div', { class: 'od-actions' },
+          h('button', { type: 'submit', class: 'od-btn primary od-btn-sm' }, 'Save Shift Handoff')));
+      sForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!sDone.value.trim() && !sHalf.value.trim() && !sHold.value.trim()) return;
+        const r = await api('/api/shifts', {
+          method: 'POST',
+          body: {
+            subteam: sSub.value,
+            doneText: sDone.value.trim(),
+            halfText: sHalf.value.trim(),
+            holdText: sHold.value.trim(),
+            author: userName,
+            pushToZoom: store.config.autoPushZoom,
+          },
+        });
+        store.showShiftForm = false;
+        hydrate(r.state);
+        showToast?.('Shift handoff saved');
+      });
+      out.push(sForm);
+    }
+
+    if (latestShift) {
+      out.push(h('div', { class: 'od-shift-card' },
+        h('div', { class: 'od-ops-item-top' },
+          h('span', { class: 'od-subbadge' }, subLabel(latestShift.subteam)),
+          h('span', { class: 'od-ops-owner' }, `${latestShift.author || 'Shop'} · ${shortDate(latestShift.created_at)} ${shortTime(latestShift.created_at)}`)),
+        h('div', { class: 'od-shift-lines' },
+          h('div', null, h('b', null, 'Done: '), latestShift.done_text || '—'),
+          h('div', null, h('b', null, 'Half-built: '), latestShift.half_text || '—'),
+          h('div', { class: 'is-warn' }, h('b', null, "Don't touch yet: "), latestShift.hold_text || 'None'))));
+    }
+
+    // Pending Part Requests (/tko need)
+    if (store.needs.length) {
+      out.push(h('div', { class: 'od-sec-head' },
+        h('strong', null, `Part Requests from Chat (${store.needs.filter((n) => n.status !== 'arrived').length} pending)`)));
+      out.push(h('div', { class: 'od-ops-list' }, store.needs.slice(0, 6).map((n) => h('div', { class: `od-ops-item is-${n.status === 'arrived' ? 'done' : 'open'}` },
+        h('div', { class: 'od-ops-item-top' },
+          h('span', { class: 'od-code' }, n.id),
+          h('span', { class: `od-tag ${n.status === 'arrived' ? 'ok' : 'warn'}` }, n.status === 'arrived' ? 'Arrived' : 'Requested'),
+          h('span', { class: 'od-ops-owner' }, n.requested_by || 'Team'),
+          n.slot_ref ? h('button', { type: 'button', class: 'od-code od-code-btn', onClick: () => onFocusSlot?.(n.slot_ref) }, n.slot_ref) : null),
+        h('div', { class: 'od-ops-title' }, `${n.qty} × ${n.part}`),
+        h('div', { class: 'od-ops-acts' },
+          n.status !== 'arrived' ? h('button', {
+            type: 'button', class: 'od-btn od-btn-xs primary',
+            onClick: async () => { const r = await api(`/api/needs/${n.id}`, { method: 'PATCH', body: { status: 'arrived' } }); hydrate(r.state); showToast?.('Marked arrived'); },
+          }, 'Mark Arrived') : null,
+          h('button', {
+            type: 'button', class: 'od-btn od-btn-xs',
+            onClick: async () => { const r = await api(`/api/needs/${n.id}`, { method: 'DELETE' }); hydrate(r.state); },
+          }, '×'))))));
+    }
+
+    return out;
+  }
+
+  function renderChatTab() {
+    const out = [];
+
+    // Channel + user bar
+    const chanSel = h('select', { class: 'od-select', 'aria-label': 'Simulated Zoom channel' },
+      CHANNELS.map((c) => h('option', { value: c, selected: store.channel === c }, c)));
+    chanSel.addEventListener('change', () => { store.channel = chanSel.value; onStateChange?.(); });
+
+    const userIn = h('input', {
+      type: 'text', class: 'od-in-sm', value: userName, placeholder: 'Your name', 'aria-label': 'Sender name', maxlength: '24',
+    });
+    userIn.addEventListener('change', () => {
+      userName = userIn.value.trim() || 'Ben';
+      try { localStorage.setItem(USER_KEY, userName); } catch {}
+    });
+
+    out.push(h('div', { class: 'od-chat-bar' },
+      h('span', { class: 'od-chat-badge' }, 'Zoom Team Chat'),
+      chanSel,
+      h('span', { class: 'od-chat-as' }, 'as'),
+      userIn,
+      store.config.incomingWebhookConfigured ? h('button', {
+        type: 'button', class: 'od-btn od-btn-xs primary',
+        onClick: async () => {
+          soundFX?.click?.();
+          try {
+            const res = await api('/api/zoom/push', { method: 'POST', body: { command: '/tko recap', userName } });
+            hydrate(res.state);
+            showToast?.('Pushed Recap to real Zoom!');
+          } catch (err) { showToast?.(err.message); }
+        },
+      }, 'Push Recap → Zoom') : null));
+
+    // Quick-tap slash command chips
+    out.push(h('div', { class: 'od-quick-chips' },
+      QUICK_COMMANDS.map((q) => h('button', {
+        type: 'button', class: 'od-qchip', disabled: store.busy,
+        onClick: () => { soundFX?.click?.(); runCommand(q.cmd); },
+      }, q.label))));
+
+    // Chat stream
+    const stream = h('div', { class: 'od-chat-stream' });
+    if (!store.chatLog.length) {
+      stream.append(h('div', { class: 'od-empty' }, 'Click any command above or type /tko help below — this hits the live Cloudflare Worker Zoom Bot engine + D1 database.'));
+    } else {
+      for (const entry of store.chatLog.slice(-14)) {
+        stream.append(h('div', { class: 'od-chat-msg is-user' },
+          h('div', { class: 'od-chat-meta' },
+            h('strong', null, entry.userName || 'Team'),
+            h('span', null, `${entry.channel} · ${shortTime(entry.createdAt)}`),
+            entry.source === 'zoom' ? h('span', { class: 'od-tag ok' }, 'Real Zoom') : null),
+          h('code', { class: 'od-chat-cmd' }, entry.commandText)));
+        if (entry.card) {
+          stream.append(h('div', { class: 'od-chat-msg is-bot' },
+            h('div', { class: 'od-chat-meta' },
+              h('strong', null, 'TKO 1351 Bot'),
+              h('span', null, 'Zoom Chatbot Card')),
+            renderZoomCard(entry.card)));
+        }
+      }
+    }
+    out.push(stream);
+    requestAnimationFrame(() => { stream.scrollTop = stream.scrollHeight; });
+
+    // Input form
+    const cmdIn = h('input', {
+      type: 'text',
+      placeholder: 'Type /tko brief, /tko stock M3, /tko goal cad ..., /tko bat ...',
+      'aria-label': 'Zoom Team Chat command',
+    });
+    const sendBtn = h('button', { type: 'submit', class: 'od-btn primary od-btn-sm', disabled: store.busy }, store.busy ? '…' : 'Send');
+    const chatForm = h('form', { class: 'od-add' }, cmdIn, sendBtn);
+    chatForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = cmdIn.value.trim();
+      if (!val) return;
+      cmdIn.value = '';
+      soundFX?.click?.();
+      runCommand(val);
+    });
+    out.push(chatForm);
+
+    return out;
+  }
+
+  function renderDecisionsTab() {
+    const out = [];
+
+    const copyBinder = () => {
+      const lines = [
+        '# TKO 1351 — Engineering Decision Log (Pit Binder)',
+        '',
+        '| Date | ID | Subteam | Decision | Why / Tradeoff | By |',
+        '| :--- | :--- | :--- | :--- | :--- | :--- |',
+        ...store.decisions.map((d) =>
+          `| ${shortDate(d.created_at)} | ${d.id} | ${subLabel(d.subteam)} | ${d.statement.replace(/\|/g, '/')} | ${(d.rationale || '—').replace(/\|/g, '/')} | ${d.decided_by || 'Team'} |`
+        ),
+      ];
+      copyText(lines.join('\n'), 'Pit Binder Markdown copied');
+    };
+
+    out.push(h('div', { class: 'od-sec-head' },
+      h('strong', null, `Engineering Decision Log (${store.decisions.length})`),
+      h('button', { type: 'button', class: 'od-btn od-btn-xs primary', onClick: copyBinder }, 'Copy Pit Binder MD')));
+
+    const subSel = h('select', { class: 'od-select' }, SUBTEAMS.filter((s) => s.key !== 'all').map((s) => h('option', { value: s.key }, s.label)));
+    const decIn = h('input', { type: 'text', placeholder: 'Decision (e.g. Switched to 2" flex wheels)' });
+    const whyIn = h('input', { type: 'text', placeholder: 'Why / test tradeoff (for judges & rookies)' });
+    const decForm = h('form', { class: 'od-shift-form' },
+      h('div', { class: 'od-ops-form' }, subSel, decIn),
+      h('div', { class: 'od-ops-form' }, whyIn, h('button', { type: 'submit', class: 'od-btn primary od-btn-sm' }, '+ Lock Decision')));
+    decForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!decIn.value.trim()) return;
+      const r = await api('/api/decisions', {
+        method: 'POST',
+        body: { subteam: subSel.value, statement: decIn.value.trim(), rationale: whyIn.value.trim(), decidedBy: userName },
+      });
+      decIn.value = '';
+      whyIn.value = '';
+      hydrate(r.state);
+      showToast?.('Decision locked');
+    });
+    out.push(decForm);
+
+    if (!store.decisions.length) {
+      out.push(h('div', { class: 'od-empty' }, 'No decisions logged yet. Use /tko decide in Zoom Chat or add one above.'));
+    } else {
+      out.push(h('div', { class: 'od-ops-list' }, store.decisions.map((d) => h('div', { class: 'od-ops-item' },
+        h('div', { class: 'od-ops-item-top' },
+          h('span', { class: 'od-code' }, d.id),
+          h('span', { class: 'od-subbadge' }, subLabel(d.subteam)),
+          h('span', { class: 'od-ops-owner' }, `${d.decided_by || 'Team'} · ${shortDate(d.created_at)}`)),
+        h('div', { class: 'od-ops-title' }, d.statement),
+        d.rationale ? h('div', { class: 'od-ops-why' }, `Why: ${d.rationale}`) : null,
+        h('div', { class: 'od-ops-acts' },
+          h('button', {
+            type: 'button', class: 'od-btn od-btn-xs',
+            onClick: async () => { const r = await api(`/api/decisions/${d.id}`, { method: 'DELETE' }); hydrate(r.state); },
+          }, '×'))))));
+    }
+
+    return out;
+  }
+
+  function renderSetupTab() {
+    const out = [];
+    const botUrl = store.health?.botEndpointUrl || (apiBase ? `${apiBase}/zoom/bot` : 'Not set');
+    const authUrl = store.health?.oauthRedirectUrl || (apiBase ? `${apiBase}/zoom/authorize` : 'Not set');
+
+    // Live server status card
+    out.push(h('div', { class: `od-sheet-step${store.connected ? ' is-live' : ''}` },
+      h('div', { class: 'od-sheet-step-head' },
+        h('span', { class: 'od-step-num' }, '✓'),
+        h('strong', null, store.connected ? 'Live Zoom Bot Server Online' : 'Connect Bot Server'),
+        h('span', { class: `od-tag ${store.connected ? 'ok' : 'warn'}` },
+          store.health?.zoomBotReady ? 'Full Zoom Bot Live'
+            : store.config.incomingWebhookConfigured ? 'Incoming Webhook Live'
+              : store.connected ? 'Sandbox Ready' : 'Offline')),
+      h('div', { class: 'od-copy-row' },
+        h('span', { class: 'k' }, 'Bot Endpoint URL'),
+        h('code', null, botUrl),
+        h('button', { type: 'button', class: 'od-btn od-btn-xs', onClick: () => copyText(botUrl, 'Bot Endpoint URL copied') }, 'Copy')),
+      h('div', { class: 'od-copy-row' },
+        h('span', { class: 'k' }, 'OAuth Redirect URL'),
+        h('code', null, authUrl),
+        h('button', { type: 'button', class: 'od-btn od-btn-xs', onClick: () => copyText(authUrl, 'OAuth Redirect URL copied') }, 'Copy'))));
+
+    // Path A: 2-Minute Instant Zoom Incoming Webhook
+    const whUrlIn = h('input', { type: 'url', placeholder: 'https://integrations.zoom.us/chat/webhooks/incomingwebhook/...' });
+    const whTokIn = h('input', { type: 'password', placeholder: 'Verification token from /inc connect' });
+    const whForm = h('form', { class: 'od-shift-form' },
+      whUrlIn,
+      h('div', { class: 'od-ops-form' },
+        whTokIn,
+        h('button', { type: 'submit', class: 'od-btn primary od-btn-sm' }, 'Save Webhook')));
+    whForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!whUrlIn.value.trim()) return;
+      try {
+        const res = await api('/api/zoom/incoming-webhook', {
+          method: 'POST',
+          body: { url: whUrlIn.value.trim(), token: whTokIn.value.trim(), autoPushZoom: true },
+        });
+        whUrlIn.value = '';
+        whTokIn.value = '';
+        hydrate({ ...res.state, health: res.health });
+        showToast?.('Zoom Incoming Webhook saved');
+      } catch (err) { showToast?.(err.message); }
+    });
+
+    out.push(h('div', { class: 'od-sheet-step' },
+      h('div', { class: 'od-sheet-step-head' },
+        h('span', { class: 'od-step-num' }, 'A'),
+        h('strong', null, '2-Minute Live Test — Zoom Incoming Webhook'),
+        h('span', { class: 'od-step-pill' }, 'No custom app needed')),
+      h('div', { class: 'od-sheet-checks' },
+        h('div', null, '1. Add Zoom\'s official ', h('b', null, 'Incoming Webhook'), ' app from ', h('a', { href: 'https://marketplace.zoom.us/', target: '_blank', rel: 'noopener', class: 'od-inline-link' }, 'marketplace.zoom.us')),
+        h('div', null, '2. In your TKO Zoom Team Chat channel, type ', h('code', null, '/inc connect TKO-Ops')),
+        h('div', null, '3. Paste the Endpoint URL + Verification Token Zoom DMs you below:')),
+      whForm,
+      store.config.incomingWebhookConfigured ? h('div', { class: 'od-actions' },
+        h('button', {
+          type: 'button', class: 'od-btn primary od-btn-sm',
+          onClick: async () => {
+            try {
+              const res = await api('/api/zoom/push', { method: 'POST', body: { command: '/tko brief', userName } });
+              hydrate(res.state);
+              showToast?.('Sent Brief to Zoom channel!');
+            } catch (err) { showToast?.(err.message); }
+          },
+        }, 'Send Test Brief to Zoom'),
+        h('button', {
+          type: 'button', class: 'od-btn danger od-btn-sm',
+          onClick: async () => {
+            const res = await api('/api/zoom/incoming-webhook', { method: 'POST', body: { clear: true } });
+            hydrate({ ...res.state, health: res.health });
+            showToast?.('Incoming webhook removed');
+          },
+        }, 'Remove Webhook')) : null));
+
+    // Path B: Full Bidirectional /tko Slash-Command Bot
+    const secretCmds = [
+      'cd tko1351-inventory/worker',
+      'npx wrangler secret put ZOOM_SECRET_TOKEN',
+      'npx wrangler secret put ZOOM_CLIENT_ID',
+      'npx wrangler secret put ZOOM_CLIENT_SECRET',
+      'npx wrangler secret put ZOOM_BOT_JID',
+    ].join('\n');
+
+    out.push(h('div', { class: 'od-sheet-step' },
+      h('div', { class: 'od-sheet-step-head' },
+        h('span', { class: 'od-step-num' }, 'B'),
+        h('strong', null, 'Full Interactive /tko Bot — Zoom General App'),
+        h('span', { class: 'od-step-pill' }, 'Private internal install')),
+      h('div', { class: 'od-sheet-checks' },
+        h('div', null, '1. Open ', h('a', { href: 'https://marketplace.zoom.us/develop/create', target: '_blank', rel: 'noopener', class: 'od-inline-link' }, 'Zoom Marketplace → Build App'), ' → choose ', h('b', null, 'General App'), '.'),
+        h('div', null, '2. Under ', h('b', null, 'Basic Information'), ', paste the ', h('b', null, 'OAuth Redirect URL'), ' above.'),
+        h('div', null, '3. Under ', h('b', null, 'Features → Surface'), ', enable ', h('b', null, 'Team Chat'), ', toggle ', h('b', null, 'Team Chat Subscription'), ', set command to ', h('code', null, '/tko'), ', and paste the ', h('b', null, 'Bot Endpoint URL'), ' above.'),
+        h('div', null, '4. Under ', h('b', null, 'Features → Access'), ', add your Secret Token & Bot credentials to Cloudflare Workers:')),
+      h('pre', { class: 'od-code-block' }, secretCmds),
+      h('div', { class: 'od-actions' },
+        h('button', { type: 'button', class: 'od-btn od-btn-sm', onClick: () => copyText(secretCmds, 'Wrangler commands copied') }, 'Copy Wrangler Commands'),
+        h('button', {
+          type: 'button', class: 'od-btn od-btn-sm',
+          onClick: () => { soundFX?.click?.(); refresh(); showToast?.('Re-checked worker'); },
+        }, 'Re-check Status')),
+      h('p', { class: 'od-sheet-desc' }, '5. Click ', h('b', null, 'Local Test → Install'), ' inside Zoom Marketplace — no public review needed for your own TKO account! Then type ', h('code', null, '/tko help'), ' in Zoom Team Chat.')));
+
+    // Worker URL override + Clear demo data
+    const apiIn = h('input', { type: 'url', value: apiBase, placeholder: 'https://tko1351-zoom-bot....workers.dev' });
+    const apiForm = h('form', { class: 'od-add' },
+      apiIn,
+      h('button', { type: 'submit', class: 'od-btn od-btn-sm' }, 'Use Server'));
+    apiForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      apiBase = apiIn.value.trim().replace(/\/+$/, '');
+      try { localStorage.setItem(STORAGE_KEY, apiBase); } catch {}
+      refresh();
+      showToast?.('Bot server updated');
+    });
+
+    out.push(h('div', { class: 'od-sheet-step' },
+      h('div', { class: 'od-sheet-step-head' },
+        h('strong', null, 'Advanced / Season Reset')),
+      apiForm,
+      h('div', { class: 'od-actions' },
+        h('button', {
+          type: 'button', class: 'od-btn danger od-btn-sm',
+          onClick: async () => {
+            if (!confirm('Clear all current objectives, handoffs, decisions, and chat logs on the server?')) return;
+            const res = await api('/api/clear-board', { method: 'POST' });
+            hydrate(res.state);
+            showToast?.('Board cleared for fresh season');
+          },
+        }, 'Clear Demo Data'))));
+
+    return out;
+  }
+
+  function renderScreen({ onBack } = {}) {
+    const sum = getSummary();
+    const statusLabel = store.health?.zoomBotReady
+      ? 'Zoom Bot Live'
+      : store.config.incomingWebhookConfigured
+        ? 'Zoom Push Live'
+        : store.connected
+          ? 'Worker Live'
+          : 'Offline';
+
+    const tabs = [
+      { key: 'board', label: `Ops Board${sum.openObjs ? ` (${sum.openObjs})` : ''}` },
+      { key: 'chat', label: 'Zoom Chat' },
+      { key: 'decisions', label: `Decisions${store.decisions.length ? ` (${store.decisions.length})` : ''}` },
+      { key: 'setup', label: 'Connect Zoom' },
+    ];
+
+    const out = [
+      h('div', { class: 'od-bar' },
+        h('button', {
+          type: 'button', class: 'od-back',
+          onClick: () => { soundFX?.click?.(); onBack?.(); },
+        }, h('span', { style: { display: 'inline-flex' }, html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>' }), 'Home'),
+        h('span', { class: 'od-bar-title grow' }, 'Team Ops & Zoom Bot'),
+        h('span', { class: `od-tag ${store.connected ? 'ok' : 'warn'}` }, statusLabel)),
+      h('div', { class: 'od-ops-tabs', role: 'tablist' },
+        tabs.map((t) => h('button', {
+          type: 'button',
+          role: 'tab',
+          'aria-selected': String(store.tab === t.key),
+          class: `od-ops-tab${store.tab === t.key ? ' on' : ''}`,
+          onClick: () => { soundFX?.click?.(); store.tab = t.key; onStateChange?.(); },
+        }, t.label))),
+    ];
+
+    if (store.error) {
+      out.push(h('div', { class: 'od-sheet-err' }, store.error));
+    }
+
+    if (store.tab === 'board') out.push(...renderBoardTab());
+    else if (store.tab === 'chat') out.push(...renderChatTab());
+    else if (store.tab === 'decisions') out.push(...renderDecisionsTab());
+    else out.push(...renderSetupTab());
+
+    return out;
+  }
+
+  // Initial background fetch + gentle 20s poll so Zoom Chat updates appear live in the 3D shop room
+  if (apiBase) {
+    refresh({ silent: true });
+    setInterval(() => {
+      if (document.visibilityState === 'visible') refresh({ silent: true });
+    }, 20000);
+  }
+
+  return {
+    store,
+    refresh,
+    runCommand,
+    runAction,
+    syncSlotOverride,
+    getSummary,
+    setTab(tab) { store.tab = tab; onStateChange?.(); },
+    renderScreen,
+  };
+}
+
+return { createOpsZoom };
+})();
 const OfficialShell = (() => {
 // official-demo-shell.js — TKO 1351 Official Reverse-Blueprint Product Demo.
 // One search bar, one quiet 3D stage, one progressive-disclosure tray.
@@ -9155,6 +10000,7 @@ const ICON = {
   truck: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.5h11v10h-11zM13.5 10h4l3 3.5v3h-7"/><circle cx="6.5" cy="17.5" r="1.6"/><circle cx="17" cy="17.5" r="1.6"/></svg>',
   room: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8.5 4.5v9L12 21l-8.5-4.5v-9z"/><path d="M12 12l8.5-4.5M12 12L3.5 7.5M12 12v9"/></svg>',
   sheet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M4 9h16M4 14h16M10 9v11.5"/></svg>',
+  chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 6.5A2.5 2.5 0 0 1 7 4h10a2.5 2.5 0 0 1 2.5 2.5v7A2.5 2.5 0 0 1 17 16h-5.5L7 19.5V16H7a2.5 2.5 0 0 1-2.5-2.5z"/><path d="M8.5 9.5h7M8.5 12.5h4.5"/></svg>',
 };
 
 const HINT_ARROW = '<svg viewBox="0 0 62 46" fill="none" aria-hidden="true"><path d="M3 40 C 18 42, 34 34, 44 20 S 52 6, 56 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/><path d="M48 5.5 L56.5 3.5 L54.5 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>';
@@ -9183,7 +10029,7 @@ const icon = (name, cls) => h('span', { class: cls || null, style: { display: 'i
 const pad2 = (n) => String(n).padStart(2, '0');
 
 // ================================================================= main
-function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSync, root, logoSrc } = {}) {
+function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSync, OpsZoom, defaultOpsApiBase, root, logoSrc } = {}) {
   const {
     CATEGORY_META, FIXTURES, SLOTS, BOM_PRESETS, CLEANUP_PRESETS,
     ALL_LOOSE_ITEMS, INCOMING_DELIVERIES,
@@ -9262,6 +10108,10 @@ function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSync, root
     'aria-label': 'Find a part, tool, or bin',
   });
   const searchClear = h('button', { type: 'button', class: 'od-search-clear', 'aria-label': 'Clear search', hidden: true }, '×');
+  const opsBtn = h('button', {
+    type: 'button', class: 'od-sheet-btn',
+    onClick: () => { soundFX.click(); go(state.screen === 'ops' ? 'home' : 'ops'); },
+  });
   const sheetBtn = h('button', {
     type: 'button', class: 'od-sheet-btn',
     onClick: () => { soundFX.click(); go(state.screen === 'sheet' ? 'home' : 'sheet'); },
@@ -9288,7 +10138,7 @@ function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSync, root
     h('span', { class: 'od-reg tl' }), h('span', { class: 'od-reg tr' }), h('span', { class: 'od-reg bl' }), h('span', { class: 'od-reg br' }),
     h('header', { class: 'od-head' },
       h('div', { class: 'od-brand', html: brandHtml }),
-      h('div', { class: 'od-head-right' }, sheetBtn, homeLink, soundBtn)),
+      h('div', { class: 'od-head-right' }, opsBtn, sheetBtn, homeLink, soundBtn)),
     h('label', { class: 'od-search' }, icon('search'), searchInput, searchClear),
     stage,
     resultsEl,
@@ -9606,12 +10456,29 @@ function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSync, root
     const sub = st.connected && st.stats
       ? `${st.stats.matchedSlots} bins · ${st.stats.itemCount} parts · auto-syncs every ${st.pollSeconds}s`
       : 'Download formatted template or connect live sheet';
+    const opsSum = opsZoom ? opsZoom.getSummary() : null;
+    const opsSub = opsSum && opsSum.connected
+      ? `${opsSum.openObjs} active goals · ${opsSum.openHandoffs} handoffs · live /tko Zoom chat server`
+      : 'Meeting objectives, handoffs, and live /tko Zoom Team Chat bot';
     return [
       h('div', { class: 'od-cards' },
         card('Browse', 'browse', () => go('browse')),
         card('Put away', 'putaway', () => go('cleanup')),
         card('Build list', 'list', () => go('bom')),
         card('Shop', 'shop', () => go('shop'))),
+      opsZoom ? h('button', {
+        type: 'button',
+        class: `od-home-sheet${opsSum?.connected ? ' is-live' : ''}`,
+        onClick: () => { soundFX.click(); go('ops'); },
+      },
+        h('span', { class: 'od-home-sheet-ic' }, icon('chat')),
+        h('span', { class: 'od-home-sheet-copy' },
+          h('strong', null, 'Team Ops & Zoom Chat Bot'),
+          h('small', null, opsSub)),
+        opsSum?.connected
+          ? h('span', { class: 'od-tag ok' }, opsSum.mode === 'live_zoom_bot' ? 'Zoom Live' : 'Live')
+          : h('span', { class: 'od-home-sheet-pill' }, 'Open'),
+        h('span', { html: ICON.chev, style: { display: 'inline-flex' } })) : null,
       sheets ? h('button', {
         type: 'button',
         class: `od-home-sheet${st.connected ? ' is-live' : ''}`,
@@ -9701,6 +10568,7 @@ function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSync, root
             s.battery.state = st;
             s.goesToComp = st !== 'quarantine';
             if (s.items && s.items[0]) s.items[0].status = st === 'ready' ? 'ok' : st === 'charging' ? 'low' : 'out';
+            opsZoom?.syncSlotOverride(s.id, { batteryState: st });
             sync3D();
             render();
           },
@@ -9838,6 +10706,7 @@ function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSync, root
               const min = item.min ?? 2;
               item.qty = k === 'ok' ? Math.max(min * 2, 10) : k === 'low' ? Math.max(1, min - 1) : 0;
               item.status = k;
+              opsZoom?.syncSlotOverride(s.id, { status: k });
               sync3D();
               render();
             },
@@ -10124,6 +10993,11 @@ function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSync, root
     return kids;
   }
 
+  function screenOps() {
+    if (!opsZoom) return screenHome();
+    return opsZoom.renderScreen({ onBack: goHome });
+  }
+
   const SCREENS = {
     home: screenHome,
     browse: screenBrowse,
@@ -10138,6 +11012,7 @@ function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSync, root
     shop_room: screenShopRoom,
     sheet: screenSheet,
     shop_sheet: screenSheet,
+    ops: screenOps,
   };
 
   // ---------------------------------------------------------------- render
@@ -10145,6 +11020,14 @@ function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSync, root
     const searching = state.searchQuery.trim().length > 0;
     const isLive = !!(sheets && sheets.getStatus().connected);
     const onSheet = state.screen === 'sheet' || state.screen === 'shop_sheet';
+    const opsSum = opsZoom ? opsZoom.getSummary() : null;
+    const onOps = state.screen === 'ops';
+    opsBtn.hidden = !opsZoom;
+    opsBtn.className = `od-sheet-btn${opsSum?.connected ? ' is-live' : ''}${onOps ? ' is-active' : ''}`;
+    opsBtn.innerHTML = opsSum?.connected
+      ? '<i class="od-live-dot"></i><span>Zoom Bot</span>'
+      : `${ICON.chat}<span>Zoom Bot</span>`;
+    opsBtn.setAttribute('aria-pressed', String(onOps));
     sheetBtn.hidden = !sheets;
     sheetBtn.className = `od-sheet-btn${isLive ? ' is-live' : ''}${onSheet ? ' is-active' : ''}`;
     sheetBtn.innerHTML = isLive
@@ -10240,14 +11123,50 @@ function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSync, root
     })
     : null;
 
+  const opsZoom = OpsZoom && typeof OpsZoom.createOpsZoom === 'function'
+    ? OpsZoom.createOpsZoom({
+      defaultApiBase: defaultOpsApiBase,
+      SLOTS,
+      onStateChange() {
+        updateChrome();
+        if (state.screen === 'ops' || state.screen === 'home') render();
+      },
+      onApplySlotOverrides() {
+        sync3D();
+        render();
+      },
+      onFocusSlot(slotId) {
+        flyTo(slotId);
+      },
+      showToast,
+      soundFX,
+    })
+    : null;
+
   // ---------------------------------------------------------------- start
   sync3D();
   render();
+
+  // Support deep links from Zoom Team Chat cards (?slot=MC-2B, ?screen=ops, ?screen=zoom)
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const deepSlot = params.get('slot');
+    const deepScreen = params.get('screen');
+    if (deepSlot && getSlot(deepSlot)) {
+      openSlot(deepSlot, { focus: true, from: 'home' });
+    } else if (deepScreen === 'zoom' && opsZoom) {
+      opsZoom.setTab('chat');
+      go('ops');
+    } else if (deepScreen === 'ops' && opsZoom) {
+      go('ops');
+    }
+  } catch {}
 
   return {
     state,
     room3d,
     sheets,
+    opsZoom,
     goHome,
     openSlot,
     go,
@@ -10263,6 +11182,8 @@ OfficialShell.initOfficialDemo({
   SceneBuilder,
   UIWidgets,
   SheetsSync,
+  OpsZoom,
+  defaultOpsApiBase: "https://tko1351-zoom-bot.chimpodoro-party.workers.dev",
   root: document.getElementById('officialDemo'),
   logoSrc: 'data:image/png;base64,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'
 });

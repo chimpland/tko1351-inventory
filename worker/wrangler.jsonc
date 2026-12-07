@@ -1,0 +1,15 @@
+{
+  "name": "tko1351-zoom-bot",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-07",
+  "vars": {
+    "SITE_URL": "https://chimpland.github.io/tko1351-inventory/"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "tko1351-ops-db",
+      "database_id": "35ce56a6-72bb-4cca-81da-14913263753f"
+    }
+  ]
+}
