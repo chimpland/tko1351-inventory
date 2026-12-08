@@ -133,9 +133,9 @@ export function parseSheetSource(rawInput) {
   if (idMatch) {
     const id = idMatch[1];
     const gid = gidMatch ? gidMatch[1] : null;
-    // Prefer the named "Inventory" tab first (so copying the URL from Dashboard/Order List/Batteries works on request #1),
-    // with automatic fallback to gid / first tab in syncNow().
-    const fetchUrl = `https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv&sheet=Inventory`;
+    // Prefer the hidden "_3D_Sync" VSTACK feed (merges all 6 editable room tabs),
+    // with automatic fallback in syncNow() to "Inventory", gid, and default Tab 1.
+    const fetchUrl = `https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv&sheet=_3D_Sync`;
     return { kind: 'csv', raw, sheetId: id, gid, fetchUrl, shareParam: gid ? `${id}:${gid}` : id };
   }
 
@@ -144,7 +144,7 @@ export function parseSheetSource(rawInput) {
   if (shortMatch) {
     const id = shortMatch[1];
     const gid = shortMatch[2] || null;
-    const fetchUrl = `https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv&sheet=Inventory`;
+    const fetchUrl = `https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv&sheet=_3D_Sync`;
     return { kind: 'csv', raw, sheetId: id, gid, fetchUrl, shareParam: raw };
   }
 
@@ -162,12 +162,12 @@ const pick = (row, keys) => {
 const normId = (s) => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 
 function normalizeStatus(raw, qty, min) {
+  if (Number.isFinite(qty) && qty <= 0) return 'out';
   const s = String(raw || '').toLowerCase().trim();
   if (/out|empty|none|missing|zero|bad|quarantine/.test(s)) return 'out';
   if (/low|warn|charging|reorder|partial/.test(s)) return 'low';
   if (/ok|full|good|ready|stocked|in/.test(s)) return 'ok';
   if (Number.isFinite(qty)) {
-    if (qty <= 0) return 'out';
     if (Number.isFinite(min) && qty < min) return 'low';
     return 'ok';
   }
@@ -997,15 +997,24 @@ export function createSheetsSync({ SLOTS, FIXTURES = [], CATEGORY_META = {}, onS
     syncing = true;
     lastError = null;
     try {
-      let text = await fetchUrlText(source.fetchUrl);
-      let rows = parsePayload(text, source.kind);
+      let text = '';
+      let rows = [];
+      let primaryErr = null;
+      try {
+        text = await fetchUrlText(source.fetchUrl);
+        rows = parsePayload(text, source.kind);
+      } catch (err) {
+        if (/private/i.test(err?.message || '')) throw err;
+        primaryErr = err;
+      }
 
-      // Smart fallback: if the primary tab didn't contain matching bins (e.g. user renamed the tab
-      // or copied a URL from Dashboard / How to Use), try explicit gid and default first sheet.
+      // Smart fallback: if _3D_Sync isn't present (older or custom sheet) or primary tab has 0 bins,
+      // try Inventory, explicit gid, and default first tab seamlessly.
       if (source.kind === 'csv' && source.sheetId && countValidSlots(rows) === 0) {
         const candidates = [
-          source.gid ? `https://docs.google.com/spreadsheets/d/${source.sheetId}/gviz/tq?tqx=out:csv&gid=${source.gid}` : null,
+          `https://docs.google.com/spreadsheets/d/${source.sheetId}/gviz/tq?tqx=out:csv&sheet=_3D_Sync`,
           `https://docs.google.com/spreadsheets/d/${source.sheetId}/gviz/tq?tqx=out:csv&sheet=Inventory`,
+          source.gid ? `https://docs.google.com/spreadsheets/d/${source.sheetId}/gviz/tq?tqx=out:csv&gid=${source.gid}` : null,
           `https://docs.google.com/spreadsheets/d/${source.sheetId}/gviz/tq?tqx=out:csv`,
         ].filter((u) => u && u !== source.fetchUrl);
 
@@ -1017,14 +1026,19 @@ export function createSheetsSync({ SLOTS, FIXTURES = [], CATEGORY_META = {}, onS
               text = altText;
               rows = altRows;
               source.fetchUrl = altUrl;
+              primaryErr = null;
               break;
             }
-          } catch (_) {}
+          } catch (altErr) {
+            if (/private/i.test(altErr?.message || '')) throw altErr;
+          }
         }
       }
 
+      if (primaryErr && countValidSlots(rows) === 0) throw primaryErr;
+
       if (!rows.length || countValidSlots(rows) === 0) {
-        throw new Error('No matching bins found — keep the "Slot ID (Keep)" column from the template on your Inventory tab.');
+        throw new Error('No matching bins found — keep the Bin / Slot ID column from the template unchanged.');
       }
 
       const h = hashText(text);

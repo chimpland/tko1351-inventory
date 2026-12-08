@@ -481,7 +481,7 @@ export function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSyn
     const st = sheets ? sheets.getStatus() : { connected: false, stats: null, pollSeconds: 15 };
     const sub = st.connected && st.stats
       ? `${st.stats.matchedSlots} bins · ${st.stats.itemCount} parts · auto-syncs every ${st.pollSeconds}s`
-      : 'Copy native 6-tab Google Sheet or connect live';
+      : 'Copy 7-tab room sheet or connect live';
     const opsSum = opsZoom ? opsZoom.getSummary() : null;
     const opsSub = opsSum && opsSum.connected
       ? `${opsSum.openObjs} active goals · ${opsSum.openHandoffs} handoffs · live /tko Zoom chat server`
@@ -957,15 +957,15 @@ export function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSyn
       return kids;
     }
 
-    // Step 1: Open / copy the native 6-tab Google Sheet + offline .xlsx/.csv fallback
+    // Step 1: Open / copy the native 7-tab room Google Sheet + offline .xlsx/.csv fallback
     const copyUrl = sheets?.nativeTemplateCopyUrl || 'https://sheets.new';
     const viewUrl = sheets?.nativeTemplateViewUrl || null;
     kids.push(h('div', { class: 'od-sheet-step' },
       h('div', { class: 'od-sheet-step-head' },
         h('span', { class: 'od-step-num' }, '1'),
-        h('strong', null, 'Copy the native Google Sheet'),
-        h('span', { class: 'od-step-pill' }, '6 tabs · native features')),
-      h('p', { class: 'od-sheet-desc' }, 'Includes Dashboard (KPIs, sparklines & chart), Inventory table (dropdown chips, On Bench checkboxes & 6 filter views), auto Order List, Batteries, Room Map & Playbook.'),
+        h('strong', null, 'Copy the room Google Sheet'),
+        h('span', { class: 'od-step-pill' }, '7 tabs · tap & edit')),
+      h('p', { class: 'od-sheet-desc' }, 'Editable tabs for Omega Case, Batteries, Wire Racks 1–3, Wire Racks 4–6, Tools & Chests, Stock & Cabinets + auto To Buy list.'),
       h('div', { class: 'od-actions' },
         h('a', {
           href: copyUrl, target: '_blank', rel: 'noopener', class: 'od-btn primary',
@@ -985,8 +985,8 @@ export function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSyn
         }, 'CSV')),
       previewTable,
       h('div', { class: 'od-sheet-legend' },
-        h('span', null, h('i', { class: 'sw lock' }), 'Gray = keep Slot ID unchanged (protected)'),
-        h('span', null, h('i', { class: 'sw edit' }), 'Blue = edit Qty, Status chips & On Bench boxes'))));
+        h('span', null, h('i', { class: 'sw lock' }), 'Keep Bin / Slot ID unchanged'),
+        h('span', null, h('i', { class: 'sw edit' }), 'Tap Stock chips, type Count, or check On Bench?'))));
 
     // Step 2: Share your copy in Google Sheets
     kids.push(h('div', { class: 'od-sheet-step' },
@@ -998,7 +998,7 @@ export function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSyn
           'In your new copy, click ', h('b', null, 'Share'), ' (top right) → ', h('b', null, 'Anyone with the link'), ' → ', h('b', null, 'Viewer'),
           ' ', h('span', { class: 'muted' }, '(give shop leads Editor access)')),
         h('div', null,
-          'Tip: Use the ', h('b', null, 'Table Views'), ' menu on Inventory for 1-click ', h('b', null, 'Low & Out'), ', ', h('b', null, 'Checked Out'), ', or ', h('b', null, 'Batteries'), ' views.'))));
+          'Open the tab for where you’re standing and tap a chip or checkbox — ', h('b', null, 'To Buy'), ' & the ', h('b', null, '3D room'), ' update live.'))));
 
     // Step 3: Paste URL to connect live
     kids.push(h('div', { class: 'od-sheet-step' },

@@ -8255,9 +8255,9 @@ function parseSheetSource(rawInput) {
   if (idMatch) {
     const id = idMatch[1];
     const gid = gidMatch ? gidMatch[1] : null;
-    // Prefer the named "Inventory" tab first (so copying the URL from Dashboard/Order List/Batteries works on request #1),
-    // with automatic fallback to gid / first tab in syncNow().
-    const fetchUrl = `https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv&sheet=Inventory`;
+    // Prefer the hidden "_3D_Sync" VSTACK feed (merges all 6 editable room tabs),
+    // with automatic fallback in syncNow() to "Inventory", gid, and default Tab 1.
+    const fetchUrl = `https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv&sheet=_3D_Sync`;
     return { kind: 'csv', raw, sheetId: id, gid, fetchUrl, shareParam: gid ? `${id}:${gid}` : id };
   }
 
@@ -8266,7 +8266,7 @@ function parseSheetSource(rawInput) {
   if (shortMatch) {
     const id = shortMatch[1];
     const gid = shortMatch[2] || null;
-    const fetchUrl = `https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv&sheet=Inventory`;
+    const fetchUrl = `https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv&sheet=_3D_Sync`;
     return { kind: 'csv', raw, sheetId: id, gid, fetchUrl, shareParam: raw };
   }
 
@@ -8284,12 +8284,12 @@ const pick = (row, keys) => {
 const normId = (s) => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 
 function normalizeStatus(raw, qty, min) {
+  if (Number.isFinite(qty) && qty <= 0) return 'out';
   const s = String(raw || '').toLowerCase().trim();
   if (/out|empty|none|missing|zero|bad|quarantine/.test(s)) return 'out';
   if (/low|warn|charging|reorder|partial/.test(s)) return 'low';
   if (/ok|full|good|ready|stocked|in/.test(s)) return 'ok';
   if (Number.isFinite(qty)) {
-    if (qty <= 0) return 'out';
     if (Number.isFinite(min) && qty < min) return 'low';
     return 'ok';
   }
@@ -9117,15 +9117,24 @@ function createSheetsSync({ SLOTS, FIXTURES = [], CATEGORY_META = {}, onSynced, 
     syncing = true;
     lastError = null;
     try {
-      let text = await fetchUrlText(source.fetchUrl);
-      let rows = parsePayload(text, source.kind);
+      let text = '';
+      let rows = [];
+      let primaryErr = null;
+      try {
+        text = await fetchUrlText(source.fetchUrl);
+        rows = parsePayload(text, source.kind);
+      } catch (err) {
+        if (/private/i.test(err?.message || '')) throw err;
+        primaryErr = err;
+      }
 
-      // Smart fallback: if the primary tab didn't contain matching bins (e.g. user renamed the tab
-      // or copied a URL from Dashboard / How to Use), try explicit gid and default first sheet.
+      // Smart fallback: if _3D_Sync isn't present (older or custom sheet) or primary tab has 0 bins,
+      // try Inventory, explicit gid, and default first tab seamlessly.
       if (source.kind === 'csv' && source.sheetId && countValidSlots(rows) === 0) {
         const candidates = [
-          source.gid ? `https://docs.google.com/spreadsheets/d/${source.sheetId}/gviz/tq?tqx=out:csv&gid=${source.gid}` : null,
+          `https://docs.google.com/spreadsheets/d/${source.sheetId}/gviz/tq?tqx=out:csv&sheet=_3D_Sync`,
           `https://docs.google.com/spreadsheets/d/${source.sheetId}/gviz/tq?tqx=out:csv&sheet=Inventory`,
+          source.gid ? `https://docs.google.com/spreadsheets/d/${source.sheetId}/gviz/tq?tqx=out:csv&gid=${source.gid}` : null,
           `https://docs.google.com/spreadsheets/d/${source.sheetId}/gviz/tq?tqx=out:csv`,
         ].filter((u) => u && u !== source.fetchUrl);
 
@@ -9137,14 +9146,19 @@ function createSheetsSync({ SLOTS, FIXTURES = [], CATEGORY_META = {}, onSynced, 
               text = altText;
               rows = altRows;
               source.fetchUrl = altUrl;
+              primaryErr = null;
               break;
             }
-          } catch (_) {}
+          } catch (altErr) {
+            if (/private/i.test(altErr?.message || '')) throw altErr;
+          }
         }
       }
 
+      if (primaryErr && countValidSlots(rows) === 0) throw primaryErr;
+
       if (!rows.length || countValidSlots(rows) === 0) {
-        throw new Error('No matching bins found — keep the "Slot ID (Keep)" column from the template on your Inventory tab.');
+        throw new Error('No matching bins found — keep the Bin / Slot ID column from the template unchanged.');
       }
 
       const h = hashText(text);
@@ -10706,7 +10720,7 @@ function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSync, OpsZ
     const st = sheets ? sheets.getStatus() : { connected: false, stats: null, pollSeconds: 15 };
     const sub = st.connected && st.stats
       ? `${st.stats.matchedSlots} bins · ${st.stats.itemCount} parts · auto-syncs every ${st.pollSeconds}s`
-      : 'Copy native 6-tab Google Sheet or connect live';
+      : 'Copy 7-tab room sheet or connect live';
     const opsSum = opsZoom ? opsZoom.getSummary() : null;
     const opsSub = opsSum && opsSum.connected
       ? `${opsSum.openObjs} active goals · ${opsSum.openHandoffs} handoffs · live /tko Zoom chat server`
@@ -11182,15 +11196,15 @@ function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSync, OpsZ
       return kids;
     }
 
-    // Step 1: Open / copy the native 6-tab Google Sheet + offline .xlsx/.csv fallback
+    // Step 1: Open / copy the native 7-tab room Google Sheet + offline .xlsx/.csv fallback
     const copyUrl = sheets?.nativeTemplateCopyUrl || 'https://sheets.new';
     const viewUrl = sheets?.nativeTemplateViewUrl || null;
     kids.push(h('div', { class: 'od-sheet-step' },
       h('div', { class: 'od-sheet-step-head' },
         h('span', { class: 'od-step-num' }, '1'),
-        h('strong', null, 'Copy the native Google Sheet'),
-        h('span', { class: 'od-step-pill' }, '6 tabs · native features')),
-      h('p', { class: 'od-sheet-desc' }, 'Includes Dashboard (KPIs, sparklines & chart), Inventory table (dropdown chips, On Bench checkboxes & 6 filter views), auto Order List, Batteries, Room Map & Playbook.'),
+        h('strong', null, 'Copy the room Google Sheet'),
+        h('span', { class: 'od-step-pill' }, '7 tabs · tap & edit')),
+      h('p', { class: 'od-sheet-desc' }, 'Editable tabs for Omega Case, Batteries, Wire Racks 1–3, Wire Racks 4–6, Tools & Chests, Stock & Cabinets + auto To Buy list.'),
       h('div', { class: 'od-actions' },
         h('a', {
           href: copyUrl, target: '_blank', rel: 'noopener', class: 'od-btn primary',
@@ -11210,8 +11224,8 @@ function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSync, OpsZ
         }, 'CSV')),
       previewTable,
       h('div', { class: 'od-sheet-legend' },
-        h('span', null, h('i', { class: 'sw lock' }), 'Gray = keep Slot ID unchanged (protected)'),
-        h('span', null, h('i', { class: 'sw edit' }), 'Blue = edit Qty, Status chips & On Bench boxes'))));
+        h('span', null, h('i', { class: 'sw lock' }), 'Keep Bin / Slot ID unchanged'),
+        h('span', null, h('i', { class: 'sw edit' }), 'Tap Stock chips, type Count, or check On Bench?'))));
 
     // Step 2: Share your copy in Google Sheets
     kids.push(h('div', { class: 'od-sheet-step' },
@@ -11223,7 +11237,7 @@ function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSync, OpsZ
           'In your new copy, click ', h('b', null, 'Share'), ' (top right) → ', h('b', null, 'Anyone with the link'), ' → ', h('b', null, 'Viewer'),
           ' ', h('span', { class: 'muted' }, '(give shop leads Editor access)')),
         h('div', null,
-          'Tip: Use the ', h('b', null, 'Table Views'), ' menu on Inventory for 1-click ', h('b', null, 'Low & Out'), ', ', h('b', null, 'Checked Out'), ', or ', h('b', null, 'Batteries'), ' views.'))));
+          'Open the tab for where you’re standing and tap a chip or checkbox — ', h('b', null, 'To Buy'), ' & the ', h('b', null, '3D room'), ' update live.'))));
 
     // Step 3: Paste URL to connect live
     kids.push(h('div', { class: 'od-sheet-step' },
