@@ -481,7 +481,7 @@ export function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSyn
     const st = sheets ? sheets.getStatus() : { connected: false, stats: null, pollSeconds: 15 };
     const sub = st.connected && st.stats
       ? `${st.stats.matchedSlots} bins · ${st.stats.itemCount} parts · auto-syncs every ${st.pollSeconds}s`
-      : 'Download formatted template or connect live sheet';
+      : 'Copy native 6-tab Google Sheet or connect live';
     const opsSum = opsZoom ? opsZoom.getSummary() : null;
     const opsSub = opsSum && opsSum.connected
       ? `${opsSum.openObjs} active goals · ${opsSum.openHandoffs} handoffs · live /tko Zoom chat server`
@@ -892,20 +892,6 @@ export function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSyn
       render();
     });
 
-    const copyTsv = () => {
-      if (!sheets) return;
-      soundFX.click();
-      const tsv = sheets.getTsvTemplate();
-      if (navigator.clipboard?.writeText) {
-        navigator.clipboard.writeText(tsv)
-          .then(() => showToast('Copied — paste into sheets.new'))
-          .catch(() => { sheets.downloadXlsxTemplate(); showToast('Downloaded .xlsx template'); });
-      } else {
-        sheets.downloadXlsxTemplate();
-        showToast('Downloaded .xlsx template');
-      }
-    };
-
     const previewRows = sheets?.getPreviewRows ? sheets.getPreviewRows() : [];
     const statusCls = (label) => {
       const l = String(label || '').toLowerCase();
@@ -971,40 +957,48 @@ export function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSyn
       return kids;
     }
 
-    // Step 1: Download / copy formatted template + live column preview
+    // Step 1: Open / copy the native 6-tab Google Sheet + offline .xlsx/.csv fallback
+    const copyUrl = sheets?.nativeTemplateCopyUrl || 'https://sheets.new';
+    const viewUrl = sheets?.nativeTemplateViewUrl || null;
     kids.push(h('div', { class: 'od-sheet-step' },
       h('div', { class: 'od-sheet-step-head' },
         h('span', { class: 'od-step-num' }, '1'),
-        h('strong', null, 'Get the formatted template'),
-        h('span', { class: 'od-step-pill' }, '3 tabs · auto-status')),
-      h('p', { class: 'od-sheet-desc' }, 'Includes Inventory (all 95 bins in corridor walk order), How to Edit guide, and Room Map.'),
+        h('strong', null, 'Copy the native Google Sheet'),
+        h('span', { class: 'od-step-pill' }, '6 tabs · native features')),
+      h('p', { class: 'od-sheet-desc' }, 'Includes Dashboard (KPIs, sparklines & chart), Inventory table (dropdown chips, On Bench checkboxes & 6 filter views), auto Order List, Batteries, Room Map & Playbook.'),
       h('div', { class: 'od-actions' },
+        h('a', {
+          href: copyUrl, target: '_blank', rel: 'noopener', class: 'od-btn primary',
+          onClick: () => soundFX.click(),
+        }, 'Make a copy in Google Sheets'),
+        viewUrl ? h('a', {
+          href: viewUrl, target: '_blank', rel: 'noopener', class: 'od-btn',
+          onClick: () => soundFX.click(),
+        }, 'Preview sheet') : null,
         h('button', {
-          type: 'button', class: 'od-btn primary',
-          onClick: () => { soundFX.click(); sheets?.downloadXlsxTemplate(); showToast('Downloaded .xlsx template'); },
-        }, 'Download Excel / Sheets (.xlsx)'),
-        h('button', { type: 'button', class: 'od-btn', onClick: copyTsv }, 'Copy for sheets.new'),
+          type: 'button', class: 'od-btn',
+          onClick: () => { soundFX.click(); sheets?.downloadXlsxTemplate(); showToast('Downloaded .xlsx'); },
+        }, '.xlsx'),
         h('button', {
           type: 'button', class: 'od-btn',
           onClick: () => { soundFX.click(); sheets?.downloadTemplate(); showToast('Downloaded .csv'); },
         }, 'CSV')),
       previewTable,
       h('div', { class: 'od-sheet-legend' },
-        h('span', null, h('i', { class: 'sw lock' }), 'Gray = keep Slot ID unchanged'),
-        h('span', null, h('i', { class: 'sw edit' }), 'Blue = edit freely · Status auto-updates from Qty'))));
+        h('span', null, h('i', { class: 'sw lock' }), 'Gray = keep Slot ID unchanged (protected)'),
+        h('span', null, h('i', { class: 'sw edit' }), 'Blue = edit Qty, Status chips & On Bench boxes'))));
 
-    // Step 2: Import & share in Google Sheets
+    // Step 2: Share your copy in Google Sheets
     kids.push(h('div', { class: 'od-sheet-step' },
       h('div', { class: 'od-sheet-step-head' },
         h('span', { class: 'od-step-num' }, '2'),
-        h('strong', null, 'Open & share in Google Sheets')),
+        h('strong', null, 'Share read-only link')),
       h('div', { class: 'od-sheet-checks' },
         h('div', null,
-          'Open ',
-          h('a', { href: 'https://sheets.new', target: '_blank', rel: 'noopener', class: 'od-inline-link' }, 'sheets.new'),
-          ' → ', h('b', null, 'File → Import → Upload'), ' your .xlsx ', h('span', { class: 'muted' }, '(or paste if you clicked Copy)')),
+          'In your new copy, click ', h('b', null, 'Share'), ' (top right) → ', h('b', null, 'Anyone with the link'), ' → ', h('b', null, 'Viewer'),
+          ' ', h('span', { class: 'muted' }, '(give shop leads Editor access)')),
         h('div', null,
-          'Click ', h('b', null, 'Share'), ' (top right) → ', h('b', null, 'Anyone with the link'), ' → ', h('b', null, 'Viewer')))));
+          'Tip: Use the ', h('b', null, 'Table Views'), ' menu on Inventory for 1-click ', h('b', null, 'Low & Out'), ', ', h('b', null, 'Checked Out'), ', or ', h('b', null, 'Batteries'), ' views.'))));
 
     // Step 3: Paste URL to connect live
     kids.push(h('div', { class: 'od-sheet-step' },
@@ -1014,7 +1008,17 @@ export function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSyn
       form,
       st.error ? h('div', { class: 'od-sheet-err' }, st.error) : null,
       h('div', { class: 'od-sheet-meta' },
-        h('span', null, `Syncs automatically every ${st.pollSeconds}s. Use "Copy team link" after connecting so teammates auto-connect.`))));
+        h('span', null, `Syncs automatically every ${st.pollSeconds}s.`),
+        viewUrl ? h('button', {
+          type: 'button', class: 'od-inline-btn',
+          onClick: async () => {
+            soundFX.click();
+            input.value = viewUrl;
+            const ok = await sheets.connect(viewUrl);
+            if (ok) showToast('Connected to live template');
+            render();
+          },
+        }, 'Try live template now') : null)));
 
     return kids;
   }

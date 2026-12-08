@@ -288,6 +288,7 @@ const sceneBundle = wrapModule(sceneRaw, ['createStorageRoom3D'], {
 });
 
 const sheetsBundle = wrapModule(sheetsRaw, [
+  'NATIVE_TEMPLATE_ID', 'NATIVE_TEMPLATE_COPY_URL', 'NATIVE_TEMPLATE_VIEW_URL',
   'TEMPLATE_HEADERS', 'parseCsv', 'parseSheetSource', 'applyRowsToSlots',
   'buildInventoryRows', 'exportSlotsToCsv', 'exportSlotsToTsv', 'exportSlotsToXlsx', 'createSheetsSync',
 ]);

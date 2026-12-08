@@ -6,6 +6,10 @@ const STORAGE_URL_KEY = 'tko1351_live_sheet_url';
 const STORAGE_CACHE_KEY = 'tko1351_live_sheet_cache';
 const POLL_MS = 15000;
 
+export const NATIVE_TEMPLATE_ID = '1Lo98EaRU4RdhyjWoAcxHgOJbnU8eNO00Am3H_lGCte8';
+export const NATIVE_TEMPLATE_COPY_URL = `https://docs.google.com/spreadsheets/d/${NATIVE_TEMPLATE_ID}/copy`;
+export const NATIVE_TEMPLATE_VIEW_URL = `https://docs.google.com/spreadsheets/d/${NATIVE_TEMPLATE_ID}/edit`;
+
 // ---- Physical room side & corridor walk order (matches real 12×33 ft room) ----
 const FIXTURE_ROOM_INFO = {
   'SAFETY-CLEAN':   { order: 1,  side: 'Right Wall (Entry)',    short: 'Entry Safety & Vac Wall' },
@@ -129,7 +133,9 @@ export function parseSheetSource(rawInput) {
   if (idMatch) {
     const id = idMatch[1];
     const gid = gidMatch ? gidMatch[1] : null;
-    const fetchUrl = `https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv${gid ? `&gid=${gid}` : ''}`;
+    // Prefer the named "Inventory" tab first (so copying the URL from Dashboard/Order List/Batteries works on request #1),
+    // with automatic fallback to gid / first tab in syncNow().
+    const fetchUrl = `https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv&sheet=Inventory`;
     return { kind: 'csv', raw, sheetId: id, gid, fetchUrl, shareParam: gid ? `${id}:${gid}` : id };
   }
 
@@ -138,7 +144,7 @@ export function parseSheetSource(rawInput) {
   if (shortMatch) {
     const id = shortMatch[1];
     const gid = shortMatch[2] || null;
-    const fetchUrl = `https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv${gid ? `&gid=${gid}` : ''}`;
+    const fetchUrl = `https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv&sheet=Inventory`;
     return { kind: 'csv', raw, sheetId: id, gid, fetchUrl, shareParam: raw };
   }
 
@@ -214,14 +220,16 @@ export function applyRowsToSlots(rows, SLOTS) {
     const labelOverride = pick(first, ['label', 'short_label']);
     if (labelOverride) slot.label = labelOverride;
 
-    // Checked-out state (e.g. "Bench" or person name)
+    // Checked-out state (supports native "On Bench?" checkbox AND/OR person name)
+    const onBenchRaw = pick(first, ['on_bench', 'bench', 'checked_out_flag']);
+    const onBenchChecked = /^(true|yes|1|y|x|✓)$/i.test(onBenchRaw);
     const checkedBy = pick(first, ['checked_out_by', 'checked_out', 'borrower', 'taken_by']);
     const curLoc = pick(first, ['current_location', 'current']);
     if (slot.zone === 'omega_upper') {
-      if (checkedBy || /bench/i.test(curLoc)) {
+      if (onBenchChecked || checkedBy || /bench/i.test(curLoc)) {
         slot.current = 'BENCH';
-        slot.checkedOutBy = checkedBy || 'Checked out';
-      } else if ('checked_out_by' in first || 'checked_out' in first || 'current' in first) {
+        slot.checkedOutBy = checkedBy || 'On bench';
+      } else if ('on_bench' in first || 'checked_out_by' in first || 'checked_out' in first || 'current' in first) {
         slot.current = slot.home;
         delete slot.checkedOutBy;
       }
@@ -992,13 +1000,14 @@ export function createSheetsSync({ SLOTS, FIXTURES = [], CATEGORY_META = {}, onS
       let text = await fetchUrlText(source.fetchUrl);
       let rows = parsePayload(text, source.kind);
 
-      // Smart fallback: if user copied a Google Sheet URL while viewing "How to Edit" or "Room Map",
-      // automatically retry the "Inventory" tab and then the default first tab.
+      // Smart fallback: if the primary tab didn't contain matching bins (e.g. user renamed the tab
+      // or copied a URL from Dashboard / How to Use), try explicit gid and default first sheet.
       if (source.kind === 'csv' && source.sheetId && countValidSlots(rows) === 0) {
         const candidates = [
+          source.gid ? `https://docs.google.com/spreadsheets/d/${source.sheetId}/gviz/tq?tqx=out:csv&gid=${source.gid}` : null,
           `https://docs.google.com/spreadsheets/d/${source.sheetId}/gviz/tq?tqx=out:csv&sheet=Inventory`,
           `https://docs.google.com/spreadsheets/d/${source.sheetId}/gviz/tq?tqx=out:csv`,
-        ].filter((u) => u !== source.fetchUrl);
+        ].filter((u) => u && u !== source.fetchUrl);
 
         for (const altUrl of candidates) {
           try {
@@ -1153,6 +1162,8 @@ export function createSheetsSync({ SLOTS, FIXTURES = [], CATEGORY_META = {}, onS
     downloadTemplate,
     getTsvTemplate,
     getPreviewRows,
+    nativeTemplateCopyUrl: NATIVE_TEMPLATE_COPY_URL,
+    nativeTemplateViewUrl: NATIVE_TEMPLATE_VIEW_URL,
     getStatus: () => ({
       connected: !!source,
       rawUrl: source?.raw || '',
