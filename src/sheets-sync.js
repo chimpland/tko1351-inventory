@@ -192,7 +192,7 @@ function hashText(str) {
 }
 
 // ---- Apply live rows onto SLOTS in place ----
-export function applyRowsToSlots(rows, SLOTS) {
+export function applyRowsToSlots(rows, SLOTS, cases) {
   const slotByNorm = new Map();
   for (const s of SLOTS) slotByNorm.set(normId(s.id), s);
 
@@ -208,6 +208,7 @@ export function applyRowsToSlots(rows, SLOTS) {
     grouped.get(slot.id).push(row);
   }
 
+  const modularRows = new Map();
   let itemCount = 0;
   for (const [slotId, slotRows] of grouped.entries()) {
     const slot = SLOTS.find((s) => s.id === slotId);
@@ -216,9 +217,10 @@ export function applyRowsToSlots(rows, SLOTS) {
     // Optional slot-level metadata from first row
     const first = slotRows[0];
     const titleOverride = pick(first, ['bin_shelf', 'bin_label', 'title', 'bin_name', 'box_name', 'container', 'slot_title']);
-    if (titleOverride) slot.title = titleOverride;
+    const modular = slot.caseProduct?.version === 1;
+    if (!modular && titleOverride) slot.title = titleOverride;
     const labelOverride = pick(first, ['label', 'short_label']);
-    if (labelOverride) slot.label = labelOverride;
+    if (!modular && labelOverride) slot.label = labelOverride;
 
     // Checked-out state (supports native "On Bench?" checkbox AND/OR person name)
     const onBenchRaw = pick(first, ['on_bench', 'bench', 'checked_out_flag']);
@@ -233,6 +235,22 @@ export function applyRowsToSlots(rows, SLOTS) {
         slot.current = slot.home;
         delete slot.checkedOutBy;
       }
+    }
+
+    if (modular) {
+      modularRows.set(slotId, slotRows.map(row => ({
+        label: labelOverride, title: titleOverride,
+        itemId: pick(row, ['item_id', 'itemId', 'targetItemId']),
+        cupId: pick(row, ['cup_id', 'cupId']),
+        name: pick(row, ITEM_NAME_KEYS),
+        sku: pick(row, ['sku', 'sku_part', 'part_number', 'mpn']),
+        vendor: pick(row, ['vendor', 'supplier', 'brand']),
+        unit: pick(row, ['unit', 'units']),
+        qty: pick(row, ['qty', 'quantity', 'count', 'stock', 'amount']),
+        min: pick(row, ['min_qty', 'min', 'min_stock', 'reorder', 'par']),
+        status: pick(row, ['status', 'level', 'state', 'health', 'stock_status']),
+      })));
+      continue;
     }
 
     // Battery slot telemetry override
@@ -292,7 +310,10 @@ export function applyRowsToSlots(rows, SLOTS) {
     }
   }
 
+  const caseStats = cases?.applySheet(SLOTS, modularRows);
+  if (caseStats) itemCount += caseStats.matched + caseStats.unplaced;
   return {
+    caseStats,
     matchedSlots: grouped.size,
     itemCount,
     unmatchedIds: [...unmatched],
@@ -354,13 +375,14 @@ export function buildInventoryRows(SLOTS, FIXTURES = []) {
 
   for (const s of ordered) {
     const { side, fixture } = getRoomLocation(s, fixtureById);
-    const items = s.items && s.items.length ? s.items : [{ name: s.title || s.id, qty: 1, min: 1, unit: 'ea', status: 'ok' }];
+    const modular = s.caseProduct?.version === 1;
+    const items = modular || s.items?.length ? s.items || [] : [{ name: s.title || s.id, qty: 1, min: 1, unit: 'ea', status: 'ok' }];
     const checkedOut = s.current !== s.home ? (s.checkedOutBy || 'Bench') : '';
     const isBattery = !!s.battery;
 
     for (const it of items) {
-      const qtyNum = Number.isFinite(Number(it.qty)) ? Number(it.qty) : 1;
-      const minNum = Number.isFinite(Number(it.min)) ? Number(it.min) : 1;
+      const qtyNum = modular ? it.qty ?? null : Number.isFinite(Number(it.qty)) ? Number(it.qty) : 1;
+      const minNum = modular ? it.min ?? null : Number.isFinite(Number(it.min)) ? Number(it.min) : 1;
       out.push({
         slotId: s.id,
         side,
@@ -385,10 +407,15 @@ export function buildInventoryRows(SLOTS, FIXTURES = []) {
   return out;
 }
 
+function safeCell(value) {
+  const text = String(value ?? '');
+  return typeof value === 'string' && /^\s*[=+\-@]/.test(text) ? "'" + text : text;
+}
+
 // ---- Export clean human-readable CSV ----
 export function exportSlotsToCsv(SLOTS, FIXTURES = []) {
   const esc = (v) => {
-    const s = String(v ?? '');
+    const s = safeCell(v);
     return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const rows = buildInventoryRows(SLOTS, FIXTURES);
@@ -407,7 +434,7 @@ export function exportSlotsToCsv(SLOTS, FIXTURES = []) {
 
 // ---- Export clean TSV for instant copy-paste into sheets.new ----
 export function exportSlotsToTsv(SLOTS, FIXTURES = []) {
-  const clean = (v) => String(v ?? '').replace(/[\t\r\n]+/g, ' ').trim();
+  const clean = (v) => safeCell(v).replace(/[\t\r\n]+/g, ' ').trim();
   const rows = buildInventoryRows(SLOTS, FIXTURES);
   const lines = [TEMPLATE_HEADERS.map(clean).join('\t')];
   for (const r of rows) {
@@ -700,10 +727,10 @@ function buildInventorySheetXml(rows) {
     const mut = alt ? 18 : 17;
     const stStyle = statusStyleId(r.status);
 
-    // Status uses a live formula for non-battery rows so changing Qty auto-updates Full / Low / Out
-    const statusCell = r.isBattery
+    // Keep estimated status literal until both counts have been measured.
+    const statusCell = r.isBattery || r.qty == null || r.min == null
       ? cellStr(`I${rn}`, r.status, stStyle)
-      : cellFormulaStr(`I${rn}`, `IF(F${rn}<=0,"Out",IF(F${rn}<G${rn},"Low","Full"))`, r.status, stStyle);
+      : cellFormulaStr(`I${rn}`, `IF(COUNT(F${rn}:G${rn})<2,"",IF(F${rn}<=0,"Out",IF(F${rn}<G${rn},"Low","Full")))`, r.status, stStyle);
 
     rowXmls.push(
       `<row r="${rn}" ht="20" customHeight="1">${[
@@ -936,7 +963,7 @@ export function exportSlotsToXlsx(SLOTS, FIXTURES = [], CATEGORY_META = {}) {
 }
 
 // ---- Live Polling Controller ----
-export function createSheetsSync({ SLOTS, FIXTURES = [], CATEGORY_META = {}, onSynced, onError } = {}) {
+export function createSheetsSync({ SLOTS, FIXTURES = [], CATEGORY_META = {}, cases, onSynced, onError } = {}) {
   let source = null;
   let timer = null;
   let lastHash = null;
@@ -994,6 +1021,7 @@ export function createSheetsSync({ SLOTS, FIXTURES = [], CATEGORY_META = {}, onS
 
   async function syncNow({ force = false } = {}) {
     if (!source || syncing) return null;
+    const request = source;
     syncing = true;
     lastError = null;
     try {
@@ -1002,12 +1030,14 @@ export function createSheetsSync({ SLOTS, FIXTURES = [], CATEGORY_META = {}, onS
       let primaryErr = null;
       try {
         text = await fetchUrlText(source.fetchUrl);
-        rows = parsePayload(text, source.kind);
+        if (request !== source) return null;
+        rows = parsePayload(text, request.kind);
       } catch (err) {
         if (/private/i.test(err?.message || '')) throw err;
         primaryErr = err;
       }
 
+      if (request !== source) return null;
       // Smart fallback: if _3D_Sync isn't present (older or custom sheet) or primary tab has 0 bins,
       // try Inventory, explicit gid, and default first tab seamlessly.
       if (source.kind === 'csv' && source.sheetId && countValidSlots(rows) === 0) {
@@ -1021,6 +1051,7 @@ export function createSheetsSync({ SLOTS, FIXTURES = [], CATEGORY_META = {}, onS
         for (const altUrl of candidates) {
           try {
             const altText = await fetchUrlText(altUrl);
+            if (source !== request) return null;
             const altRows = parsePayload(altText, 'csv');
             if (countValidSlots(altRows) > 0) {
               text = altText;
@@ -1030,6 +1061,7 @@ export function createSheetsSync({ SLOTS, FIXTURES = [], CATEGORY_META = {}, onS
               break;
             }
           } catch (altErr) {
+            if (request !== source) return null;
             if (/private/i.test(altErr?.message || '')) throw altErr;
           }
         }
@@ -1045,8 +1077,8 @@ export function createSheetsSync({ SLOTS, FIXTURES = [], CATEGORY_META = {}, onS
       const changed = force || h !== lastHash;
 
       if (changed) {
+        lastStats = applyRowsToSlots(rows, SLOTS, cases);
         lastHash = h;
-        lastStats = applyRowsToSlots(rows, SLOTS);
         try { localStorage.setItem(STORAGE_CACHE_KEY, JSON.stringify({ url: source.raw, text })); } catch (_) {}
         if (typeof onSynced === 'function') onSynced({ ...lastStats, changed: true });
       } else {
@@ -1055,11 +1087,12 @@ export function createSheetsSync({ SLOTS, FIXTURES = [], CATEGORY_META = {}, onS
       }
       return lastStats;
     } catch (err) {
+      if (request !== source) return null;
       lastError = err?.message || 'Could not reach Google Sheet';
       if (typeof onError === 'function') onError(lastError);
       return null;
     } finally {
-      syncing = false;
+      if (request === source) syncing = false;
     }
   }
 
@@ -1082,7 +1115,11 @@ export function createSheetsSync({ SLOTS, FIXTURES = [], CATEGORY_META = {}, onS
       if (typeof onError === 'function') onError(lastError);
       return false;
     }
+    stopPolling();
+    if (source && source.raw !== parsed.raw) cases?.clearSheet(SLOTS);
     source = parsed;
+    syncing = false;
+    lastStats = null;
     lastHash = null;
     saveUrl(parsed.raw);
     const stats = await syncNow({ force: true });
@@ -1095,7 +1132,9 @@ export function createSheetsSync({ SLOTS, FIXTURES = [], CATEGORY_META = {}, onS
 
   function disconnect() {
     stopPolling();
+    cases?.clearSheet(SLOTS);
     source = null;
+    syncing = false;
     lastHash = null;
     lastStats = null;
     lastError = null;
@@ -1159,11 +1198,11 @@ export function createSheetsSync({ SLOTS, FIXTURES = [], CATEGORY_META = {}, onS
           const rows = parsePayload(cached.text, parsed.kind);
           if (rows.length) {
             lastHash = hashText(cached.text);
-            lastStats = applyRowsToSlots(rows, SLOTS);
+            lastStats = applyRowsToSlots(rows, SLOTS, cases);
           }
         }
       } catch (_) {}
-      setTimeout(() => { syncNow({ force: !lastStats }); startPolling(); }, 80);
+      setTimeout(() => { if (source === parsed) { syncNow({ force: !lastStats }); startPolling(); } }, 80);
     }
   }
 

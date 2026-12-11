@@ -132,7 +132,7 @@ const tl = (id, name, shape, x, y, w, h, present = true, checkedOutBy) =>
   (present ? { id, name, shape, x, y, w, h, present } : { id, name, shape, x, y, w, h, present, checkedOutBy });
 
 const OMEGA_COL_NAMES = ['Upper Col 1 (Left)', 'Upper Col 2', 'Upper Col 3', 'Upper Col 4 (Tubs)'];
-const ORGANIZER_SPEC = 'Husky 10-Comp Organizer (17.8"×11.9"×3.7")';
+const ORGANIZER_SPEC = 'DEWALT DWST14825 Deep PRO Organizer (17.5"×14"×4.5", IP53)';
 const TUB_SPEC = 'Sterilite Gray Latching Tub (16.6"×11.6"×6.6")';
 const SHELF_LED = 28;
 
@@ -148,8 +148,8 @@ function omegaUpper(col, row, d) {
     breadcrumb: ['Storage Corridor', 'Omega Case', OMEGA_COL_NAMES[col], id],
     containerSpec: d.kind === 'organizer' ? ORGANIZER_SPEC : TUB_SPEC,
     wledRange: wr('wled-omega', (col * 4 + row) * 12, 12),
-    photoStyle: d.kind === 'organizer' ? 'organizer_10comp' : 'tub_clear',
-    ...(d.kind === 'organizer' ? { compartmentGrid: { cols: 5, rows: 2 } } : {}),
+    photoStyle: d.kind === 'organizer' ? 'organizer' : 'tub_clear',
+    ...(d.kind === 'organizer' ? { compartmentGrid: { cols: 5, rows: 3 } } : {}),
     ...d,
   };
 }
@@ -200,6 +200,751 @@ function battery(n, col, row, b) {
 // ---------------------------------------------------------------------------
 // Slots — matched to actual photographed labels + best-guess FRC contents
 // ---------------------------------------------------------------------------
+// Verified ordering references, 2026-12-11. A sale pack is never a stock count.
+function preset(key, group, label, name, spec, sku, vendor, url, driveTool, material, packQty) {
+  return Object.freeze({ key, group, label, name, spec, sku, vendor, url, driveTool, material, packQty, unit: 'ea' });
+}
+const CATALOG_PRESETS = Object.freeze([
+  preset("bhcs_10-32_0.250", "10-32 BHCS", "0.250", "#10-32 × 1/4\" BHCS", "10-32 · Fully Threaded · under head length · head 0.361\" dia × 0.101\" high", "91255A261", "McMaster-Carr", "https://www.mcmaster.com/91255A261/", "1/8\" hex key", "Black-oxide alloy steel", 100),
+  preset("bhcs_10-32_0.375", "10-32 BHCS", "0.375", "#10-32 × 3/8\" BHCS", "10-32 · Fully Threaded · under head length · head 0.361\" dia × 0.101\" high", "91255A263", "McMaster-Carr", "https://www.mcmaster.com/91255A263/", "1/8\" hex key", "Black-oxide alloy steel", 100),
+  preset("bhcs_10-32_0.500", "10-32 BHCS", "0.500", "#10-32 × 1/2\" BHCS", "10-32 · Fully Threaded · under head length · head 0.361\" dia × 0.101\" high", "91255A265", "McMaster-Carr", "https://www.mcmaster.com/91255A265/", "1/8\" hex key", "Black-oxide alloy steel", 50),
+  preset("bhcs_10-32_0.625", "10-32 BHCS", "0.625", "#10-32 × 5/8\" BHCS", "10-32 · Fully Threaded · under head length · head 0.361\" dia × 0.101\" high", "91255A267", "McMaster-Carr", "https://www.mcmaster.com/91255A267/", "1/8\" hex key", "Black-oxide alloy steel", 50),
+  preset("bhcs_10-32_0.750", "10-32 BHCS", "0.750", "#10-32 × 3/4\" BHCS", "10-32 · Fully Threaded · under head length · head 0.361\" dia × 0.101\" high", "91255A269", "McMaster-Carr", "https://www.mcmaster.com/91255A269/", "1/8\" hex key", "Black-oxide alloy steel", 50),
+  preset("bhcs_10-32_0.875", "10-32 BHCS", "0.875", "#10-32 × 7/8\" BHCS", "10-32 · Fully Threaded · under head length · head 0.361\" dia × 0.101\" high", "91255A271", "McMaster-Carr", "https://www.mcmaster.com/91255A271/", "1/8\" hex key", "Black-oxide alloy steel", 50),
+  preset("bhcs_10-32_1.000", "10-32 BHCS", "1.000", "#10-32 × 1\" BHCS", "10-32 · Fully Threaded · under head length · head 0.361\" dia × 0.101\" high", "91255A273", "McMaster-Carr", "https://www.mcmaster.com/91255A273/", "1/8\" hex key", "Black-oxide alloy steel", 50),
+  preset("bhcs_10-32_1.250", "10-32 BHCS", "1.250", "#10-32 × 1 1/4\" BHCS", "10-32 · Fully Threaded · under head length · head 0.361\" dia × 0.101\" high", "91255A274", "McMaster-Carr", "https://www.mcmaster.com/91255A274/", "1/8\" hex key", "Black-oxide alloy steel", 10),
+  preset("bhcs_10-32_1.500", "10-32 BHCS", "1.500", "#10-32 × 1 1/2\" BHCS", "10-32 · Partially Threaded · under head length · head 0.361\" dia × 0.101\" high", "91255A275", "McMaster-Carr", "https://www.mcmaster.com/91255A275/", "1/8\" hex key", "Black-oxide alloy steel", 10),
+  preset("bhcs_10-32_1.750", "10-32 BHCS", "1.750", "#10-32 × 1 3/4\" BHCS", "10-32 · Partially Threaded · under head length · head 0.361\" dia × 0.101\" high", "91255A276", "McMaster-Carr", "https://www.mcmaster.com/91255A276/", "1/8\" hex key", "Black-oxide alloy steel", 10),
+  preset("bhcs_10-32_2.500", "10-32 BHCS", "2.500", "#10-32 × 2 1/2\" BHCS", "10-32 · Fully Threaded · under head length · head 0.361\" dia × 0.101\" high", "91255A029", "McMaster-Carr", "https://www.mcmaster.com/91255A029/", "1/8\" hex key", "Black-oxide alloy steel", 10),
+  preset("bhcs_10-32_3.000", "10-32 BHCS", "3.000", "#10-32 × 3\" BHCS", "10-32 · Fully Threaded · under head length · head 0.361\" dia × 0.101\" high", "91255A030", "McMaster-Carr", "https://www.mcmaster.com/91255A030/", "1/8\" hex key", "Black-oxide alloy steel", 10),
+  preset("shcs_10-32_0.375", "10-32 SHCS", "3/8\"", "#10-32 × 3/8\" SHCS", "10-32 · Fully Threaded · under head length · head 0.3125\" dia × 0.19\" high", "91251A340", "McMaster-Carr", "https://www.mcmaster.com/91251A340/", "5/32\" hex key", "Black-oxide alloy steel", 100),
+  preset("shcs_10-32_0.500", "10-32 SHCS", "1/2\"", "#10-32 × 1/2\" SHCS", "10-32 · Fully Threaded · under head length · head 0.3125\" dia × 0.19\" high", "91251A342", "McMaster-Carr", "https://www.mcmaster.com/91251A342/", "5/32\" hex key", "Black-oxide alloy steel", 100),
+  preset("shcs_10-32_0.750", "10-32 SHCS", "3/4\"", "#10-32 × 3/4\" SHCS", "10-32 · Fully Threaded · under head length · head 0.3125\" dia × 0.19\" high", "91251A345", "McMaster-Carr", "https://www.mcmaster.com/91251A345/", "5/32\" hex key", "Black-oxide alloy steel", 100),
+  preset("shcs_10-32_1.000", "10-32 SHCS", "1\"", "#10-32 × 1\" SHCS", "10-32 · Fully Threaded · under head length · head 0.3125\" dia × 0.19\" high", "91251A347", "McMaster-Carr", "https://www.mcmaster.com/91251A347/", "5/32\" hex key", "Black-oxide alloy steel", 50),
+  preset("shcs_10-32_1.250", "10-32 SHCS", "1 1/4\"", "#10-32 × 1 1/4\" SHCS", "10-32 · Partially Threaded · under head length · head 0.3125\" dia × 0.19\" high", "91251A349", "McMaster-Carr", "https://www.mcmaster.com/91251A349/", "5/32\" hex key", "Black-oxide alloy steel", 50),
+  preset("shcs_10-32_1.500", "10-32 SHCS", "1 1/2\"", "#10-32 × 1 1/2\" SHCS", "10-32 · Partially Threaded · under head length · head 0.3125\" dia × 0.19\" high", "91251A351", "McMaster-Carr", "https://www.mcmaster.com/91251A351/", "5/32\" hex key", "Black-oxide alloy steel", 50),
+  preset("shcs_10-32_2.000", "10-32 SHCS", "2\"", "#10-32 × 2\" SHCS", "10-32 · Partially Threaded · under head length · head 0.3125\" dia × 0.19\" high", "91251A353", "McMaster-Carr", "https://www.mcmaster.com/91251A353/", "5/32\" hex key", "Black-oxide alloy steel", 25),
+  preset("shcs_10-32_2.250", "10-32 SHCS", "2 1/4\"", "#10-32 × 2 1/4\" SHCS", "10-32 · Partially Threaded · under head length · head 0.3125\" dia × 0.19\" high", "91251A354", "McMaster-Carr", "https://www.mcmaster.com/91251A354/", "5/32\" hex key", "Black-oxide alloy steel", 25),
+  preset("shcs_10-32_2.500", "10-32 SHCS", "2 1/2\"", "#10-32 × 2 1/2\" SHCS", "10-32 · Partially Threaded · under head length · head 0.3125\" dia × 0.19\" high", "91251A355", "McMaster-Carr", "https://www.mcmaster.com/91251A355/", "5/32\" hex key", "Black-oxide alloy steel", 25),
+  preset("shcs_10-32_3.000", "10-32 SHCS", "3\"", "#10-32 × 3\" SHCS", "10-32 · Partially Threaded · under head length · head 0.3125\" dia × 0.19\" high", "91251A360", "McMaster-Carr", "https://www.mcmaster.com/91251A360/", "5/32\" hex key", "Black-oxide alloy steel", 25),
+  preset("fhcs_10-32_0.500", "10-32 FHCS", "1/2\"", "#10-32 × 1/2\" FHCS", "10-32 · Fully Threaded · overall length · head 0.411\" dia × 0.127\" high · 82° countersink", "91253A003", "McMaster-Carr", "https://www.mcmaster.com/91253A003/", "1/8\" hex key", "Black-oxide alloy steel", 100),
+  preset("fhcs_10-32_0.750", "10-32 FHCS", "3/4\"", "#10-32 × 3/4\" FHCS", "10-32 · Fully Threaded · overall length · head 0.411\" dia × 0.127\" high · 82° countersink", "91253A008", "McMaster-Carr", "https://www.mcmaster.com/91253A008/", "1/8\" hex key", "Black-oxide alloy steel", 100),
+  preset("fhcs_10-32_1.000", "10-32 FHCS", "1\"", "#10-32 × 1\" FHCS", "10-32 · Fully Threaded · overall length · head 0.411\" dia × 0.127\" high · 82° countersink", "91253A010", "McMaster-Carr", "https://www.mcmaster.com/91253A010/", "1/8\" hex key", "Black-oxide alloy steel", 50),
+  preset("shcs_8-32_0.375", "Other screws", "3/8\"", "#8-32 × 3/8\" SHCS", "8-32 · Fully Threaded · under head length · head 0.27\" dia × 0.164\" high", "91251A192", "McMaster-Carr", "https://www.mcmaster.com/91251A192/", "9/64\" hex key", "Black-oxide alloy steel", 100),
+  preset("shcs_8-32_0.750", "Other screws", "3/4\"", "#8-32 × 3/4\" SHCS", "8-32 · Fully Threaded · under head length · head 0.27\" dia × 0.164\" high", "91251A197", "McMaster-Carr", "https://www.mcmaster.com/91251A197/", "9/64\" hex key", "Black-oxide alloy steel", 100),
+  preset("shcs_1-4-20_0.750", "Other screws", "3/4\"", "1/4-20 × 3/4\" SHCS", "1/4-20 · Fully Threaded · under head length · head 0.375\" dia × 0.25\" high", "91251A540", "McMaster-Carr", "https://www.mcmaster.com/91251A540/", "3/16\" hex key", "Black-oxide alloy steel", 50),
+  preset("shcs_1-4-20_1.500", "Other screws", "1 1/2\"", "1/4-20 × 1 1/2\" SHCS", "1/4-20 · Partially Threaded · under head length · head 0.375\" dia × 0.25\" high", "91251A546", "McMaster-Carr", "https://www.mcmaster.com/91251A546/", "3/16\" hex key", "Black-oxide alloy steel", 50),
+  preset("bhcs_8-32_0.500", "Other screws", "1/2\"", "#8-32 × 1/2\" BHCS", "8-32 · Fully Threaded · under head length · head 0.312\" dia × 0.087\" high", "91255A194", "McMaster-Carr", "https://www.mcmaster.com/91255A194/", "3/32\" hex key", "Black-oxide alloy steel", 100),
+  preset("bhcs_1-4-20_0.500", "Other screws", "1/2\"", "1/4-20 × 1/2\" BHCS", "1/4-20 · Fully Threaded · under head length · head 0.437\" dia × 0.132\" high", "91255A537", "McMaster-Carr", "https://www.mcmaster.com/91255A537/", "5/32\" hex key", "Black-oxide alloy steel", 50),
+  preset("nylock_10-32", "Nuts, washers & plugs", "10-32", "10-32 nylon-insert locknut", "10-32 nylon-insert locknut", "91831A411", "McMaster-Carr", "https://www.mcmaster.com/91831A411/", "3/8\" wrench", "18-8 stainless steel with nylon insert", 100),
+  preset("nylock_1-4-20", "Nuts, washers & plugs", "1/4-20", "1/4-20 nylon-insert locknut", "1/4-20 nylon-insert locknut", "91831A029", "McMaster-Carr", "https://www.mcmaster.com/91831A029/", "7/16\" wrench", "18-8 stainless steel with nylon insert", 50),
+  preset("nylock_8-32", "Nuts, washers & plugs", "8-32", "8-32 nylon-insert locknut", "8-32 nylon-insert locknut", "91831A009", "McMaster-Carr", "https://www.mcmaster.com/91831A009/", "11/32\" wrench", "18-8 stainless steel with nylon insert", 100),
+  preset("washer_sae_10", "Nuts, washers & plugs", "#10 washer", "#10 SAE flat washer", "#10 SAE flat washer", "96659A104", "McMaster-Carr", "https://www.mcmaster.com/96659A104/", "", "18-8 stainless steel", 100),
+  preset("washer_sae_1-4", "Nuts, washers & plugs", "1/4 washer", "1/4 SAE flat washer", "1/4 SAE flat washer", "96659A106", "McMaster-Carr", "https://www.mcmaster.com/96659A106/", "", "18-8 stainless steel", 50),
+  preset("tube-plug_1x1_0.062", "Nuts, washers & plugs", "1x1 Tube Plugs", "1\"x1\"x.062\" Aluminum Tube Plug (#10-32 Tapped)", "1\"x1\"x.062\" Aluminum Tube Plug (#10-32 Tapped)", "WCP-2066", "WestCoast Products", "https://wcproducts.com/products/wcp-2066", "", "Aluminum", null),
+  preset("tube-plug_2x1_0.062", "Nuts, washers & plugs", "2x1 Tube Plugs", "2\"x1\"x.062\" Aluminum Tube Plug (#10-32 Tapped)", "2\"x1\"x.062\" Aluminum Tube Plug (#10-32 Tapped)", "WCP-2069", "WestCoast Products", "https://wcproducts.com/products/wcp-2069", "", "Aluminum", null),
+  preset("rivet_3-16_0.126-0.250", "Nuts, washers & plugs", "3/16\" rivet", "3/16″ domed blind rivet, 0.126–0.25″ grip", "3/16″ domed blind rivet, 0.126–0.25″ grip", "97447A050", "McMaster-Carr", "https://www.mcmaster.com/97447A050/", "3/16\" blind riveter", "5052 aluminum body, aluminum mandrel", 100),
+  preset("bearing_hex_0.500_1.125", "Bearings", "1/2\" hex flanged", "0.500\" Hex ID x 1.125\" OD x 0.313\" WD (Flanged Bearing)", "0.500\" Hex ID x 1.125\" OD x 0.313\" WD (Flanged Bearing)", "WCP-0783", "WestCoast Products", "https://wcproducts.com/products/wcp-0783", "", "", null),
+  preset("bearing_hex_0.375_0.875", "Bearings", "3/8\" hex flanged", "3/8 (0.375) in. Hex ID 7/8 (0.875) in. OD Sealed Flanged Bearing (FR62RS-Hex)", "3/8 (0.375) in. Hex ID 7/8 (0.875) in. OD Sealed Flanged Bearing (FR62RS-Hex)", "am-4489", "AndyMark", "https://andymark.com/products/3-8-0-375-in-hex-id-7-8-0-875-in-od-sealed-flanged-bearing-fr62rs-hex", "", "Steel", null),
+  preset("bearing_fr8-2rs", "Bearings", "FR8-2RS", "1/2 in. ID 1 1/8 in. OD Sealed Flanged Bearing (FR82RS)", "1/2 in. ID 1 1/8 in. OD Sealed Flanged Bearing (FR82RS)", "am-4465", "AndyMark", "https://andymark.com/products/1-2-in-id-1-1-8-in-od-sealed-flanged-bearing-fr82rs", "", "Steel", null),
+  preset("bearing_fr8zz-hexhd", "Bearings", "FR8ZZ-HexHD", "1/2 in. Hex ID 1.125 in. OD Shielded Flanged Bearing (FR8ZZ-HexHD)", "1/2 in. Hex ID 1.125 in. OD Shielded Flanged Bearing (FR8ZZ-HexHD)", "am-2986", "AndyMark", "https://andymark.com/products/1-2-in-hex-id-1-125-in-od-shielded-flanged-bearing-fr8zz-hexhd", "", "Steel", null),
+  preset("snap-spacer_hex_0.500_0.0625", "Shaft hardware", "1/16 Snap", "Acetal shaft spacer, 1/2\" Hex / Snap-On / 1/16\" (50 Pack)", "Acetal shaft spacer, 1/2\" Hex / Snap-On / 1/16\" (50 Pack)", "SR-SPACER-FRC-HEX-0.0625IN-FLEX", "SWYFT Robotics", "https://shop.swyftrobotics.com/products/acetal-spacers?variant=54575874834726", "", "Acetal", 50),
+  preset("snap-spacer_hex_0.500_0.125", "Shaft hardware", "1/8 Snap", "Acetal shaft spacer, 1/2\" Hex / Snap-On / 1/8\" (50 Pack)", "Acetal shaft spacer, 1/2\" Hex / Snap-On / 1/8\" (50 Pack)", "SR-SPACER-FRC-HEX-0.125IN-FLEX", "SWYFT Robotics", "https://shop.swyftrobotics.com/products/acetal-spacers?variant=54575874867494", "", "Acetal", 50),
+  preset("snap-spacer_hex_0.500_0.25", "Shaft hardware", "1/4 Snap", "Acetal shaft spacer, 1/2\" Hex / Snap-On / 1/4\" (50 Pack)", "Acetal shaft spacer, 1/2\" Hex / Snap-On / 1/4\" (50 Pack)", "SR-SPACER-FRC-HEX-0.250IN-FLEX", "SWYFT Robotics", "https://shop.swyftrobotics.com/products/acetal-spacers?variant=54575874900262", "", "Acetal", 50),
+  preset("snap-spacer_hex_0.500_0.5", "Shaft hardware", "1/2 Snap", "Acetal shaft spacer, 1/2\" Hex / Snap-On / 1/2\" (50 Pack)", "Acetal shaft spacer, 1/2\" Hex / Snap-On / 1/2\" (50 Pack)", "SR-SPACER-FRC-HEX-0.500IN-FLEX", "SWYFT Robotics", "https://shop.swyftrobotics.com/products/acetal-spacers?variant=54575874933030", "", "Acetal", 50),
+  preset("collar_hex_0.500_split", "Shaft hardware", "1/2\" split collar", "1/2\" Hex Clamping Shaft Collar (Split)", "1/2\" Hex Clamping Shaft Collar (Split)", "WCP-0071", "WestCoast Products", "https://wcproducts.com/products/wcp-0071", "", "", null),
+  preset("collar_hex_0.375", "Shaft hardware", "3/8\" collar", "3/8\" Hex Clamping Shaft Collar", "3/8\" Hex Clamping Shaft Collar", "WCP-0797", "WestCoast Products", "https://wcproducts.com/products/wcp-0797", "", "", null),
+  preset("ring_external_0.500", "Shaft hardware", "1/2\" ring", "1/2″ external retaining ring", "1/2″ external retaining ring", "97633A200", "McMaster-Carr", "https://www.mcmaster.com/97633A200/", "External retaining ring pliers", "Phosphate-coated carbon steel", 100),
+  preset("ferrule_insulated_12awg", "Electrical", "12 AWG ferrules", "12 AWG insulated ferrule, gray", "12 AWG insulated ferrule, gray", "3200535", "Phoenix Contact", "https://www.phoenixcontact.com/en-us/products/ferrule-ai-4-10-gy-3200535", "Ferrule crimper", "Tin-plated copper with insulated collar", 100),
+  preset("ferrule_insulated_18awg", "Electrical", "18 AWG ferrules", "18 AWG insulated ferrule, gray", "18 AWG insulated ferrule, gray", "3200519", "Phoenix Contact", "https://www.phoenixcontact.com/en-us/products/ferrule-ai-075-8-gy-3200519", "Ferrule crimper", "Tin-plated copper with insulated collar", 100),
+  preset("wago_221-412", "Electrical", "WAGO 221-412", "WAGO 221 lever connector, 2 ports", "WAGO 221 lever connector, 2 ports", "221-412", "WAGO", "https://www.wago.com/us/wire-splicing-connectors/compact-splicing-connector/p/221-412", "Hand lever", "", 100),
+  preset("wago_221-413", "Electrical", "WAGO 221-413", "WAGO 221 lever connector, 3 ports", "WAGO 221 lever connector, 3 ports", "221-413", "WAGO", "https://www.wago.com/us/wire-splicing-connectors/compact-splicing-connector/p/221-413", "Hand lever", "", 50),
+  preset("pp45_housing_red", "Electrical", "PP45 red", "Powerpole PP15/45 standard housing, red", "Powerpole PP15/45 standard housing, red", "1327", "Anderson Power Products", "https://www.andersonpower.com/product/powerpole-connector-housing-red/", "", "Polycarbonate", null),
+  preset("pp45_contact_loose", "Electrical", "PP45 contact", "Powerpole 45 A contact, loose piece", "Powerpole 45 A contact, loose piece", "261G2-LPBK", "Anderson Power Products", "https://www.andersonpower.com/product/powerpole-15-45-tin-plated-power-contacts-14-10-awg-k-stranded-low-mating-force-bulk/", "Open-barrel contact crimper", "Tin-plated contact", null),
+  preset("can_22awg_yellow-green", "Electrical", "22 AWG CAN", "22AWG CAN Wire (25-feet)", "22AWG CAN Wire (25-feet)", "WCP-1152", "WestCoast Products", "https://wcproducts.com/products/wcp-1152", "", "", 1),
+  preset("zip-tie_black_4", "Electrical", "4\" black ties", "Cable Ties 4 in. - Black", "Cable Ties 4 in. - Black · 0.1\" wide · 18 lb", "am-1589_black", "AndyMark", "https://andymark.com/products/cable-ties-4-in?variant=44493467451564", "", "Nylon", null),
+  preset("zip-tie_black_8", "Electrical", "8\" black ties", "Cable Tie 8 in. - Black", "Cable Tie 8 in. - Black · 0.19\" wide · 50 lb", "am-1552_black", "AndyMark", "https://andymark.com/products/cable-tie-8-in?variant=44497350230188", "", "Nylon", null),
+  preset("zip-tie_black_14", "Electrical", "14\" black ties", "Cable Ties 14 in. - Black", "Cable Ties 14 in. - Black · 0.19\" wide · 50 lb", "am-1067_black", "AndyMark", "https://andymark.com/products/cable-ties-14-in?variant=44497376149676", "", "Nylon", null),
+]);
+
+const SCHEMA_VERSION = 1;
+const SEED_REVISION = '2026-12-11-v1';
+const ORGANIZER_PRODUCT = Object.freeze({
+  version: SCHEMA_VERSION, brand: 'DEWALT', model: 'Deep PRO Organizer (Metal Latch)', sku: 'DWST14825',
+  url: 'https://www.dewalt.com/en-us/product/dwst14825/deep-pro-organizer-metal-latch',
+  homeDepotUrl: 'https://www.homedepot.com/p/DEWALT-Plastic-10-Compartment-Deep-Pro-Small-Parts-Organizer-DWST14825/203367153',
+  dimensionsText: '17.5" × 14" × 4.5" · IP53 · 17.6 lb max',
+  loadCapacityLb: 17.6, emptyWeightLb: 4.3, ipRating: 'IP53',
+  factoryConfig: '10 factory cups (8 small + 2 wide); trays customized up to 12 cups',
+  photoMatchNote: 'Best catalog match (DWST14825); verify model stamp on case',
+  cols: 5, rows: 3, handle: Object.freeze({ col: 1, row: 2, colSpan: 3, rowSpan: 1 }), photo: null,
+});
+const isModular = slot => slot?.caseProduct?.version === SCHEMA_VERSION;
+const blankProduct = {
+  name: '', spec: '', sku: '', vendor: '', url: '', driveTool: '', material: '', packQty: null, unit: 'ea',
+};
+const emptyStock = { ...blankProduct, itemId: null, qty: null, min: null, status: 'empty', fill: 0, empty: true };
+const productFields = Object.keys(blankProduct);
+const stockFields = ['qty', 'min', 'status', 'fill'];
+const cupFields = [...Object.keys(emptyStock), 'id', 'kind', 'col', 'row', 'colSpan', 'rowSpan', 'label', 'source'];
+const itemFields = [...productFields, 'id', 'qty', 'min', 'status', 'source'];
+const pickFields = (record, fields) => Object.fromEntries(fields.map(k => [k, record[k]]));
+const productOf = record => pickFields(record, productFields);
+const presets = new Map(CATALOG_PRESETS.map(p => [p.key, p]));
+const byAnchor = (a, b) => a.row - b.row || a.col - b.col;
+const displayFill = status => status === 'ok' ? 0.85 : status === 'low' ? 0.20 : 0;
+const countStatus = ({ qty, min }) => qty === 0 ? 'out' : qty == null || min == null ? null : qty < min ? 'low' : 'ok';
+const validCount = n => n === null || (Number.isInteger(n) && n >= 0 && n <= 9999999);
+const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const validId = id => typeof id === 'string' && /^[\w-]{1,80}$/.test(id) && !Object.hasOwn(Object.prototype, id);
+function check(condition, message) {
+  if (!condition) throw new Error(message);
+}
+function newId() {
+  if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
+  const bytes = globalThis.crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 15) | 64;
+  bytes[8] = (bytes[8] & 63) | 128;
+  return Array.from(bytes, (b, i) => ([4, 6, 8, 10].includes(i) ? '-' : '') + b.toString(16).padStart(2, '0')).join('');
+}
+function posCode(col, row) {
+  if (!Number.isInteger(col) || col < 0 || col > 4) return '';
+  if (row === 2) return col === 0 ? 'BL' : col === 4 ? 'BR' : '';
+  return row === 0 ? 'T' + (col + 1) : row === 1 ? 'M' + (col + 1) : '';
+}
+const positions = Array.from({ length: 15 }, (_, i) => ({ col: i % 5, row: Math.floor(i / 5) }))
+  .filter(p => posCode(p.col, p.row));
+
+function cupCells(cup) {
+  const cells = [];
+  for (let y = 0; y < cup.rowSpan; y++) {
+    for (let x = 0; x < cup.colSpan; x++) cells.push({ col: cup.col + x, row: cup.row + y });
+  }
+  if (cup.kind === 'well') cells.push({ col: 4, row: 0 });
+  return cells;
+}
+function owners({ slotId, compartments }) {
+  const occupied = new Map();
+  for (const cup of compartments) {
+    const { col, row, colSpan: w, rowSpan: h } = cup;
+    if (cup.kind === 'well') {
+      check(slotId === 'MC-2A' && col === 0 && row === 0 && w === 4 && h === 2, 'Invalid well.');
+    } else {
+      check(cup.kind === 'cup' && [1, 2].includes(w) && [1, 2].includes(h) && w * h <= 2, 'Choose Small, Wide or Tall.');
+    }
+    check(Number.isInteger(col) && Number.isInteger(row) && col >= 0 && row >= 0 && col + w <= 5 && row + h <= 3,
+      'That cup would extend outside the tray.');
+    for (const cell of cupCells(cup)) {
+      const code = posCode(cell.col, cell.row);
+      check(code, 'The handle blocks that position.');
+      check(!occupied.has(code), code + ' is occupied. Move that cup first.');
+      occupied.set(code, cup);
+    }
+  }
+  return occupied;
+}
+function checkText(value, max, required = false) {
+  check(typeof value === 'string' && value.length <= max && (!required || value.trim()),
+    'Enter ' + (required ? '1–' : 'up to ') + max + ' characters.');
+}
+function checkKeys(obj, keys) {
+  check(obj && typeof obj === 'object' && !Array.isArray(obj) && Object.keys(obj).every(k => keys.includes(k)),
+    'Unexpected case data.');
+}
+function validateCase(data) {
+  checkText(data.label, 32, true);
+  checkText(data.title, 120, true);
+  owners(data);
+  const ids = new Set();
+  function claim(id) {
+    check(validId(id) && !ids.has(id), 'Duplicate or invalid inventory ID.');
+    ids.add(id);
+  }
+  for (const r of [...data.compartments, ...data.unplacedItems]) {
+    const cup = Object.hasOwn(r, 'kind');
+    checkKeys(r, cup ? cupFields : itemFields);
+    claim(r.id);
+    if (cup) {
+      checkText(r.label, 48);
+      check(typeof r.empty === 'boolean' && Number.isFinite(r.fill) && r.fill >= 0 && r.fill <= 1, 'Invalid cup stock.');
+      if (r.empty) {
+        check(Object.keys(emptyStock).every(k => r[k] === emptyStock[k]), 'Empty cups cannot have stock.');
+      } else claim(r.itemId);
+    }
+    check(['photo', 'catalog', 'sheet', 'user'].includes(r.source), 'Unknown inventory source.');
+    checkText(r.name, 160, !r.empty);
+    checkText(r.spec, 320);
+    checkText(r.unit, 16, true);
+    for (const k of ['sku', 'vendor', 'driveTool', 'material']) checkText(r[k], 80);
+    checkText(r.url, 2048);
+    if (r.url) {
+      let url;
+      try { url = new URL(r.url); } catch { /* rejected below */ }
+      check(/^https:\/\/[^\s/\\]+[^\s\\]*$/i.test(r.url) && url?.protocol === 'https:' && !url.username && !url.password,
+        'Enter an HTTPS product URL without credentials.');
+    }
+    check(validCount(r.qty) && validCount(r.min) && validCount(r.packQty) && r.packQty !== 0,
+      'Use whole numbers from 0 to 9,999,999 or leave the count blank.');
+    if (!r.empty) {
+      check(['ok', 'low', 'out'].includes(r.status), 'Choose Full, Low or Out.');
+      check(!countStatus(r) || r.status === countStatus(r), 'Status conflicts with the count. Correct or clear quantity or minimum.');
+    }
+  }
+}
+
+// The tape and stock estimates describe the photo. Ordering details come only
+// from an explicit catalog match. Unmarked hardware keeps its observed description.
+function observed(id, col, row, colSpan, rowSpan, label, name, spec, status, fill, itemId, key) {
+  const cup = { id, kind: colSpan === 4 ? 'well' : 'cup', col, row, colSpan, rowSpan, label, source: 'photo' };
+  if (!name && !key) return { ...cup, ...emptyStock };
+  const product = key ? productOf(presets.get(key)) : { ...blankProduct, name };
+  if (key) spec += ' · ' + product.spec;
+  return { ...cup, ...product, spec, itemId: itemId || id + '-item', qty: null, min: null, status, fill, empty: false };
+}
+
+const provisionalLinks = {
+  'MC-1A': { c3: 'mc1a-rivnut', c4: 'mc1a-316s' },
+  'MC-2B': { c1: 'mc2b-hex12', c2: 'mc2b-hex38', c3: 'mc2b-r8' },
+};
+function provisionalCups(slot) {
+  const occupied = new Set();
+  return slot.compartments.map(c => {
+    const { colSpan, rowSpan, label, spec, fill } = c;
+    const id = slot.id.toLowerCase().replace('-', '') + '-c' + c.id.slice(1).padStart(2, '0');
+    const item = slot.items.find(i => i.id === provisionalLinks[slot.id][c.id]);
+    const match = item && CATALOG_PRESETS.find(p => p.sku === item.sku);
+    const cup = {
+      id, kind: 'cup', colSpan, rowSpan, label, fill, source: 'catalog', empty: false,
+      ...(match ? productOf(match) : blankProduct), name: item?.name || label, spec,
+      itemId: item?.id || id + '-item', qty: item?.qty ?? null, min: item?.min ?? null, status: item?.status || 'ok',
+    };
+    const anchor = positions.find(p => cupCells({ ...cup, ...p }).every(({ col, row }) =>
+      posCode(col, row) && !occupied.has(posCode(col, row))));
+    check(anchor, 'Provisional cup does not fit.');
+    Object.assign(cup, anchor);
+    for (const { col, row } of cupCells(cup)) occupied.add(posCode(col, row));
+    return cup;
+  });
+}
+
+const factories = new Map();
+const caseStates = new WeakMap();
+const draftBases = new WeakMap();
+const ITEM_INDEX = new Map();
+const copyCase = data => ({
+  slotId: data.slotId, label: data.label, title: data.title,
+  compartments: data.compartments.map(c => ({ ...c })), unplacedItems: data.unplacedItems.map(i => ({ ...i })),
+});
+function project(slot, data) {
+  slot.label = data.label;
+  slot.title = data.title;
+  slot.compartments = data.compartments.slice().sort(byAnchor);
+  slot.items = slot.compartments.filter(c => !c.empty).map(c => ({
+    id: c.itemId, cupId: c.id, ...pickFields(c, ['name', 'sku', 'vendor', 'qty', 'min', 'unit', 'status']),
+  })).concat(data.unplacedItems.map(i => ({ ...i, cupId: null })));
+}
+function seedCase(slot) {
+  const photo = slot.frame ? {
+    src: 'assets/cases/' + slot.id.toLowerCase() + '-' + slot.frame + '.jpg',
+    alt: slot.id + ' open organizer, ' + slot.label + ', viewed with the handle at the bottom', taken: '2026-12-08',
+  } : null;
+  delete slot.frame;
+  slot.caseProduct = { ...ORGANIZER_PRODUCT, photo };
+  const compartments = photo ? slot.compartments : provisionalCups(slot);
+  const assigned = new Set(compartments.map(c => c.itemId));
+  const unplacedItems = slot.items.filter(i => !assigned.has(i.id)).map(i => {
+    const part = CATALOG_PRESETS.find(p => p.sku === i.sku);
+    return { ...(part ? productOf(part) : blankProduct), ...i, source: 'catalog' };
+  });
+  const data = { slotId: slot.id, label: slot.label, title: slot.title, compartments, unplacedItems };
+  validateCase(data);
+  for (const list of [compartments, unplacedItems]) {
+    list.forEach(Object.freeze);
+    Object.freeze(list);
+  }
+  factories.set(slot.id, Object.freeze(data));
+  const current = copyCase(data);
+  caseStates.set(slot, { baseline: data, current, revision: 0 });
+  project(slot, current);
+}
+
+function getMeta(slot) {
+  const { current, patch, hasSheetBaseline } = caseStates.get(slot);
+  const counts = { cups: 0, assigned: 0, empty: 0, ok: 0, low: 0, out: 0 };
+  for (const c of current.compartments) {
+    counts.cups++;
+    counts[c.status]++;
+    if (!c.empty) counts.assigned++;
+  }
+  const photo = slot.caseProduct.photo;
+  return {
+    isModified: !!patch && !!(patch.label || patch.title || patch.removedIds.length || Object.keys(patch.changesById).length),
+    hasSheetBaseline: !!hasSheetBaseline, isProvisional: !photo, photo, counts,
+    unplacedItems: current.unplacedItems.map(i => ({ ...i })),
+  };
+}
+
+function begin(slot) {
+  const state = caseStates.get(slot);
+  const draft = { ...copyCase(state.current), baseRevision: state.revision, dirty: false };
+  draftBases.set(draft, state.current);
+  return draft;
+}
+
+function editCup(cup, patch) {
+  checkKeys(patch, [...productFields, 'label', 'qty', 'min', 'status', 'empty']);
+  if (patch.empty === true) {
+    Object.assign(cup, emptyStock, { label: patch.label ?? cup.label, source: 'user' });
+    return;
+  }
+  const wasEmpty = cup.empty;
+  if (wasEmpty && (patch.empty === false || patch.name)) {
+    Object.assign(cup, { itemId: newId(), empty: false, status: 'ok', fill: 0.85 });
+  }
+  const stockEdit = ['qty', 'min', 'status'].some(k => k in patch && patch[k] !== cup[k]);
+  Object.assign(cup, patch);
+  if (stockEdit && !cup.empty) {
+    if (!('status' in patch)) cup.status = countStatus(cup) || cup.status;
+    cup.fill = displayFill(cup.status);
+  }
+  if (stockEdit || wasEmpty !== cup.empty || productFields.some(k => k in patch)) cup.source = 'user';
+}
+function tryAction(draft, action) {
+  try {
+    const next = { ...copyCase(draft), baseRevision: draft.baseRevision, dirty: true };
+    const { compartments, unplacedItems } = next;
+    let cup = compartments.find(c => c.id === action.cupId);
+    if (!['add', 'editCase', 'assign'].includes(action.type)) check(cup, 'Select an installed cup.');
+    switch (action.type) {
+      case 'editCase':
+        for (const k of ['label', 'title']) if (k in action) next[k] = action[k];
+        break;
+      case 'editCup':
+        editCup(cup, action.patch);
+        break;
+      case 'applyPreset': {
+        const part = presets.get(action.presetKey);
+        check(part, 'Select a catalog product.');
+        if (cup.empty || cup.sku !== part.sku) cup.itemId = newId();
+        if (cup.empty) Object.assign(cup, { status: 'ok', fill: 0.85 });
+        Object.assign(cup, productOf(part), { label: part.label, empty: false, source: 'catalog' });
+        break;
+      }
+      case 'resize':
+        check(cup.kind !== 'well', 'The open well cannot be resized.');
+        cup.colSpan = action.colSpan;
+        cup.rowSpan = action.rowSpan;
+        break;
+      case 'moveOrSwap': {
+        const code = posCode(action.targetCol, action.targetRow);
+        check(code, 'Choose a tray position outside the handle.');
+        const other = owners(next).get(code);
+        check(cup.kind !== 'well' && other?.kind !== 'well', 'The open well cannot move or swap.');
+        check(other !== cup, 'Choose a different position.');
+        const target = other ? { col: other.col, row: other.row } : { col: action.targetCol, row: action.targetRow };
+        if (other) Object.assign(other, { col: cup.col, row: cup.row });
+        Object.assign(cup, target);
+        break;
+      }
+      case 'add':
+      case 'assign': {
+        if (action.type === 'add' || !action.cupId) {
+          check((action.colSpan ?? 1) === 1 && (action.rowSpan ?? 1) === 1, 'Add a small cup first.');
+          cup = { id: newId(), kind: 'cup', col: action.col, row: action.row, colSpan: 1, rowSpan: 1,
+            label: '', ...emptyStock, source: 'user' };
+          compartments.push(cup);
+        }
+        if (action.type === 'assign') {
+          const item = unplacedItems.find(i => i.id === action.unplacedId);
+          check(item, 'That item is no longer unplaced.');
+          check(cup?.empty, 'Choose an empty cup or a free position.');
+          Object.assign(cup, productOf(item), {
+            itemId: item.id, empty: false, source: item.source, qty: item.qty, min: item.min,
+            status: item.status, fill: displayFill(item.status),
+          });
+          unplacedItems.splice(unplacedItems.indexOf(item), 1);
+        }
+        break;
+      }
+      case 'remove':
+        compartments.splice(compartments.indexOf(cup), 1);
+        cup = null;
+        break;
+      default:
+        throw new Error('Unknown case action.');
+    }
+    validateCase(next);
+    next.compartments.sort(byAnchor);
+    draftBases.set(next, draftBases.get(draft));
+    return { ok: true, draft: next, selectedCupId: cup?.id };
+  } catch (error) {
+    return { ok: false, draft, error: error.message };
+  }
+}
+
+function legalTargets(draft, cupId) {
+  const result = { move: [], swap: [] };
+  const occupied = owners(draft);
+  for (const { col, row } of positions) {
+    const other = occupied.get(posCode(col, row));
+    if (other && (other.col !== col || other.row !== row || other.id === cupId)) continue;
+    if (!tryAction(draft, { type: 'moveOrSwap', cupId, targetCol: col, targetRow: row }).ok) continue;
+    if (other) result.swap.push({ cupId: other.id, col, row });
+    else result.move.push({ col, row });
+  }
+  return result;
+}
+function legalSizes(draft, cupId) {
+  return [[1, 1, 'Small 1×1'], [2, 1, 'Wide 2×1'], [1, 2, 'Tall 1×2']].map(([colSpan, rowSpan, label]) => {
+    const { ok, error } = tryAction(draft, { type: 'resize', cupId, colSpan, rowSpan });
+    return { colSpan, rowSpan, label, ok, reason: error };
+  });
+}
+
+function cupText(cup) {
+  return [posCode(cup.col, cup.row), cup.label, cup.name, cup.spec, cup.driveTool, cup.sku, cup.vendor].join(' ');
+}
+function match(slot, query) {
+  const terms = String(query || '').split(/\s+/).map(squash).filter(Boolean);
+  if (!terms.length || !isModular(slot)) return [];
+  return slot.compartments.filter(c => {
+    const text = squash(cupText(c));
+    return terms.every(t => text.includes(t));
+  }).map(c => c.id);
+}
+
+// Keep the immutable factory, latest sheet baseline and device overrides separate.
+// Both cups and unplaced items have stable IDs. Moving an item into a cup tombstones
+// its unplaced record, even when that record is absent from a later feed.
+const storageKey = slot => 'tko1351:omega:v1:' + slot.id;
+const records = data => new Map([...data.compartments, ...data.unplacedItems].map(r => [r.id, r]));
+const patchKeys = ['version', 'slotId', 'seedRevision', 'revision', 'label', 'title', 'changesById', 'removedIds'];
+function diffCase(base, data, revision) {
+  const before = records(base);
+  const changesById = {};
+  const patch = { version: SCHEMA_VERSION, slotId: data.slotId, seedRevision: SEED_REVISION,
+    revision, changesById, removedIds: [] };
+  for (const key of ['label', 'title']) if (data[key] !== base[key]) patch[key] = data[key];
+  for (const [id, r] of records(data)) {
+    const old = before.get(id);
+    before.delete(id);
+    if (!old) {
+      changesById[id] = { ...r };
+      continue;
+    }
+    const fields = Object.keys(r).filter(k => old[k] !== r[k]);
+    if (!fields.length) continue;
+    // Replacements must never inherit the previous product's sheet data.
+    if (old.itemId !== r.itemId) fields.push(...Object.keys(emptyStock), 'source');
+    if (fields.some(k => stockFields.includes(k))) fields.push(...stockFields.filter(k => k in r), 'source');
+    changesById[id] = pickFields(r, fields);
+  }
+  patch.removedIds = [...before.keys()];
+  return patch;
+}
+function applyPatch(base, patch) {
+  const data = copyCase(base);
+  if (!patch) return data;
+  checkKeys(patch, patchKeys);
+  check(patch.slotId === data.slotId && patch.version === SCHEMA_VERSION && patch.seedRevision === SEED_REVISION &&
+    Number.isSafeInteger(patch.revision) && patch.revision > 0, 'Incompatible organizer revision.');
+  check(Array.isArray(patch.removedIds) && patch.removedIds.every(validId) &&
+    patch.changesById && typeof patch.changesById === 'object' && !Array.isArray(patch.changesById), 'Invalid organizer patch.');
+  const removed = new Set(patch.removedIds);
+  const existing = records(data);
+  check(removed.size === patch.removedIds.length, 'Duplicate removal.');
+  const feedId = id => id.startsWith('sh-' + data.slotId + '-') || uuidPattern.test(id);
+  for (const id of removed) check(existing.has(id) || feedId(id), 'Unknown removed record.');
+  for (const key of ['label', 'title']) if (key in patch) data[key] = patch[key];
+  for (const [id, changes] of Object.entries(patch.changesById)) {
+    check(validId(id) && !removed.has(id), 'Invalid changed ID.');
+    const old = existing.get(id);
+    if (old) {
+      checkKeys(changes, (old.kind ? cupFields : itemFields).filter(k => !['id', 'kind'].includes(k)));
+      Object.assign(old, changes);
+    } else if (feedId(id) && !changes?.kind) {
+      // An edited sheet-only item can be absent until cached startup or the next poll.
+      checkKeys(changes, itemFields.filter(k => k !== 'id'));
+    } else {
+      checkKeys(changes, cupFields);
+      check(uuidPattern.test(id) && changes.id === id && changes.kind === 'cup', 'Invalid added cup.');
+      data.compartments.push({ ...changes });
+    }
+  }
+  data.compartments = data.compartments.filter(c => !removed.has(c.id)).sort(byAnchor);
+  // A sheet row matching a device-only assignment belongs in Unplaced on
+  // Reset. While that assignment exists, project it only at its local anchor.
+  const placed = new Set(data.compartments.map(c => c.itemId));
+  data.unplacedItems = data.unplacedItems.filter(i =>
+    !removed.has(i.id) && !(i.source === 'sheet' && feedId(i.id) && placed.has(i.id)));
+  validateCase(data);
+  return data;
+}
+function checkCatalog(slot, data) {
+  for (const r of [...data.compartments, ...data.unplacedItems]) {
+    const ref = ITEM_INDEX.get(r.kind ? r.itemId : r.id);
+    check(!ref || ref.slotId === slot.id, 'That item ID belongs to another slot.');
+  }
+}
+function publish(slot, state, current) {
+  checkCatalog(slot, current);
+  caseStates.set(slot, { ...state, current, revision: state.revision + 1 });
+  if (SLOT_BY_ID.get(slot.id) === slot) {
+    for (const item of slot.items) ITEM_INDEX.delete(item.id);
+  }
+  project(slot, current);
+  if (SLOT_BY_ID.get(slot.id) === slot) {
+    for (const item of slot.items) ITEM_INDEX.set(item.id, { slotId: slot.id, item });
+  }
+}
+function init(slots, storage) {
+  const loaded = [], recovered = [];
+  for (const slot of slots.filter(isModular)) {
+    const baseline = factories.get(slot.id);
+    const state = { storage, baseline, revision: 0, raw: null };
+    try {
+      state.raw = storage?.getItem(storageKey(slot)) ?? null;
+      if (state.raw !== null) {
+        state.patch = JSON.parse(state.raw);
+        check(state.patch, 'Invalid organizer patch.');
+      }
+      publish(slot, state, applyPatch(baseline, state.patch));
+      if (state.patch) loaded.push(slot.id);
+    } catch (error) {
+      recovered.push({ slotId: slot.id, error: error.message });
+      publish(slot, { ...state, patch: null }, copyCase(baseline));
+    }
+  }
+  return { loaded, recovered };
+}
+
+function conflictsSince(base, latest, edits) {
+  const conflicts = [];
+  const before = records(base), now = records(latest);
+  for (const k of ['label', 'title']) {
+    if (k in edits && latest[k] !== base[k] && latest[k] !== edits[k]) conflicts.push(k);
+  }
+  for (const id of edits.removedIds) {
+    const old = before.get(id), current = now.get(id);
+    if (current && Object.keys(old).some(k => old[k] !== current[k])) conflicts.push(id + ' removal');
+  }
+  for (const [id, changes] of Object.entries(edits.changesById)) {
+    const old = before.get(id), current = now.get(id);
+    if (!old || !current) {
+      if (old || current) conflicts.push(id);
+      continue;
+    }
+    for (const [k, v] of Object.entries(changes)) {
+      if (k !== 'source' && old[k] !== current[k] && current[k] !== v) conflicts.push(id + ' ' + k);
+    }
+  }
+  return conflicts;
+}
+
+function commit(slot, draft, options = {}) {
+  try {
+    let state = caseStates.get(slot);
+    const base = draftBases.get(draft);
+    check(base && draft.slotId === slot.id && base.slotId === slot.id, 'Reopen this case to edit it.');
+    validateCase(draft);
+    check(state.storage, 'Device storage is unavailable. Your draft has not been saved.');
+    const key = storageKey(slot);
+    const raw = state.storage.getItem(key) ?? null;
+    if (raw !== state.raw) {
+      const patch = raw == null ? null : JSON.parse(raw);
+      publish(slot, { ...state, patch, raw }, applyPatch(state.baseline, patch));
+      state = caseStates.get(slot);
+    }
+    const revision = Math.max(state.revision, state.patch?.revision || 0) + 1;
+    const edits = diffCase(base, draft, revision);
+    const conflicts = conflictsSince(base, state.current, edits);
+    if (conflicts.length && options?.force !== true) {
+      return { ok: false, conflicts, error: 'This case changed while editing.' };
+    }
+    const latest = copyCase(state.current);
+    if (options?.force) {
+      const now = records(latest);
+      for (const c of base.compartments) {
+        if (edits.changesById[c.id] && !now.has(c.id)) latest.compartments.push({ ...c });
+      }
+    }
+    const available = records(latest);
+    edits.removedIds = edits.removedIds.filter(id => available.has(id));
+    const current = applyPatch(latest, edits);
+    checkCatalog(slot, current);
+    const patch = diffCase(state.baseline, current, revision);
+    for (const id of state.patch?.removedIds || []) {
+      if (id.startsWith('sh-') && !patch.removedIds.includes(id)) patch.removedIds.push(id);
+    }
+    const serialized = JSON.stringify(patch);
+    state.storage.setItem(key, serialized);
+    publish(slot, { ...state, patch, raw: serialized }, current);
+    return { ok: true, slot };
+  } catch (error) {
+    return { ok: false, error: error.message };
+  }
+}
+
+function reset(slot) {
+  try {
+    const state = caseStates.get(slot);
+    check(state.storage, 'Device storage is unavailable.');
+    const current = copyCase(state.baseline);
+    checkCatalog(slot, current);
+    state.storage.removeItem(storageKey(slot));
+    publish(slot, { ...state, patch: null, raw: null }, current);
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, error: error.message };
+  }
+}
+
+const normalized = value => String(value ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
+function receive(slot, line) {
+  const draft = begin(slot);
+  const id = line.targetItemId || line.itemId;
+  if (line.received || (line.targetSlotId && line.targetSlotId !== slot.id) || !validCount(line.qty) || !line.qty) {
+    return { ok: false, error: 'Check this delivery, destination and quantity.' };
+  }
+  const items = [...draft.compartments.filter(c => !c.empty), ...draft.unplacedItems];
+  let matches = id ? items.filter(r => (r.itemId || r.id) === id) : [];
+  if (!id && line.sku) matches = items.filter(r => normalized(r.sku) === normalized(line.sku));
+  if (!id && !matches.length && line.name) matches = items.filter(r => normalized(r.name) === normalized(line.name));
+  if (matches.length !== 1) return { ok: false, error: 'Select a unique inventory item before receiving.' };
+  const r = matches[0];
+  if (r.qty !== null) r.qty += line.qty;
+  r.status = countStatus(r) || (r.status === 'out' ? 'ok' : r.status);
+  if (r.kind) r.fill = displayFill(r.status);
+  r.source = 'user';
+  const result = commit(slot, draft);
+  if (!result.ok) return result;
+  const item = slot.items.find(i => i.id === (r.itemId || r.id));
+  line.received = true;
+  return { ok: true, item, cupId: item.cupId };
+}
+
+// Match both sides before changing any stock. Duplicate codes cannot be
+// disambiguated by the row order of a spreadsheet.
+function sheetCount(value) {
+  if (value == null || String(value).trim() === '') return null;
+  return /^\d+$/.test(String(value).trim()) && validCount(Number(value)) ? Number(value) : null;
+}
+function sheetStock(row, previous) {
+  const qty = sheetCount(row.qty), min = sheetCount(row.min ?? row.min_qty);
+  const text = normalized(row.status);
+  const status = countStatus({ qty, min }) ||
+    (/out|empty|missing|zero/.test(text) ? 'out' : /low|warn|reorder|partial/.test(text) ? 'low'
+      : /full|ok|good|ready|stocked/.test(text) ? 'ok' : previous || 'ok');
+  return { qty, min, status, source: 'sheet' };
+}
+function sheetId(slotId, row, seen) {
+  const key = [row.itemId, row.cupId, row.sku, row.name, row.vendor].map(normalized).join('|');
+  let hash = 2166136261;
+  for (const c of key) hash = Math.imul(hash ^ c.charCodeAt(0), 16777619);
+  const prefix = 'sh-' + slotId + '-' + (hash >>> 0).toString(36);
+  let id = prefix;
+  for (let i = 2; seen.has(id); i++) id = prefix + '-' + i;
+  seen.add(id);
+  return id;
+}
+const recordItemId = r => r.kind ? r.itemId : r.id;
+function sheetBaseline(slot, state, rows, stats) {
+  const data = copyCase(factories.get(slot.id));
+  if (!rows.length) return data;
+  const first = rows[0];
+  const title = String(first.title || first.bin_shelf || '').trim();
+  const label = String(first.label || '').trim();
+  if (title && title.length <= 120) data.title = title;
+  if (label && label.length <= 32) data.label = label;
+  const original = RAW_SLOTS.find(s => s.id === slot.id).items;
+  const targets = [...data.compartments.filter(c => !c.empty), ...data.unplacedItems];
+  const aliases = new Map(original.map(i => [i.id, i]));
+  const current = new Map([...records(state.current).values()].map(r => [recordItemId(r), r]));
+  // Include local products in uniqueness checks. Sheet-only rows are rebuilt
+  // from this feed, never matched to an old row just because its index agrees.
+  const factoryIds = new Set(targets.map(recordItemId));
+  const local = state.current.compartments.filter(c => !c.empty && !factoryIds.has(c.itemId));
+  targets.push(...local);
+  const seen = new Set();
+  const candidates = [];
+  const claims = new Map();
+  const string = value => String(value ?? '').trim();
+  for (const input of rows) {
+    const row = {
+      ...input, itemId: string(input.itemId || input.item_id), cupId: string(input.cupId || input.cup_id),
+      name: string(input.name || input.item_name || input.item), sku: string(input.sku),
+      vendor: string(input.vendor), unit: string(input.unit),
+    };
+    if (!(row.name || row.sku || row.itemId || row.cupId)) continue;
+    const findBy = field => targets.filter(r => [r, aliases.get(recordItemId(r)), current.get(recordItemId(r))]
+      .some(ref => ref && normalized(ref[field]) === normalized(row[field])));
+    let hits = [];
+    if (row.itemId || row.cupId) {
+      hits = targets.filter(r => (!row.itemId || recordItemId(r) === row.itemId) &&
+        (!row.cupId || (r.kind && r.id === row.cupId)));
+    } else {
+      if (row.sku) hits = findBy('sku');
+      if (!hits.length && row.name) hits = findBy('name');
+    }
+    const target = hits.length === 1 ? hits[0] : null;
+    if (target) claims.set(target, (claims.get(target) || 0) + 1);
+    candidates.push({ row, target, ambiguous: hits.length > 1 });
+  }
+  for (const { row, target, ambiguous } of candidates) {
+    if (target && claims.get(target) === 1) {
+      // Never mutate the live cup while constructing a baseline. A subsequent
+      // reset must retain this sheet row even if the device-only cup disappears.
+      const destination = local.includes(target)
+        ? { ...productOf(target), id: target.itemId }
+        : target;
+      if (destination !== target) data.unplacedItems.push(destination);
+      const live = current.get(recordItemId(target));
+      if (!live && state.patch) stats.conflicts.push(slot.id + ' · locally removed ' + target.name);
+      const stock = sheetStock(row, target.status);
+      for (const k of ['name', 'sku', 'vendor', 'unit']) {
+        const max = k === 'name' ? 160 : k === 'unit' ? 16 : 80;
+        if (row[k] && row[k].length <= max) destination[k] = row[k];
+      }
+      Object.assign(destination, stock);
+      if (destination.kind) destination.fill = displayFill(destination.status);
+      stats.matched++;
+    } else {
+      const id = sheetId(slot.id, row, seen);
+      const name = (row.name || row.sku || row.itemId || row.cupId).slice(0, 160);
+      data.unplacedItems.push({
+        ...blankProduct, id, name, sku: row.sku.slice(0, 80), vendor: row.vendor.slice(0, 80),
+        unit: row.unit.slice(0, 16) || 'ea', ...sheetStock(row),
+      });
+      if (!state.patch?.removedIds.includes(id)) {
+        stats.unplaced++;
+        stats.conflicts.push(slot.id + ' · ' + (ambiguous || target ? 'ambiguous' : 'unmatched') + ' · ' + name);
+      }
+    }
+  }
+  validateCase(data);
+  return data;
+}
+function applySheet(slots, rowsBySlot) {
+  const stats = { matched: 0, unplaced: 0, conflicts: [] };
+  for (const slot of slots.filter(isModular)) {
+    const state = caseStates.get(slot);
+    const rows = (rowsBySlot instanceof Map ? rowsBySlot.get(slot.id) : rowsBySlot[slot.id]) || [];
+    const baseline = sheetBaseline(slot, state, rows, stats);
+    const current = applyPatch(baseline, state.patch);
+    publish(slot, { ...state, baseline, hasSheetBaseline: !!rows.length }, current);
+  }
+  return stats;
+}
+function clearSheet(slots) {
+  applySheet(slots, new Map());
+}
+
+export const Cases = {
+  SCHEMA_VERSION, SEED_REVISION, ORGANIZER_PRODUCT, CATALOG_PRESETS,
+  isModular, posCode, cupCells, init, getMeta, begin, tryAction, legalTargets, legalSizes,
+  commit, reset, receive, match, applySheet, clearSheet,
+};
+
 const RAW_SLOTS = [
   // ======================= OMEGA CASE — UPPER 4×4 ==========================
   // Verified from IMG_1308 upright crop:
@@ -211,7 +956,7 @@ const RAW_SLOTS = [
     items: [
       it('mc1a-pins', 'Clevis & Hitch Pins (assorted)', '98335A040', 'McMaster-Carr', 28, 15),
       it('mc1a-rivnut', '10-32 Al Rivet Nut', '94020A331', 'McMaster-Carr', 36, 25),
-      it('mc1a-316s', '3/16" Al Rivet, 0.126–0.187" grip (pit backup)', '97524A305', 'McMaster-Carr', 45, 100),
+      it('mc1a-316s', '3/16" Al Rivet, 0.126–0.187" grip (pit backup)', '97447A050', 'McMaster-Carr', 45, 100),
       it('mc1a-rubber', 'Rubber Bumpers & Grommets', '9540K12', 'McMaster-Carr', 24, 10),
     ],
     compartments: [
@@ -232,42 +977,47 @@ const RAW_SLOTS = [
     category: 'fasteners', tracking: 'stock', goesToComp: true, picksPerWeek: 14,
     aliases: ['wood screw', 'wood screws', 'self tapping', 'tek screw', 'drywall screw', 'bumper screws', 'c1'],
     items: [
-      it('mc1b-8x34', '#8 × 3/4" Wood Screw (bumpers)', '90031A148', 'McMaster-Carr', 180, 100),
-      it('mc1b-10tek', '#10 × 3/4" Self-Drilling Tek Screw', '90316A125', 'McMaster-Carr', 75, 50),
+      it('mc1b-8x34', '#8 × 3/4" Wood Screw (bumpers)', '90031A563', 'McMaster-Carr', 180, 100),
+      it('mc1b-10tek', '#10 × 3/4" Self-Drilling Tek Screw', '90064A450', 'McMaster-Carr', 75, 50),
       it('mc1b-6pc', '#6 × 3/8" Pan Head (polycarb)', '90190A146', 'McMaster-Carr', 60, 50),
     ],
+    frame: 3726,
     compartments: [
-      cp('c1', '#8 × 1/2" Wood', '#8 × 1/2" flat head wood screw', 0.66),
-      cp('c2', '#8 × 3/4" Wood', '#8 × 3/4" (bumper corner blocks)', 0.78, 2),
-      cp('c3', '#10 × 1" Wood', '#10 × 1" flat head wood screw', 0.50),
-      cp('c4', '#10 × 1.5" Wood', '#10 × 1-1/2" (bumper backing)', 0.41),
-      cp('c5', '#8 Self-Tap', '#8 × 1/2" pan head sheet metal', 0.57),
-      cp('c6', '#10 Tek', '#10 × 3/4" self-drilling hex washer', 0.36),
-      cp('c7', 'Drywall 1-5/8"', '#6 × 1-5/8" coarse drywall (field props)', 0.84),
-      cp('c8', '#6 Polycarb', '#6 × 3/8" pan head for polycarb panels', 0.29),
-      cp('c9', 'Finish Washer', '#8 nickel finish washers', 0.46),
+      observed("mc1b-c01", 0, 0, 2, 1, "", "Short mixed coarse-thread screws", "Large pile of short shiny pointed coarse-thread screws, mixed heads", "ok", 0.36),
+      observed("mc1b-c02", 2, 0, 1, 1, "", "Short silver-colored screws", "Small silver-colored short screws at the front edge", "low", 0.09),
+      observed("mc1b-c03", 3, 0, 1, 1, "", "Short bright screws", "A shallow group of short bright screws, several rounded heads", "low", 0.08),
+      observed("mc1b-c04", 4, 0, 1, 1, "", "Broad-head pointed screws", "Small pile of shiny pointed screws, mostly broad heads", "ok", 0.16),
+      observed("mc1b-c05", 0, 1, 1, 1, "", "Mixed wood screws", "Mixed dark, brass-colored and bright pointed wood screws", "ok", 0.16),
+      observed("mc1b-c06", 1, 1, 1, 1, "", "Hex washer head screws", "Bright hex washer head coarse-thread screws and a small clear packet", "ok", 0.3),
+      observed("mc1b-c07", 2, 1, 2, 1, "", "Long mixed star-drive screws", "Long gold-colored star-drive wood screws with several dark and silver-colored screws mixed in", "ok", 0.54),
+      observed("mc1b-c08", 4, 1, 1, 1, "", "Mixed pointed wood screws", "Mixed gold, black and silver-colored pointed wood screws, several cross recesses", "ok", 0.35),
+      observed("mc1b-c09", 0, 2, 1, 1, "0.250\" - 0.438\"", "Short broad-head screws", "Short bright pointed screws with broad heads", "ok", 0.31),
+      observed("mc1b-c10", 4, 2, 1, 1, "", "Gold-colored star-drive screws", "Mostly gold-colored star-drive wood screws with a few dark screws", "ok", 0.38),
     ],
   }),
   omegaUpper(0, 2, {
-    kind: 'organizer', label: 'OTHER 10-32', title: 'Other #10-32: Flat-Head, Flange & Specialty (B1)',
+    kind: 'organizer', label: 'Other 10-32', title: 'Other #10-32: Flat-Head, Flange & Specialty (B1)',
     category: 'fasteners', tracking: 'stock', goesToComp: true, picksPerWeek: 24,
     aliases: ['other 10-32', 'fhcs', 'flat head', 'countersunk', 'low profile', 'flange bolt', 'b1', '10-32'],
     items: [
-      it('mc1c-fh50', '10-32 × 1/2" FHCS, Black-Oxide', '91253A831', 'McMaster-Carr', 95, 50),
-      it('mc1c-fh75', '10-32 × 3/4" FHCS, Black-Oxide', '91253A833', 'McMaster-Carr', 70, 50),
-      it('mc1c-low', '10-32 × 1/2" Low-Profile SHCS', '92855A312', 'McMaster-Carr', 55, 40),
+      it('mc1c-fh50', '10-32 × 1/2" FHCS, Black-Oxide', '91253A003', 'McMaster-Carr', 95, 50),
+      it('mc1c-fh75', '10-32 × 3/4" FHCS, Black-Oxide', '91253A008', 'McMaster-Carr', 70, 50),
+      it('mc1c-low', '10-32 × 1/2" Low-Profile SHCS', '92220A173', 'McMaster-Carr', 55, 40),
     ],
+    frame: 3725,
     compartments: [
-      cp('c1', 'FHCS 3/8"', '#10-32 × 0.375" flat head', 0.54),
-      cp('c2', 'FHCS 1/2"', '#10-32 × 0.50" flat head (hubs)', 0.78),
-      cp('c3', 'FHCS 3/4"', '#10-32 × 0.75" flat head', 0.62),
-      cp('c4', 'FHCS 1"', '#10-32 × 1.00" flat head', 0.38),
-      cp('c5', 'Low-Prof 1/2"', '#10-32 × 0.50" low-profile SHCS', 0.65),
-      cp('c6', 'Low-Prof 3/4"', '#10-32 × 0.75" low-profile SHCS', 0.44),
-      cp('c7', 'Flange 1/2"', '#10-32 × 0.50" serrated flange bolt', 0.52),
-      cp('c8', 'Thread-Form', '#10-32 thread-forming screw (2×1 tube)', 0.70),
-      cp('c9', 'Stainless 1/2"', '#10-32 × 0.50" 18-8 stainless', 0.48),
-      cp('c10', 'Csk Washer', '#10 countersunk finishing washer', 0.32),
+      observed("mc1c-c01", 0, 0, 1, 1, "1/2\"", "", "Short black 10-32 × 1/2\" screws, flat heads visible", "ok", 0.11, "mc1c-fh50", "fhcs_10-32_0.500"),
+      observed("mc1c-c02", 1, 0, 1, 1, "", "Black flat head screws", "Black recessed flat head machine screws", "ok", 0.17),
+      observed("mc1c-c03", 2, 0, 1, 1, "1\"", "", "Black 10-32 × 1\" flat head socket screws", "ok", 0.13, "mc1c-fh100", "fhcs_10-32_1.000"),
+      observed("mc1c-c04", 3, 0, 1, 1, "", "Black screws", "A few black screws just visible above the front wall", "low", 0.05),
+      observed("mc1c-c05", 4, 0, 1, 1, "", "Short silver-colored screws", "Small group of short silver-colored screws", "low", 0.07),
+      observed("mc1c-c06", 0, 1, 1, 1, "", "Short countersunk screws", "Short silver-colored machine screws with countersunk heads", "ok", 0.17),
+      observed("mc1c-c07", 1, 1, 1, 1, "", "Cross-recess flat head screws", "Silver-colored flat head machine screws with cross recesses", "ok", 0.23),
+      observed("mc1c-c08", 2, 1, 1, 1, "", "Long cross-recess screws", "Longer silver-colored cross-recess flat head screws", "ok", 0.27),
+      observed("mc1c-c09", 3, 1, 1, 1, "", "Long countersunk screws", "Long silver-colored countersunk screws, some stacked horizontally", "ok", 0.15),
+      observed("mc1c-c10", 4, 1, 1, 1, "", "", "Empty", "out", 0.0),
+      observed("mc1c-c11", 0, 2, 1, 1, "", "Broad-base studs or screws", "Very short black studs or screws with broad flat circular bases, some blue thread patches", "ok", 0.23),
+      observed("mc1c-c12", 4, 2, 1, 1, "", "Broad-base screws", "Black broad-base screws with projecting threaded ends, some blue patches", "ok", 0.18),
     ],
   }),
   omegaUpper(0, 3, {
@@ -275,20 +1025,25 @@ const RAW_SLOTS = [
     category: 'fasteners', tracking: 'stock', goesToComp: true, picksPerWeek: 48,
     aliases: ['10-32 bhcs', 'bhcs', 'button head', '10-32', '10 32', 'a1', 'button screw'],
     items: [
-      it('mc1d-bh375', '10-32 × 3/8" Button Head (BHCS)', '91255A266', 'McMaster-Carr', 260, 150),
-      it('mc1d-bh500', '10-32 × 1/2" Button Head (BHCS)', '91255A268', 'McMaster-Carr', 210, 120),
-      it('mc1d-bh750', '10-32 × 3/4" Button Head (BHCS)', '91255A270', 'McMaster-Carr', 140, 100),
-      it('mc1d-bh100', '10-32 × 1" Button Head (BHCS)', '91255A272', 'McMaster-Carr', 90, 60),
+      it('mc1d-bh375', '10-32 × 3/8" Button Head (BHCS)', '91255A263', 'McMaster-Carr', 260, 150),
+      it('mc1d-bh500', '10-32 × 1/2" Button Head (BHCS)', '91255A265', 'McMaster-Carr', 210, 120),
+      it('mc1d-bh750', '10-32 × 3/4" Button Head (BHCS)', '91255A269', 'McMaster-Carr', 140, 100),
+      it('mc1d-bh100', '10-32 × 1" Button Head (BHCS)', '91255A273', 'McMaster-Carr', 90, 60),
     ],
+    frame: 3724,
     compartments: [
-      cp('c1', '0.25" BHCS', '#10-32 × 0.25" button head', 0.62),
-      cp('c2', '0.375" BHCS', '#10-32 × 0.375" button head', 0.90, 2),
-      cp('c3', '0.50" BHCS', '#10-32 × 0.50" button head', 0.85, 2),
-      cp('c4', '0.625" BHCS', '#10-32 × 0.625" button head', 0.58),
-      cp('c5', '0.75" BHCS', '#10-32 × 0.75" button head', 0.72),
-      cp('c6', '1.00" BHCS', '#10-32 × 1.00" button head', 0.60),
-      cp('c7', '1.25" BHCS', '#10-32 × 1.25" button head', 0.45),
-      cp('c8', '1.50" BHCS', '#10-32 × 1.50" button head', 0.38),
+      observed("mc1d-c01", 0, 0, 1, 1, "0.250", "", "Short black 10-32 × 1/4\" BHCS", "ok", 0.31, "mc1d-0250", "bhcs_10-32_0.250"),
+      observed("mc1d-c02", 1, 0, 1, 1, "0.375", "", "Black 10-32 × 3/8\" BHCS", "ok", 0.4, "mc1d-bh375", "bhcs_10-32_0.375"),
+      observed("mc1d-c03", 2, 0, 1, 1, "0.500", "", "Mostly black 10-32 × 1/2\" BHCS with a few bright heads", "ok", 0.34, "mc1d-bh500", "bhcs_10-32_0.500"),
+      observed("mc1d-c04", 3, 0, 1, 1, "", "Dark screw", "One dark threaded screw partly hidden against the left wall", "out", 0.01),
+      observed("mc1d-c05", 4, 0, 1, 1, "0.750", "", "Black 10-32 × 3/4\" BHCS clustered at left", "ok", 0.17, "mc1d-bh750", "bhcs_10-32_0.750"),
+      observed("mc1d-c06", 0, 1, 1, 1, "0.875", "", "Black 10-32 × 7/8\" BHCS", "ok", 0.36, "mc1d-0875", "bhcs_10-32_0.875"),
+      observed("mc1d-c07", 1, 1, 1, 1, "1.000", "", "Black and bright metal 10-32 × 1\" BHCS", "ok", 0.41, "mc1d-bh100", "bhcs_10-32_1.000"),
+      observed("mc1d-c08", 2, 1, 1, 1, "1.250", "", "Black 10-32 × 1 1/4\" BHCS", "ok", 0.3, "mc1d-1250", "bhcs_10-32_1.250"),
+      observed("mc1d-c09", 3, 1, 1, 1, "", "Black button head screw", "One black button head screw lying across the back", "out", 0.01),
+      observed("mc1d-c10", 4, 1, 1, 1, "1.500", "", "Mostly black 10-32 × 1 1/2\" BHCS", "ok", 0.18, "mc1d-1500", "bhcs_10-32_1.500"),
+      observed("mc1d-c11", 0, 2, 1, 1, "1.750", "", "Black 10-32 × 1 3/4\" BHCS", "ok", 0.21, "mc1d-1750", "bhcs_10-32_1.750"),
+      observed("mc1d-c12", 4, 2, 1, 1, "", "Long button head screws", "Long black button head screws in a shallow stack, length unmarked", "ok", 0.16),
     ],
   }),
 
@@ -300,19 +1055,14 @@ const RAW_SLOTS = [
     aliases: ['zip tie', 'zipties', 'cable tie', 'tie wraps', 'cable management', 'd2'],
     items: [
       it('mc2a-8nat', '8" Natural Nylon Zip Tie (50 lb)', '7130K25', 'McMaster-Carr', 300, 200),
-      it('mc2a-4blk', '4" Black UV Zip Tie (18 lb)', '7130K13', 'McMaster-Carr', 450, 200),
+      it('mc2a-4blk', '4" Black UV Zip Tie (18 lb)', 'am-1589_black', 'AndyMark', 450, 200),
       it('mc2a-mount', 'Adhesive Zip Tie Mount, 3/4"', '7621K11', 'McMaster-Carr', 22, 40),
     ],
+    frame: 3730,
     compartments: [
-      cp('c1', '4" Black', '4" × 18 lb UV-black', 0.90),
-      cp('c2', '8" Natural', '8" × 50 lb natural nylon', 0.76, 2),
-      cp('c3', '8" Black', '8" × 50 lb UV-black', 0.58),
-      cp('c4', '11" Heavy', '11" × 75 lb heavy duty', 0.44),
-      cp('c5', '14" Heavy', '14" × 120 lb (bumper/cart)', 0.35),
-      cp('c6', 'Adh. Mounts', '3/4" adhesive tie mounts', 0.15),
-      cp('c7', 'Screw Mounts', '#8 screw-down tie mounts', 0.52),
-      cp('c8', 'Velcro Strap', '8" One-Wrap straps (pit)', 0.63),
-      cp('c9', 'Releasable', 'Releasable 8" ties', 0.37),
+      observed("mc2a-c01", 0, 0, 4, 2, "", "Bagged long cable ties", "Clear bags of long black cable ties across the open case, with pale or translucent strips behind them", "ok", 0.56),
+      observed("mc2a-c02", 0, 2, 1, 1, "", "Short black cable ties", "Densely packed short loose black cable ties laid horizontally", "ok", 0.83),
+      observed("mc2a-c03", 4, 1, 1, 2, "", "Longer black cable ties", "Loose longer black cable ties grouped diagonally along the left of the right-hand cup", "ok", 0.34),
     ],
   }),
   omegaUpper(1, 1, {
@@ -320,9 +1070,9 @@ const RAW_SLOTS = [
     category: 'motion', tracking: 'stock', goesToComp: true, picksPerWeek: 26,
     aliases: ['bearing', 'bearings', 'flanged bearing', 'hex bearing', 'ball bearing', 'thrust washer', 'c2'],
     items: [
-      it('mc2b-hex12', '1/2" Hex Flanged Bearing (1.125" OD)', 'WCP-0040', 'WestCoast Products', 22, 12),
-      it('mc2b-hex38', '3/8" Hex Flanged Bearing (0.875" OD)', 'WCP-0042', 'WestCoast Products', 8, 6),
-      it('mc2b-r8', '1/2" Round Flanged Bearing (FR8-2RS)', 'WCP-0029', 'WestCoast Products', 14, 8),
+      it('mc2b-hex12', '1/2" Hex Flanged Bearing (1.125" OD)', 'WCP-0783', 'WestCoast Products', 22, 12),
+      it('mc2b-hex38', '3/8" Hex Flanged Bearing (0.875" OD)', 'am-4489', 'AndyMark', 8, 6),
+      it('mc2b-r8', '1/2" Round Flanged Bearing (FR8-2RS)', 'am-4465', 'AndyMark', 14, 8),
     ],
     compartments: [
       cp('c1', '1/2" Hex Flng', '1/2" hex bore × 1.125" OD flanged', 0.72, 2),
@@ -340,20 +1090,24 @@ const RAW_SLOTS = [
     category: 'fasteners', tracking: 'stock', goesToComp: true, picksPerWeek: 21,
     aliases: ['long bolts', '2 inch bolt', '2.5 inch', '3 inch', 'tube bolt', 'through bolt', 'b2', '10-32'],
     items: [
-      it('mc2c-2000', '10-32 × 2" Black-Oxide SHCS', '91251A354', 'McMaster-Carr', 55, 40),
-      it('mc2c-2500', '10-32 × 2-1/2" Black-Oxide SHCS (tube-through)', '91251A356', 'McMaster-Carr', 18, 25),
-      it('mc2c-3000', '10-32 × 3" Black-Oxide SHCS', '91251A358', 'McMaster-Carr', 26, 20),
+      it('mc2c-2000', '10-32 × 2" Black-Oxide SHCS', '91251A353', 'McMaster-Carr', 55, 40),
+      it('mc2c-2500', '10-32 × 2-1/2" Black-Oxide SHCS (tube-through)', '91251A355', 'McMaster-Carr', 18, 25),
+      it('mc2c-3000', '10-32 × 3" Black-Oxide SHCS', '91251A360', 'McMaster-Carr', 26, 20),
     ],
+    frame: 3728,
     compartments: [
-      cp('c1', '2.00" SHCS', '#10-32 × 2.0" socket head', 0.55),
-      cp('c2', '2.25" SHCS', '#10-32 × 2.25" socket head', 0.42),
-      cp('c3', '2.50" SHCS', '#10-32 × 2.5" (2×1 tube-through)', 0.16, 2),
-      cp('c4', '2.75" SHCS', '#10-32 × 2.75" socket head', 0.48),
-      cp('c5', '3.00" SHCS', '#10-32 × 3.0" socket head', 0.52),
-      cp('c6', '3.50" SHCS', '#10-32 × 3.5" socket head', 0.34),
-      cp('c7', '2.00" BHCS', '#10-32 × 2.0" button head', 0.60),
-      cp('c8', '2.50" BHCS', '#10-32 × 2.5" button head', 0.44),
-      cp('c9', '3.00" BHCS', '#10-32 × 3.0" button head', 0.31),
+      observed("mc2c-c01", 0, 0, 1, 1, "", "Long black socket head screws", "Long black cylindrical socket head screws lying across each other", "ok", 0.22),
+      observed("mc2c-c02", 1, 0, 1, 1, "2 1/4\"", "", "Black 2 1/4\" SHCS, several inclined against the wall", "ok", 0.35, "mc2c-2250", "shcs_10-32_2.250"),
+      observed("mc2c-c03", 2, 0, 1, 1, "", "Dark screws", "Few dark screw ends visible over the rim", "low", 0.04),
+      observed("mc2c-c04", 3, 0, 1, 1, "", "Long black screws", "Small group of long black screws partly hidden by the front wall", "low", 0.06),
+      observed("mc2c-c05", 4, 0, 1, 1, "", "Long black SHCS", "A few long black SHCS lying side by side", "low", 0.05),
+      observed("mc2c-c06", 0, 1, 1, 1, "", "Long button head screws", "Long black button head cap screws, mostly parallel with several crosswise", "ok", 0.25),
+      observed("mc2c-c07", 1, 1, 1, 1, "3.000", "", "Black 3\" BHCS in a parallel stack", "ok", 0.2, "mc2c-bh3000", "bhcs_10-32_3.000"),
+      observed("mc2c-c08", 2, 1, 1, 1, "2.50", "", "Black 2 1/2\" BHCS grouped to the left", "ok", 0.15, "mc2c-bh2500", "bhcs_10-32_2.500"),
+      observed("mc2c-c09", 3, 1, 1, 1, "", "", "Empty", "out", 0.0),
+      observed("mc2c-c10", 4, 1, 1, 1, "", "", "Empty", "out", 0.0),
+      observed("mc2c-c11", 0, 2, 1, 1, "", "", "Empty", "out", 0.0),
+      observed("mc2c-c12", 4, 2, 1, 1, "", "", "Empty", "out", 0.0),
     ],
   }),
   omegaUpper(1, 3, {
@@ -361,91 +1115,104 @@ const RAW_SLOTS = [
     category: 'fasteners', tracking: 'stock', goesToComp: true, picksPerWeek: 58,
     aliases: ['10-32', '10 32', '#10', '10-32 shcs', 'shcs', 'socket head', 'main bolt', 'a2'],
     items: [
-      it('mc2d-0500', '10-32 × 1/2" Black-Oxide SHCS', '91251A344', 'McMaster-Carr', 140, 100),
-      it('mc2d-0750', '10-32 × 3/4" Black-Oxide SHCS', '91251A346', 'McMaster-Carr', 210, 100),
-      it('mc2d-1000', '10-32 × 1" Black-Oxide SHCS', '91251A348', 'McMaster-Carr', 120, 75),
-      it('mc2d-1500', '10-32 × 1-1/2" Black-Oxide SHCS', '91251A352', 'McMaster-Carr', 64, 50),
+      it('mc2d-0500', '10-32 × 1/2" Black-Oxide SHCS', '91251A342', 'McMaster-Carr', 140, 100),
+      it('mc2d-0750', '10-32 × 3/4" Black-Oxide SHCS', '91251A345', 'McMaster-Carr', 210, 100),
+      it('mc2d-1000', '10-32 × 1" Black-Oxide SHCS', '91251A347', 'McMaster-Carr', 120, 75),
+      it('mc2d-1500', '10-32 × 1-1/2" Black-Oxide SHCS', '91251A351', 'McMaster-Carr', 64, 50),
     ],
+    frame: 3727,
     compartments: [
-      cp('c1', '0.25" SHCS', '#10-32 × 0.25" socket head', 0.58),
-      cp('c2', '0.375" SHCS', '#10-32 × 0.375" socket head', 0.82),
-      cp('c3', '0.50" SHCS', '#10-32 × 0.50" socket head', 0.85, 2),
-      cp('c4', '0.625" SHCS', '#10-32 × 0.625" socket head', 0.61),
-      cp('c5', '0.75" SHCS', '#10-32 × 0.75" socket head', 0.90, 2),
-      cp('c6', '1.00" SHCS', '#10-32 × 1.00" socket head', 0.70),
-      cp('c7', '1.25" SHCS', '#10-32 × 1.25" socket head', 0.46),
-      cp('c8', '1.50" SHCS', '#10-32 × 1.50" socket head', 0.37),
+      observed("mc2d-c01", 0, 0, 1, 1, "<3/8\"", "10-32 SHCS under 3/8\"", "Very short silver-colored and black 10-32 SHCS under 3/8\"", "ok", 0.12),
+      observed("mc2d-c02", 1, 0, 1, 1, "3/8\"", "", "Black 10-32 × 3/8\" SHCS", "ok", 0.15, "mc2d-0375", "shcs_10-32_0.375"),
+      observed("mc2d-c03", 2, 0, 1, 1, "", "Black screws", "A few black screw heads barely visible behind the rim", "low", 0.04),
+      observed("mc2d-c04", 3, 0, 1, 1, "1/2\"", "", "Mostly black 10-32 × 1/2\" SHCS with some bright screws", "ok", 0.28, "mc2d-0500", "shcs_10-32_0.500"),
+      observed("mc2d-c05", 4, 0, 1, 1, "", "Mixed socket head screws", "Small cluster of black socket head screws and at least one silver-colored head", "low", 0.09),
+      observed("mc2d-c06", 0, 1, 1, 1, "3/4\"", "", "Predominantly black 10-32 × 3/4\" SHCS with several bright ones", "ok", 0.39, "mc2d-0750", "shcs_10-32_0.750"),
+      observed("mc2d-c07", 1, 1, 1, 1, "", "Medium socket head screws", "Black socket head screws of intermediate length", "ok", 0.2),
+      observed("mc2d-c08", 2, 1, 1, 1, "1\"", "", "Black 10-32 × 1\" SHCS", "ok", 0.34, "mc2d-1000", "shcs_10-32_1.000"),
+      observed("mc2d-c09", 3, 1, 1, 1, "1 1/4\"", "", "Dark 10-32 × 1 1/4\" SHCS grouped to the left", "ok", 0.19, "mc2d-1250", "shcs_10-32_1.250"),
+      observed("mc2d-c10", 4, 1, 1, 1, "", "Long dark socket head screws", "A few long dark socket head screws at the left edge", "low", 0.04),
+      observed("mc2d-c11", 0, 2, 1, 1, "1 1/2\"", "", "Black and silver-colored 10-32 × 1 1/2\" SHCS", "ok", 0.31, "mc2d-1500", "shcs_10-32_1.500"),
+      observed("mc2d-c12", 4, 2, 1, 1, "", "Mixed screws and packet", "A few loose dark screws, a bright pointed screw and a partly visible AndyMark packet", "low", 0.05),
     ],
   }),
 
   // Col 3 (top→bottom): D3 "8-32 AND 1/4-20", C3 "Shaft Stuff", B3 "Electrical", A3 "NUTS"
   omegaUpper(2, 0, {
-    kind: 'organizer', label: '8-32 & 1/4-20', title: '#8-32 and 1/4-20 Bolts (D3)',
+    kind: 'organizer', label: '8-32 AND 1/4-20', title: '#8-32 and 1/4-20 Bolts (D3)',
     category: 'fasteners', tracking: 'stock', goesToComp: true, picksPerWeek: 27,
     aliases: ['8-32', '8 32', '1/4-20', 'quarter twenty', 'quarter inch bolt', 'gearbox bolt', 'd3'],
     items: [
       it('mc3a-832-38', '8-32 × 3/8" Black-Oxide SHCS', '91251A192', 'McMaster-Carr', 160, 100),
-      it('mc3a-832-75', '8-32 × 3/4" Black-Oxide SHCS', '91251A196', 'McMaster-Carr', 90, 75),
+      it('mc3a-832-75', '8-32 × 3/4" Black-Oxide SHCS', '91251A197', 'McMaster-Carr', 90, 75),
       it('mc3a-1420-75', '1/4-20 × 3/4" Black-Oxide SHCS', '91251A540', 'McMaster-Carr', 70, 50),
       it('mc3a-1420-15', '1/4-20 × 1-1/2" Black-Oxide SHCS', '91251A546', 'McMaster-Carr', 45, 40),
     ],
+    frame: 3737,
     compartments: [
-      cp('c1', '8-32 × 3/8"', '#8-32 × 0.375" SHCS', 0.86),
-      cp('c2', '8-32 × 1/2"', '#8-32 × 0.50" SHCS', 0.63),
-      cp('c3', '8-32 × 3/4"', '#8-32 × 0.75" SHCS', 0.58),
-      cp('c4', '8-32 × 1-1/2"', '#8-32 × 1.50" (VersaPlanetary)', 0.45),
-      cp('c5', '8-32 × 2"', '#8-32 × 2.00" SHCS', 0.38),
-      cp('c6', '1/4-20 × 1/2"', '1/4-20 × 0.50" SHCS', 0.60),
-      cp('c7', '1/4-20 × 3/4"', '1/4-20 × 0.75" SHCS', 0.72),
-      cp('c8', '1/4-20 × 1"', '1/4-20 × 1.00" SHCS', 0.55),
-      cp('c9', '1/4-20 × 1.5"', '1/4-20 × 1.50" SHCS', 0.49),
-      cp('c10', '1/4-20 × 2.5"', '1/4-20 × 2.50" pivot bolt', 0.28),
+      observed("mc3a-c01", 0, 0, 1, 1, "", "Countersunk socket screws", "Black countersunk flat head socket screws, a few shiny threads", "ok", 0.26),
+      observed("mc3a-c02", 1, 0, 1, 1, "", "Short heavy button heads", "Short heavy button head socket screws, silver-colored and black", "ok", 0.41),
+      observed("mc3a-c03", 2, 0, 1, 1, "", "Medium button heads", "Mostly black medium-length button head socket screws", "ok", 0.34),
+      observed("mc3a-c04", 3, 0, 1, 1, "", "Short socket head screws", "Short silver-colored and dark cylindrical socket head screws", "ok", 0.35),
+      observed("mc3a-c05", 4, 0, 1, 1, "", "Longer socket head screws", "Longer mostly dark socket head screws and a few shiny shanks", "ok", 0.18),
+      observed("mc3a-c06", 0, 1, 1, 1, "", "Slim shoulder screws", "Long slim black and silver-colored socket head screws, several smooth shoulders", "ok", 0.32),
+      observed("mc3a-c07", 1, 1, 1, 1, "", "Mixed medium screws", "Mixed medium-length dark screws with countersunk and rounded heads and some shiny screws", "ok", 0.43),
+      observed("mc3a-c08", 2, 1, 1, 1, "", "Short mixed machine screws", "Many smaller short black machine screws, mixed heads and a stray bright pointed screw", "ok", 0.42),
+      observed("mc3a-c09", 3, 1, 1, 1, "", "Long partially threaded screws", "Aligned long partially threaded silver-colored socket head screws with a few black screws", "ok", 0.15),
+      observed("mc3a-c10", 4, 1, 1, 1, "", "Slim dark screws", "Small stack of slim dark screws along the left wall", "low", 0.1),
+      observed("mc3a-c11", 0, 2, 1, 1, "", "Long smooth-shank socket screws", "Very long black socket head screws with smooth shank sections, crossed in a shallow layer", "ok", 0.23),
+      observed("mc3a-c12", 4, 2, 1, 1, "", "Short thick socket screws", "Assorted short, thick black socket head screws with several bright fasteners", "ok", 0.21),
     ],
   }),
   omegaUpper(2, 1, {
-    kind: 'organizer', label: 'SHAFT STUFF', title: 'Shaft Collars, Hex Spacers & Snap Rings (C3)',
+    kind: 'organizer', label: 'Shaft Stuff', title: 'Shaft Collars, Hex Spacers & Snap Rings (C3)',
     category: 'motion', tracking: 'stock', goesToComp: true, picksPerWeek: 33,
     aliases: ['shaft stuff', 'spacer', 'hex spacer', 'shaft collar', 'collar', 'snap ring', 'circlip', 'keystock', 'c3'],
     items: [
-      it('mc3b-hs125', '1/2" Hex Delrin Spacer, 1/8"', 'WCP-0119', 'WestCoast Products', 64, 40),
-      it('mc3b-collar', '1/2" Hex Shaft Collar (clamping)', 'WCP-0131', 'WestCoast Products', 14, 12),
+      it('mc3b-hs125', '1/2" Hex Delrin Spacer, 1/8"', 'WCP-0788', 'WestCoast Products', 64, 40),
+      it('mc3b-collar', '1/2" Hex Shaft Collar (clamping)', 'WCP-0071', 'WestCoast Products', 14, 12),
       it('mc3b-snap', '1/2" External Retaining Ring', '98408A138', 'McMaster-Carr', 48, 30),
     ],
+    frame: 3735,
     compartments: [
-      cp('c1', '1/8" Hex Spcr', '1/2" hex ID × 1/8" Delrin', 0.80),
-      cp('c2', '1/4" Hex Spcr', '1/2" hex ID × 1/4" Delrin', 0.66),
-      cp('c3', '1/2" Hex Spcr', '1/2" hex ID × 1/2" Delrin', 0.52),
-      cp('c4', '1" Hex Spcr', '1/2" hex ID × 1" Al', 0.31),
-      cp('c5', '1/2" Collar', '1/2" hex clamping shaft collar', 0.42),
-      cp('c6', '3/8" Collar', '3/8" hex clamping shaft collar', 0.44),
-      cp('c7', 'Snap Rings', '1/2" external retaining rings', 0.68),
-      cp('c8', 'Machine Keys', '2mm / 1/8" motor shaft keys', 0.58),
-      cp('c9', 'Shim Washers', '1/2" ID steel arbor shims', 0.74),
-      cp('c10', 'ThunderHex Spcr', '1/2" rounded-hex × 1/4" spacer', 0.0),
+      observed("mc3b-c01", 0, 0, 1, 1, "1/16 Snap", "", "Empty apart from a tiny pale scrap", "out", 0.0, "mc3b-snap0625", "snap-spacer_hex_0.500_0.0625"),
+      observed("mc3b-c02", 1, 0, 1, 1, "1/8 Snap", "", "Empty", "out", 0.0, "mc3b-snap125", "snap-spacer_hex_0.500_0.125"),
+      observed("mc3b-c03", 2, 0, 1, 1, "1/4 Snap", "", "Empty", "out", 0.0, "mc3b-snap250", "snap-spacer_hex_0.500_0.25"),
+      observed("mc3b-c04", 3, 0, 1, 1, "1/2 Snap", "", "Short black cylindrical spacers with hexagonal openings", "ok", 0.37, "mc3b-snap500", "snap-spacer_hex_0.500_0.5"),
+      observed("mc3b-c05", 4, 0, 1, 1, "1\" Snap", "1\" snap spacers", "Empty", "out", 0.0),
+      observed("mc3b-c06", 0, 1, 2, 1, "", "Hex-bore sleeves", "Long black hollow cylindrical spacers or sleeves, hex bores visible", "ok", 0.54),
+      observed("mc3b-c07", 2, 1, 1, 1, "8mm", "8 mm splined rings", "Short black ring-shaped pieces with toothed or splined openings", "ok", 0.22),
+      observed("mc3b-c08", 3, 1, 1, 1, "", "Short hex-bore pieces", "Small group of short black hex-bore pieces", "low", 0.08),
+      observed("mc3b-c09", 4, 1, 1, 1, "", "Toothed part and packet", "Small dark toothed component and a partly obscured clear or silver-colored packet", "low", 0.08),
+      observed("mc3b-c10", 0, 2, 1, 1, "shaft collars", "", "Black and silver-colored split shaft collars with clamp screws, some marked WCP", "ok", 0.64, "mc3b-collar", "collar_hex_0.500_split"),
+      observed("mc3b-c11", 4, 2, 1, 1, "", "Split retaining rings", "Thin dark split retaining rings with plier holes", "ok", 0.12),
     ],
   }),
   omegaUpper(2, 2, {
-    kind: 'organizer', label: 'ELECTRICAL', title: 'Electrical: Anderson, Wago, Ferrules & JST (B3)',
+    kind: 'organizer', label: 'Electrical', title: 'Electrical: Anderson, Wago, Ferrules & JST (B3)',
     category: 'electrical', tracking: 'stock', goesToComp: true, picksPerWeek: 41,
     current: 'BENCH', checkedOutBy: 'Controls / Electrical',
     aliases: ['electrical', 'anderson', 'powerpole', 'pp45', 'wago', 'lever nut', 'ferrule', 'jst', 'dupont', 'crimp', 'b3'],
     items: [
-      it('mc3c-pp45r', 'Anderson PP45 Housing, Red', '1327G6', 'Anderson Power', 60, 40),
-      it('mc3c-pp45c', 'Anderson PP45 Contact, 10–14 AWG', '261G2', 'Anderson Power', 70, 50),
+      it('mc3c-pp45r', 'Anderson PP45 Housing, Red', '1327', 'Anderson Power Products', 60, 40),
+      it('mc3c-pp45c', 'Anderson PP45 Contact, 10–14 AWG', '261G2-LPBK', 'Anderson Power Products', 70, 50),
       it('mc3c-wago412', 'Wago 221-412 Lever Nut (2-port)', '221-412', 'Wago', 46, 30),
       it('mc3c-ferr18', '18 AWG Insulated Ferrule', 'FER-18', 'Generic', 180, 100),
     ],
+    frame: 3733,
     compartments: [
-      cp('c1', 'PP45 Red', 'Anderson PP45 housing, red', 0.74),
-      cp('c2', 'PP45 Black', 'Anderson PP45 housing, black', 0.70),
-      cp('c3', 'PP Contacts', 'PP15/30/45 contacts, 10–20 AWG', 0.50),
-      cp('c4', 'Wago 221-412', '2-port lever nut', 0.62),
-      cp('c5', 'Wago 221-413', '3-port lever nut', 0.40),
-      cp('c6', 'Ferrule 18', '18 AWG insulated ferrule (PDH/Spark)', 0.85),
-      cp('c7', 'Ferrule 22', '22 AWG insulated ferrule (CAN)', 0.56),
-      cp('c8', 'JST-PH', 'JST-PH 2/4/6-pin housings + pins', 0.34),
-      cp('c9', 'Dupont', '0.1" Dupont housings (DIO/PWM)', 0.50),
-      cp('c10', 'Ring 1/4"', '6 AWG 1/4" ring lugs (battery)', 0.33),
+      observed("mc3c-c01", 0, 0, 1, 1, "", "", "Empty", "out", 0.0),
+      observed("mc3c-c02", 1, 0, 1, 1, "", "", "Empty", "out", 0.0),
+      observed("mc3c-c03", 2, 0, 1, 1, "", "Unidentified black pieces", "Small black pieces barely visible behind the front wall, type unclear", "low", 0.04),
+      observed("mc3c-c04", 3, 0, 1, 1, "", "Bag with obscured contents", "Clear resealable bag with a dark narrow piece alongside it, contents obscured", "low", 0.08),
+      observed("mc3c-c05", 4, 0, 1, 1, "", "Clear and orange parts", "Small clear and orange connector-like parts partly visible at the bottom", "low", 0.04),
+      observed("mc3c-c06", 0, 1, 1, 1, "", "", "Empty", "out", 0.0),
+      observed("mc3c-c07", 1, 1, 1, 1, "", "Hand tools, ends hidden", "Two green and black tool grips, possibly wire strippers or cutters. Working ends hidden", "ok", 0.37),
+      observed("mc3c-c08", 2, 1, 1, 1, "", "Wire spool and packets", "One white spool of shiny wire, likely solder, and small barcoded packets", "ok", 0.45),
+      observed("mc3c-c09", 3, 1, 1, 1, "", "White insulated ferrules", "White insulated wire ferrules with short metal sleeves", "ok", 0.21),
+      observed("mc3c-c10", 4, 1, 1, 1, "", "Insulated wire, mixed colors", "Coiled red and black insulated wire with a little blue wire. Gauge unclear", "ok", 0.65),
+      observed("mc3c-c11", 0, 2, 1, 1, "", "", "Empty", "out", 0.0),
+      observed("mc3c-c12", 4, 2, 1, 1, "", "Green and yellow twisted pair", "Coils of green and yellow twisted-pair wire consistent with CAN wiring", "ok", 0.38),
     ],
   }),
   omegaUpper(2, 3, {
@@ -455,19 +1222,21 @@ const RAW_SLOTS = [
     items: [
       it('mc3d-nyl1032', '10-32 Nylon-Insert Locknut', '91831A411', 'McMaster-Carr', 220, 150),
       it('mc3d-nyl1420', '1/4-20 Nylon-Insert Locknut', '91831A029', 'McMaster-Carr', 110, 75),
-      it('mc3d-keps', '10-32 Keps Nut (external tooth)', '96278A411', 'McMaster-Carr', 85, 75),
-      it('mc3d-wshr', '#10 SAE Flat Washer, 18-8', '92141A011', 'McMaster-Carr', 400, 200),
+      it('mc3d-keps', '10-32 Keps Nut (external tooth)', '90675A195', 'McMaster-Carr', 85, 75),
+      it('mc3d-wshr', '#10 SAE Flat Washer, 18-8', '96659A104', 'McMaster-Carr', 400, 200),
     ],
+    frame: 3731,
     compartments: [
-      cp('c1', '10-32 Nylock', '10-32 nylon-insert locknut', 0.88, 2),
-      cp('c2', '8-32 Nylock', '8-32 nylon-insert locknut', 0.72),
-      cp('c3', '1/4-20 Nylock', '1/4-20 nylon-insert locknut', 0.80),
-      cp('c4', '10-32 Keps', '10-32 Keps nut, zinc', 0.54),
-      cp('c5', 'Thin Nylock', '10-32 thin jam locknut', 0.42),
-      cp('c6', '#10 Washer', '#10 SAE flat washer', 0.95),
-      cp('c7', '1/4" Washer', '1/4" SAE flat washer', 0.82),
-      cp('c8', '#10 Fender', '#10 × 1" OD fender washer', 0.48),
-      cp('c9', 'Nylon Wshr', '#10 nylon insulating washer', 0.73),
+      observed("mc3d-c01", 0, 0, 1, 1, "10-32", "", "Bright 10-32 hex nuts, some with dark or pale locking rings", "ok", 0.32, "mc3d-nyl1032", "nylock_10-32"),
+      observed("mc3d-c02", 1, 0, 1, 1, "1/4-20", "", "Bright 1/4-20 hex nuts, several with locking rings", "ok", 0.33, "mc3d-nyl1420", "nylock_1-4-20"),
+      observed("mc3d-c03", 2, 0, 1, 1, "8-32", "", "Empty", "out", 0.0, "mc3d-nyl832", "nylock_8-32"),
+      observed("mc3d-c04", 3, 0, 1, 1, "", "Flanged nuts", "Larger silver-colored threaded nuts with dark wide flanges or captive washers", "ok", 0.54),
+      observed("mc3d-c05", 4, 0, 1, 1, "10-32 Inserts", "10-32 inserts", "Empty", "out", 0.0),
+      observed("mc3d-c06", 0, 1, 2, 1, "2x1 Tube Plugs", "", "Black and white rectangular tube plugs with metal inserts and bare threaded metal blocks", "ok", 0.36, "mc3d-plug21", "tube-plug_2x1_0.062"),
+      observed("mc3d-c07", 2, 1, 1, 1, "1x1", "", "One square metal tube plug with multiple threaded holes", "out", 0.03, "mc3d-plug11", "tube-plug_1x1_0.062"),
+      observed("mc3d-c08", 3, 1, 2, 1, "", "", "Empty", "out", 0.0),
+      observed("mc3d-c09", 0, 2, 1, 1, "1/4 washer", "", "Stacks of silver-colored 1/4 flat washers", "ok", 0.26, "mc3d-washer14", "washer_sae_1-4"),
+      observed("mc3d-c10", 4, 2, 1, 1, "#10 washer", "", "Small cluster of thin black #10 flat washers", "low", 0.06, "mc3d-wshr", "washer_sae_10"),
     ],
   }),
 
@@ -1444,13 +2213,13 @@ export const SLOTS = RAW_SLOTS.map((s) => {
     ...s,
   };
   slot.items = slot.items.map((i) => ({ ...i, status: itemStatus(i) }));
-  if (slot.compartments) slot.compartments = slot.compartments.map((c) => ({ ...c, status: compartmentStatus(c) }));
+  if (slot.zone === 'omega_upper' && slot.kind === 'organizer') seedCase(slot);
+  else if (slot.compartments) slot.compartments = slot.compartments.map((c) => ({ ...c, status: compartmentStatus(c) }));
   if (slot.tools) slot.tools = slot.tools.map((t) => ({ ...t }));
   return slot;
 });
 
 const SLOT_BY_ID = new Map(SLOTS.map((s) => [s.id, s]));
-const ITEM_INDEX = new Map();
 for (const s of SLOTS) for (const i of s.items) ITEM_INDEX.set(i.id, { slotId: s.id, item: i });
 
 function itemRef(itemId) {
@@ -1668,6 +2437,10 @@ export function getSlotAlertLevel(slot) {
   if (!s) return 'ok';
   let level = 'ok';
   const bump = (l) => { if (l === 'out') level = 'out'; else if (l === 'low' && level === 'ok') level = 'low'; };
+  if (isModular(s)) {
+    for (const item of s.items) bump(item.status);
+    return level;
+  }
   if (s.battery) bump(s.battery.state === 'quarantine' ? 'out' : s.battery.state === 'charging' ? 'low' : 'ok');
   for (const i of s.items || []) bump(itemStatus(i));
   for (const c of s.compartments || []) bump(compartmentStatus(c));
@@ -1686,7 +2459,7 @@ export function searchSlots(query) {
     const fields = [
       [s.id, 100], [s.label, 40], [s.title, 30], [(s.aliases || []).join(' '), 30],
       [(s.items || []).map((i) => `${i.name} ${i.sku} ${i.vendor || ''}`).join(' '), 15],
-      [(s.compartments || []).map((c) => `${c.label} ${c.spec}`).join(' '), 12],
+      [(s.compartments || []).map((c) => isModular(s) ? cupText(c) : `${c.label} ${c.spec}`).join(' '), 12],
       [(s.tools || []).map((t) => t.name).join(' '), 12],
       [cat ? `${cat.label} ${s.category}` : s.category, 8],
       [(s.breadcrumb || []).join(' '), 5], [s.containerSpec || '', 4],

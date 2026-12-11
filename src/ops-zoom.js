@@ -135,6 +135,8 @@ export function createOpsZoom({
         }
         changed = true;
       }
+      // A bin-level Zoom status has no cup identity.
+      if (s.caseProduct?.version === 1) continue;
       if (!s.battery && ov.status && s.items?.[0] && s.items[0].status !== ov.status) {
         const it = s.items[0];
         const min = it.min ?? 2;

@@ -546,3 +546,131 @@ a.od-btn { text-decoration: none; }
   .od-screen { animation: none; }
   .od-hint, .od-toast, .od-card, .od-btn { transition: none; }
 }
+
+/* Omega organizers. Keep the five fixed tracks independent of legacy tray rules. */
+.od-inset.od-case {
+  container-type: inline-size; min-width: 0; padding: 6px; gap: 8px;
+  font-size: 13px; overflow-wrap: anywhere; --case-quiet: #486f80;
+}
+.od-case .case-head, .od-case .case-row, .od-case .case-arrange {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0;
+}
+.od-case .case-head { justify-content: space-between; }
+.od-case .case-head .case-row { margin-left: auto; }
+.od-case .case-badge, .od-case .case-stock {
+  display: inline-block; border-radius: 5px; padding: 3px 6px; font-size: 12px;
+  color: var(--case-quiet); background: #f1f6f8;
+}
+.od-case .case-provisional { flex: 1 1 110px; text-align: center; }
+.od-case .case-provisional:has(~ .case-dirty) { order: 1; flex-basis: 100%; }
+.od-case .case-dirty { color: #84520a; background: #fff5d8; }
+.od-case .case-muted { color: var(--case-quiet); }
+.od-case .od-btn, .od-case .case-switch button {
+  height: auto; min-width: 44px; min-height: 44px; padding: 6px 10px;
+  font-size: 13px; white-space: normal; color: var(--od-ink);
+}
+.od-case .od-btn.primary { background: #106e87; color: white; border-color: #106e87; }
+.od-case .od-btn.danger { color: #a62b2b; }
+.od-case .case-switch button.on { box-shadow: inset 0 -3px var(--od-blue); }
+.od-case button:disabled { opacity: .55; cursor: default; }
+.od-case a { color: var(--od-ink); text-underline-offset: 3px; }
+.od-case .case-tray {
+  display: grid; width: 100%; min-width: 0; isolation: isolate;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(60px, auto));
+  padding: 4px; gap: 3px; border-radius: 10px; background: #343d42;
+}
+.od-case .case-cup, .od-case .case-hole, .od-case .case-handle {
+  appearance: none; min-width: 0; min-height: 44px; padding: 4px 2px; border-radius: 6px;
+  font: 400 12px/1.2 var(--font-sans); color: var(--od-ink);
+  display: grid; grid-template-columns: minmax(0, 1fr); place-items: center;
+  align-content: center; gap: 3px; text-align: center; overflow-wrap: anywhere;
+}
+.od-case .case-cup { border: 2px solid #efbd46; background: #fffdf6; box-shadow: inset 0 1px #fff2bc; }
+.od-case .case-cup[aria-pressed=true] { background: #eef9fc; border-color: #1c8ea6; box-shadow: inset 0 0 0 1px #1c8ea6; }
+.od-case .case-hole { background: #414d54; border: 1px dashed #a6b7bd; color: white; font-size: 22px; }
+.od-case .case-handle {
+  grid-column: 2 / 5; grid-row: 3 / 4; background: #191e22; color: white;
+  border: 1px solid #11171b; border-radius: 5px 5px 12px 12px; padding: 5px;
+}
+.od-case .case-handle span {
+  display: block; max-width: 100%; min-width: 0; padding: 4px 8px; border-radius: 2px;
+  color: #191e22; background: #fff; font-size: 13px; letter-spacing: .015em;
+}
+.od-case .case-tape {
+  /* Cap at two line boxes without adding an ellipsis wider than a narrow track. */
+  min-width: 0; max-width: 100%; max-height: 2.4em; overflow: hidden;
+}
+.od-case .case-stock { font-size: 11px; padding: 2px 5px; color: #0e5a78; background: #e2f4fb; }
+.od-case .case-stock.is-low { color: #825004; background: #ffedbd; }
+.od-case .case-stock.is-out { color: #a01f23; background: #ffe4df; }
+.od-case .case-stock.is-empty { color: var(--case-quiet); background: #eff2f3; }
+.od-case .case-well, .od-case .case-well[aria-pressed=true] {
+  background: #21292e; color: white; border-color: #687b85; box-shadow: none; border-top-right-radius: 0;
+}
+.od-case .case-well[aria-pressed=true] { background: #123d4c; border-color: #5ac7da; }
+.od-case .case-well.case-extension {
+  margin-left: -6px; border-left: 0; border-radius: 0 6px 6px 0; z-index: 1;
+}
+.od-case .case-cup.is-match { border-color: #68e4ff; box-shadow: inset 0 0 0 2px #007790; }
+.od-case .case-tray [aria-disabled=true] { opacity: .62; cursor: default; }
+.od-case .case-tray .is-target {
+  opacity: 1; border: 2px solid #77f4ff; box-shadow: inset 0 0 0 2px #037892, 0 0 5px #6adff0; cursor: pointer;
+}
+.od-case .case-tray button:hover:not([aria-disabled=true]) { border-color: #5ac7da; }
+.od-case :focus-visible { outline: 2px solid #0e5a78; outline-offset: 1px; }
+.od-case button:focus-visible { outline-offset: -4px; }
+.od-case :is(.case-hole, .case-well, .od-btn.primary):focus-visible { outline-color: white; }
+.od-case .case-detail, .od-case .case-form, .od-case .case-unplaced {
+  display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: 9px; overflow-wrap: anywhere;
+}
+.od-case .case-detail, .od-case .case-unplaced { padding: 4px; }
+.od-case .case-summary { gap: 5px; }
+.od-case .case-full-label { font-size: 16px; }
+.od-case dl {
+  margin: 0; display: grid; grid-template-columns: minmax(0, 30%) minmax(0, 1fr);
+  gap: 6px 9px; font-size: 13px;
+}
+.od-case dt, .od-case footer { color: var(--case-quiet); font-size: 12px; }
+.od-case dd { margin: 0; }
+.od-case footer, .od-case .case-unplaced { border-top: 1px solid var(--od-line); padding-top: 9px; }
+.od-case .case-unplaced .case-row > span, .od-case .case-banner > span { flex: 1 1 140px; min-width: 0; }
+.od-case .case-detail details { min-width: 0; border-block: 1px solid var(--od-line); }
+.od-case .case-detail summary { cursor: pointer; min-height: 44px; padding: 12px 3px; }
+.od-case details .case-form { padding-bottom: 10px; }
+.od-case .case-form label { display: block; min-width: 0; font-size: 12px; }
+.od-case input, .od-case select, .od-case textarea {
+  width: 100%; min-width: 0; min-height: 44px; max-width: 100%; margin-top: 4px;
+  display: block; font: 400 16px/1.35 var(--font-sans); color: var(--od-ink);
+  border-radius: 7px; border: 1px solid #91c5d4; background: white; padding: 7px;
+}
+.od-case textarea { resize: vertical; }
+.od-case .case-form :disabled { background: #f3f7f9; }
+.od-case .case-pair, .od-case .case-sizes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.od-case .case-sizes { width: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.od-case .case-sizes button { padding: 4px 2px; }
+.od-case .case-arrange > button { flex: 1 1 auto; }
+.od-case .case-banner, .od-case .case-message {
+  padding: 8px; background: var(--od-tint); border-radius: 7px; color: var(--od-ink);
+}
+.od-case .case-message:empty, .od-case .case-error:empty { display: none; }
+.od-case .case-error { display: block; margin-top: 3px; color: #9c2525; }
+.od-case .case-form [aria-invalid=true] { border-color: #a62222; }
+.od-case .case-message.is-error, .od-case .case-confirm, .od-case .case-conflict {
+  width: 100%; background: #fff2ed; color: #982b1f;
+}
+.od-case .case-confirm .case-row, .od-case .case-conflict .case-row { margin-top: 7px; }
+.od-case .case-photo { min-width: 0; margin: 0; }
+.od-case .case-frame {
+  width: 100%; aspect-ratio: 4 / 3; display: grid; place-items: center;
+  background: #21292e; border-radius: 7px; overflow: hidden; position: relative;
+}
+.od-case .case-frame img { position: absolute; width: 100%; height: 100%; object-fit: contain; }
+.od-case .case-photo-error { padding: 12px; color: white; }
+.od-case .case-photo-error .case-row { margin-top: 9px; }
+.od-case figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 12px; padding: 6px 3px 0; color: var(--case-quiet); }
+.od-case figcaption a, .od-case .case-detail > a { display: inline-flex; align-items: center; min-height: 44px; }
+@container (min-width: 355px) {
+  .od-case .case-tray { grid-template-rows: repeat(3, minmax(68px, auto)); }
+  .od-case .case-tape { font-size: 13px; }
+}

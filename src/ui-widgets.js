@@ -745,6 +745,28 @@ function pickPhotoStyle(slot) {
  * @returns {SVGSVGElement} 68×52 SVG element (use `.outerHTML` for a string).
  */
 export function renderSlotVisualPreview(slot, { width = 68, height = 52 } = {}) {
+  if (slot?.caseProduct?.version === 1 || slot?.photoStyle === 'organizer') {
+    const svg = sv('svg', {
+      viewBox: '0 0 68 52', width, height, class: 'uiw-photo', role: 'img',
+      'data-style': 'organizer', 'aria-label': `${slot.title || slot.label || slot.id} preview`,
+    }, sv('rect', { x: 2, y: 6, width: 64, height: 40, rx: 4, fill: '#343d42' }),
+    sv('rect', { x: 17, y: 33, width: 34, height: 11, rx: 3, fill: '#191e22' }),
+    sv('rect', { x: 23, y: 37, width: 22, height: 3, rx: 1, fill: '#fff' }));
+    const colors = { ok: '#bce5f1', low: '#ffda91', out: '#f4a5a5', empty: '#fffdf6' };
+    for (const cup of slot.compartments || []) {
+      const fill = colors[cup.status] || colors.empty;
+      if (cup.kind === 'well') {
+        svg.append(sv('path', { d: 'M5 9H63V19H51V31H5Z', fill: '#191e22', stroke: fill, 'stroke-width': 1.5 }));
+      } else {
+        svg.append(sv('rect', {
+          x: 5 + cup.col * 12, y: 9 + cup.row * 12,
+          width: (cup.colSpan || 1) * 12 - 2, height: (cup.rowSpan || 1) * 12 - 2,
+          rx: 1.5, fill, stroke: '#efbd46', 'stroke-width': 1.4,
+        }));
+      }
+    }
+    return svg;
+  }
   const u = uid('p');
   const style = pickPhotoStyle(slot);
   const body = (ILLUSTRATIONS[style] || ILLUSTRATIONS.box)(u, slot || {});
@@ -766,6 +788,565 @@ const STATUS_CYCLE = { ok: 'low', low: 'out', out: 'ok' };
 const STATUS_LABEL = { ok: 'Full', low: 'Low', out: 'Out' };
 const STATUS_FILL = { ok: 0.85, low: 0.25, out: 0 };
 
+// Modular organizers keep unfinished input outside the validated model draft.
+// Structural actions redraw this inset only. Typing updates just the affected nodes.
+const CASE_STOCK = { ...STATUS_LABEL, empty: 'Empty cup' };
+const caseButton = (label, onClick, attrs = {}) =>
+  h('button', { type: 'button', class: 'od-btn', onClick, ...attrs }, label);
+
+function caseUrl(value) {
+  if (!/^https:\/\/[^\s/\\]+[^\s\\]*$/i.test(value || '')) return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && !url.username && !url.password ? url.href : null;
+  } catch { return null; }
+}
+
+function caseLink(value, label) {
+  const href = caseUrl(value);
+  return href ? h('a', { href, target: '_blank', rel: 'noopener noreferrer' }, label) : null;
+}
+
+function caseDate(photo, full = false) {
+  if (!photo?.taken) return '';
+  const date = new Date(photo.taken);
+  return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString('en-US', {
+    timeZone: 'UTC', month: 'short', day: 'numeric', year: full ? 'numeric' : undefined,
+  });
+}
+
+function casePhoto(photo, modified, back) {
+  const frame = h('div', { class: 'case-frame' });
+  let href;
+  try {
+    const url = new URL(photo.src, document.baseURI);
+    if (['https:', 'http:', 'file:'].includes(url.protocol) && !url.username && !url.password) href = url.href;
+  } catch { /* Invalid metadata uses the same recovery controls as a missing file. */ }
+  function unavailable() {
+    frame.replaceChildren(h('div', { class: 'case-photo-error', role: 'status' },
+      'Photo unavailable. Check your connection or the local photo folder.',
+      h('div', { class: 'case-row' }, caseButton('Retry', load), caseButton('Back to Tray', back))));
+  }
+  function load() {
+    if (!href) return unavailable();
+    const image = h('img', { decoding: 'async', alt: photo.alt || 'Open organizer facing the handle', onError: unavailable });
+    frame.replaceChildren(image);
+    image.src = href;
+  }
+  load();
+  return h('figure', { class: 'case-photo' }, frame,
+    h('figcaption', null, h('span', null, `Photo taken ${caseDate(photo, true)}`),
+      modified && h('span', null, 'Live layout may differ after local edits'),
+      href && h('a', { href, target: '_blank', rel: 'noopener noreferrer' }, 'Open full photo')));
+}
+
+function caseInspector(slot, cup, meta) {
+  const product = slot.caseProduct;
+  const detail = h('div', { class: 'case-detail' });
+  if (!cup) {
+    const counts = meta.counts || {};
+    const n = slot.items?.length || 0;
+    detail.append(h('div', { class: 'case-muted' }, 'Tap any cup above to see part details, drive tool & reorder SKU'),
+      h('div', { class: 'case-row case-summary' },
+        h('strong', null, `${n} item${n === 1 ? '' : 's'}`),
+        Object.keys(CASE_STOCK).map((key) => h('span', { class: 'case-stock is-' + key },
+          `${counts[key] ?? 0} ${key === 'empty' ? 'Empty' : CASE_STOCK[key]}`))),
+      h('footer', null, caseLink(product.url, [product.brand, product.sku].join(' ')) || product.sku,
+        ' · ', product.dimensionsText, ' ', caseLink(product.homeDepotUrl, 'Home Depot')));
+    return detail;
+  }
+  detail.append(h('div', { class: 'case-row' }, caseIdentity(cup),
+    h('span', { class: 'case-stock is-' + cup.status }, CASE_STOCK[cup.status])),
+    h('strong', { class: 'case-full-label' }, cup.label || cup.name || 'Empty cup'));
+  if (cup.empty) {
+    detail.append(h('span', { class: 'case-muted' }, cup.kind === 'well'
+      ? 'Empty open well — tap Edit to assign a part or clear the well.'
+      : 'Empty yellow cup installed — tap Edit to assign a part or remove cup.'));
+    return detail;
+  }
+  const source = cup.source === 'photo' ? ['Estimated', caseDate(product.photo)].filter(Boolean).join(' · ')
+    : cup.source === 'catalog' ? 'Catalog · verify' : cup.source === 'sheet' ? 'Sheet' : 'Local edit';
+  const count = `${cup.qty ?? '—'} / ${cup.min ?? '—'} ${cup.unit || 'ea'}`;
+  const facts = h('dl');
+  function fact(key, value) {
+    facts.append(h('dt', null, key), h('dd', null, value || h('span', { class: 'case-muted' }, 'Unverified')));
+  }
+  if (cup.name !== cup.label) fact('Name', cup.name);
+  fact('Spec', cup.spec);
+  fact('Drive tool', cup.driveTool);
+  if (cup.material) fact('Material', cup.material);
+  if (cup.packQty != null && cup.packQty !== '') fact('Pack qty', cup.packQty);
+  fact('Count / Min', cup.qty == null && cup.min == null ? source : count);
+  if (cup.qty != null || cup.min != null) fact('Source', source);
+  fact('SKU', cup.sku);
+  fact('Vendor', cup.vendor);
+  detail.append(facts);
+  const link = caseLink(cup.url, 'Reorder / Product link');
+  if (link) detail.append(link);
+  return detail;
+}
+
+function casePosition({ col, row }) {
+  return row === 2 ? (col === 0 ? 'BL' : 'BR') : (row === 0 ? 'T' : 'M') + (col + 1);
+}
+
+function caseIdentity(cup) {
+  return h('span', { class: 'case-row' }, h('span', { class: 'od-code' }, casePosition(cup)),
+    h('span', { class: 'case-badge' }, cup.kind === 'well' ? 'Open well' : `${cup.colSpan}×${cup.rowSpan}`));
+}
+
+function renderOrganizer(slot, onCommitted, { cases, caseUi: ui = {} }) {
+  const root = h('div', { class: 'od-inset od-case', 'data-slot': slot.id });
+  const photo = slot.caseProduct.photo;
+  const current = () => ui.draft || slot;
+  const findCup = (id) => current().compartments?.find((cup) => cup.id === id);
+  const targeting = () => ui.movingCupId || ui.assigningId;
+  const dirty = () => !!(ui.draft?.dirty || ui.invalid?.size);
+  const status = h('div', { class: 'case-message', role: 'status', 'aria-live': 'polite' });
+  ui.surface ||= 'tray';
+  ui.invalid ??= new Map();
+
+  function report(message, error = false) {
+    ui.notice = message;
+    status.classList.toggle('is-error', error);
+    status.textContent = message || '';
+  }
+
+  function stopTargeting() {
+    ui.movingCupId = null;
+    ui.assigningId = null;
+  }
+
+  root.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && targeting()) {
+      e.preventDefault();
+      stopTargeting();
+      ui.notice = '';
+      draw(ui.selectedCupId ? '.case-cup[aria-pressed=true]' : '.case-save', true);
+    }
+  });
+
+  function finish(notice) {
+    stopTargeting();
+    ui.invalid.clear();
+    Object.assign(ui, { draft: null, conflicts: null, detailsOpen: false, notice, surface: 'tray' });
+    if (notice) {
+      ui.recovered = '';
+      ui.highlightCupIds = [];
+      ui.restoreFocus = true;
+      onCommitted?.(slot);
+    }
+    if (!notice || root.isConnected || !onCommitted) draw('.case-edit');
+  }
+
+  function save(force = false) {
+    const invalid = ui.invalid.values().next().value;
+    if (invalid) {
+      if (invalid.cupId) ui.selectedCupId = invalid.cupId;
+      else ui.detailsOpen = true;
+      draw(`[name="${invalid.name}"]`, true);
+      report(invalid.error, true);
+      return;
+    }
+    const result = cases.commit(slot, ui.draft, { force });
+    if (result.ok) return finish('Saved on this device');
+    if (result.conflicts?.length) {
+      ui.conflicts = result.conflicts;
+      draw('.case-conflict button', true);
+    }
+    report(result.error || 'Unable to save. Your draft is still here.', true);
+    if (!ui.conflicts) status.scrollIntoView({ block: 'nearest' });
+  }
+
+  function reset() {
+    if (!window.confirm('Reset this case to its latest sheet or factory layout? Local edits and this draft will be discarded.')) return;
+    const result = cases.reset(slot);
+    if (!result.ok) return report(result.error || 'Unable to reset this case.', true);
+    ui.selectedCupId = null;
+    finish('Case reset on this device');
+  }
+
+  function act(action, focus) {
+    const result = cases.tryAction(ui.draft, action);
+    if (!result.ok) {
+      report(result.error || 'That placement is unavailable.', true);
+      if (action.type === 'editCup') root.querySelector('.case-stock-error').textContent = status.textContent;
+      return;
+    }
+    ui.draft = result.draft;
+    if (['applyPreset', 'remove'].includes(action.type) || action.patch?.empty) {
+      for (const [key, entry] of ui.invalid) if (entry.cupId === action.cupId) ui.invalid.delete(key);
+    }
+    if (action.type === 'remove') ui.selectedCupId = null;
+    else ui.selectedCupId = result.selectedCupId || action.cupId ||
+      ui.draft.compartments.find((c) => c.col === action.col && c.row === action.row)?.id;
+    stopTargeting();
+    ui.highlightCupIds = [];
+    ui.notice = '';
+    draw(focus || '.case-cup[aria-pressed=true]');
+  }
+
+  function switchSurface(surface) {
+    if (surface === ui.surface) return;
+    const rail = root.closest('.od-tray');
+    if (surface === 'photo') {
+      ui.trayScroll = { top: rail?.scrollTop, page: window.scrollY };
+    }
+    ui.surface = surface;
+    draw('.case-switch [aria-pressed=true]');
+    if (surface === 'tray' && ui.trayScroll) {
+      if (rail) rail.scrollTop = ui.trayScroll.top || 0;
+      if (window.scrollY !== ui.trayScroll.page) window.scrollTo(0, ui.trayScroll.page);
+      ui.trayScroll = null;
+    }
+  }
+
+  function header(showPhoto) {
+    const group = h('div', { class: 'od-seg case-switch', role: 'group', 'aria-label': 'Case view' });
+    for (const surface of photo ? ['tray', 'photo'] : ['tray']) {
+      const active = ui.surface === surface;
+      group.append(caseButton(surface === 'tray' ? 'Tray' : 'Photo', () => switchSurface(surface),
+        { class: active ? 'on' : '', 'aria-pressed': String(active) }));
+    }
+    const controls = h('div', { class: 'case-row' });
+    if (ui.draft) {
+      controls.append(caseButton('Save', () => save(), { class: 'od-btn primary case-save', disabled: showPhoto }),
+        caseButton('Cancel', () => finish(''), { disabled: showPhoto }));
+    } else if (cases) {
+      controls.append(caseButton('Edit', () => {
+        ui.draft = cases.begin(slot);
+        ui.notice = '';
+        draw('.case-save');
+      }, { class: 'od-btn case-edit', disabled: showPhoto }));
+    }
+    return h('div', { class: 'case-head' }, group,
+      !photo && h('span', { class: 'case-badge case-provisional' }, 'Layout unverified · No photo yet'),
+      ui.draft && h('span', { class: 'case-badge case-dirty', hidden: !dirty() }, 'Unsaved'), controls);
+  }
+
+  function paintCup(button, cup) {
+    const label = [cases?.posCode(cup.col, cup.row) || casePosition(cup), cup.label, cup.name, CASE_STOCK[cup.status]]
+      .filter(Boolean).join(', ');
+    button.setAttribute('aria-label', label);
+    button.title = label;
+    button.replaceChildren(h('span', { class: 'case-tape' }, cup.label || cup.name || ''),
+      h('span', { class: 'case-stock is-' + cup.status }, cup.empty ? '—' : CASE_STOCK[cup.status]));
+  }
+
+  function trayGrid() {
+    const grid = h('div', { class: 'case-tray', role: 'group', 'aria-label': 'Organizer tray, handle at front' });
+    const owners = new Map();
+    const positions = [];
+    const cellKey = (col, row) => row * 5 + col;
+    const placement = (col, row, w = 1, height = 1) => ({
+      gridColumn: `${col + 1} / span ${w}`, gridRow: `${row + 1} / span ${height}`,
+    });
+    for (const cup of current().compartments || []) {
+      if (cases) {
+        for (const { col, row } of cases.cupCells(cup)) owners.set(cellKey(col, row), cup);
+      } else {
+        for (let r = 0; r < cup.rowSpan; r++) for (let c = 0; c < cup.colSpan; c++) {
+          owners.set(cellKey(cup.col + c, cup.row + r), cup);
+        }
+        if (cup.kind === 'well') owners.set(4, cup);
+      }
+    }
+    function highlight(id) {
+      const legal = id && cases.legalTargets(ui.draft, id);
+      for (const { cell, col, row, cup } of positions) {
+        const target = ui.assigningId ? !cup || cup.empty : legal && (cup
+          ? legal.swap.some((t) => t.cupId === cup.id)
+          : legal.move.some((t) => t.col === col && t.row === row));
+        cell.classList.toggle('is-target', !!target);
+        if (targeting()) cell.setAttribute('aria-disabled', String(!target));
+      }
+    }
+    function activate(cell, col, row, cup) {
+      if (targeting() && !cell.classList.contains('is-target')) {
+        return report('Choose a highlighted position or cancel placement.', true);
+      }
+      if (ui.movingCupId) {
+        act({ type: 'moveOrSwap', cupId: ui.movingCupId, targetCol: col, targetRow: row });
+      } else if (ui.assigningId) {
+        act({ type: 'assign', unplacedId: ui.assigningId, ...(cup ? { cupId: cup.id } : { col, row }) });
+      } else if (cup) {
+        ui.selectedCupId = cup.id;
+        ui.notice = '';
+        draw('.case-cup[aria-pressed=true]');
+      } else if (ui.draft) {
+        act({ type: 'add', col, row });
+      }
+    }
+    let draggedId = null;
+    for (let row = 0; row < 3; row++) for (let col = 0; col < 5; col++) {
+      if (row === 2 && col > 0 && col < 4) {
+        if (col === 1) grid.append(h('div', { class: 'case-handle', title: 'Carry handle' },
+          h('span', null, current().label)));
+        continue;
+      }
+      const cup = owners.get(cellKey(col, row));
+      const well = cup?.kind === 'well';
+      const extension = well && col === 4 && row === 0;
+      if (cup && !extension && (cup.col !== col || cup.row !== row)) continue;
+      const cell = h(cup || ui.draft ? 'button' : 'div', {
+        type: cup || ui.draft ? 'button' : null,
+        class: cup ? 'case-cup' : 'case-hole',
+        style: cup && !extension ? placement(col, row, cup.colSpan, cup.rowSpan) : placement(col, row),
+      });
+      if (cup) {
+        cell.dataset.cupId = cup.id;
+        cell.classList.toggle('case-well', well);
+        cell.classList.toggle('is-match', !!ui.highlightCupIds?.includes(cup.id));
+        cell.setAttribute('aria-pressed', String(cup.id === ui.selectedCupId));
+        if (extension) {
+          cell.classList.add('case-extension');
+          cell.tabIndex = -1;
+          cell.setAttribute('aria-hidden', 'true');
+          cell.addEventListener('mousedown', (e) => e.preventDefault());
+        } else paintCup(cell, cup);
+      } else if (ui.draft) {
+        cell.textContent = '+';
+        cell.setAttribute('aria-label', `${targeting() ? 'Place at' : 'Add cup at'} ${cases.posCode(col, row)}`);
+      } else cell.setAttribute('aria-hidden', 'true');
+      if (cup || ui.draft) cell.addEventListener('click', () => activate(cell, col, row, cup));
+      if (ui.draft && !targeting() && !well) {
+        if (cup) {
+          cell.draggable = true;
+          cell.addEventListener('dragstart', (e) => {
+            draggedId = cup.id;
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', cup.id);
+            highlight(draggedId);
+          });
+          cell.addEventListener('dragend', () => { draggedId = null; highlight(null); });
+        }
+        cell.addEventListener('dragover', (e) => { if (draggedId) e.preventDefault(); });
+        cell.addEventListener('drop', (e) => {
+          if (!draggedId) return;
+          e.preventDefault();
+          act({ type: 'moveOrSwap', cupId: draggedId, targetCol: col, targetRow: row });
+        });
+      }
+      positions.push({ cell, col, row, cup });
+      grid.append(cell);
+    }
+    if (targeting()) highlight(ui.movingCupId);
+    return grid;
+  }
+
+  function targetBanner() {
+    return h('div', { class: 'case-banner case-row' },
+      h('span', null, ui.assigningId ? 'Tap a highlighted empty cup or cavity to assign'
+        : 'Tap any highlighted cell to move or swap'),
+      caseButton('Cancel', () => { stopTargeting(); ui.notice = ''; draw('.case-save'); }));
+  }
+
+  function unplacedList(items) {
+    return h('section', { class: 'case-unplaced', tabindex: -1 },
+      h('strong', null, 'Unplaced items'),
+      items.map((item) => h('div', { class: 'case-row' },
+        h('span', null, [item.name, item.sku, item.qty == null ? '' : `${item.qty} ${item.unit || 'ea'}`].filter(Boolean).join(' · ')),
+        ui.draft && caseButton('Assign', () => {
+          ui.movingCupId = null;
+          ui.assigningId = item.id;
+          ui.notice = '';
+          draw('.case-banner button', true);
+        }, { 'aria-label': `Assign ${item.name}` }))));
+  }
+
+  function conflictBanner() {
+    const fields = ui.conflicts.map((entry) => typeof entry === 'string' ? entry
+      : [entry?.cupId, entry?.field || entry?.fields?.join(', ') || entry?.message].filter(Boolean).join(' · '));
+    return h('div', { class: 'case-conflict case-banner' },
+      h('strong', null, 'Changed since you started editing'),
+      h('div', null, fields.join(', ')),
+      h('div', { class: 'case-row' },
+        caseButton('Keep mine', () => save(true), { class: 'od-btn primary' }),
+        caseButton('Use latest', () => {
+          stopTargeting();
+          ui.invalid.clear();
+          ui.draft = cases.begin(slot);
+          ui.conflicts = null;
+          ui.notice = 'Latest case loaded';
+          draw('.case-save');
+        })));
+  }
+
+  function editField(cupId, field, title, maxlength, options = {}) {
+    const record = cupId ? findCup(cupId) : ui.draft;
+    const key = (cupId || '') + '/' + field;
+    const invalid = ui.invalid.get(key);
+    const numeric = ['qty', 'min', 'packQty'].includes(field);
+    const value = invalid?.value ?? record[field] ?? '';
+    const input = h(field === 'spec' ? 'textarea' : 'input', {
+      name: field, maxlength: numeric ? null : maxlength, autocomplete: 'off', rows: field === 'spec' ? 3 : null,
+      type: field === 'spec' ? null : field === 'url' ? 'url' : 'text',
+      inputmode: numeric ? 'numeric' : null, placeholder: numeric ? 'Unknown' : null,
+      'aria-invalid': String(!!invalid), ...options,
+    });
+    input.value = value;
+    const errorNode = h('span', { class: 'case-error', 'aria-live': 'polite' }, invalid?.error);
+    input.addEventListener('input', () => {
+      const raw = input.value;
+      let error;
+      const cup = cupId && findCup(cupId);
+      if (input.required && !raw.trim()) error = `${title} is required.`;
+      if (numeric && raw && (!/^\d+$/.test(raw) || Number(raw) > 9999999)) error = 'Enter a whole number from 0 to 9999999 or leave blank.';
+      if (field === 'packQty' && raw && Number(raw) === 0) error = 'Enter a positive pack size or leave blank.';
+      if (field === 'url' && raw && !caseUrl(raw)) error = 'Enter an HTTPS link without credentials.';
+      const patch = { [field]: numeric ? (raw ? Number(raw) : null) : raw };
+      if (cup?.empty && field === 'name' && raw.trim()) Object.assign(patch, { empty: false, status: 'ok' });
+      if (!error) {
+        const result = cases.tryAction(ui.draft, cupId ? { type: 'editCup', cupId, patch } : { type: 'editCase', ...patch });
+        if (!result.ok) error = result.error || 'Check this value.';
+        else ui.draft = result.draft;
+      }
+      if (error) ui.invalid.set(key, { cupId, name: input.name, value: raw, error });
+      else ui.invalid.delete(key);
+      input.setAttribute('aria-invalid', String(!!error));
+      errorNode.textContent = error || '';
+      report(error || '', !!error);
+      root.querySelector('.case-dirty').hidden = !dirty();
+      if (error) return;
+      if (cupId) {
+        const next = findCup(cupId);
+        const selected = root.querySelector('.case-cup[aria-pressed=true]');
+        if (selected) paintCup(selected, next);
+        root.querySelector('[name=status]').value = next.status;
+        if (field === 'min' || field === 'qty') root.querySelector('.case-stock-error').textContent = '';
+        if (cup.empty && !next.empty) {
+          root.querySelector('[name=name]').required = true;
+          root.querySelectorAll('[data-product]').forEach((node) => { node.disabled = false; });
+          const hint = root.querySelector('.case-empty-hint');
+          if (hint) hint.hidden = true;
+        }
+      } else if (field === 'label') root.querySelector('.case-handle span').textContent = ui.draft.label;
+    });
+    return h('label', null, title, input, errorNode);
+  }
+
+  function presetPicker(cupId) {
+    const select = h('select', { name: 'preset' }, h('option', { value: '' }, 'Choose a part…'));
+    const groups = new Map();
+    for (const preset of cases.CATALOG_PRESETS || []) {
+      const label = /nuts|washer/i.test(preset.group) ? 'Nuts & Washers'
+        : /shaft|motion/i.test(preset.group) ? 'Shaft & Motion'
+        : /bearing/i.test(preset.group) ? 'Bearings' : /electrical/i.test(preset.group) ? 'Electrical' : 'Fasteners';
+      if (!groups.has(label)) {
+        groups.set(label, h('optgroup', { label }));
+        select.append(groups.get(label));
+      }
+      groups.get(label).append(h('option', { value: preset.key }, [preset.name || preset.label, preset.sku].filter(Boolean).join(' · ')));
+    }
+    select.addEventListener('change', () => {
+      if (select.value) act({ type: 'applyPreset', cupId, presetKey: select.value }, '[name=preset]');
+    });
+    return h('label', null, 'Quick-fill verified part', select);
+  }
+
+  function arrangement(cup) {
+    const cupId = cup.id;
+    const well = cup.kind === 'well';
+    const bar = h('div', { class: 'case-arrange' });
+    if (!well) {
+      const sizes = h('div', { class: 'case-sizes', role: 'group', 'aria-label': 'Cup size' });
+      for (const { colSpan, rowSpan, ok, reason } of cases.legalSizes(ui.draft, cupId)) {
+        const active = cup.colSpan === colSpan && cup.rowSpan === rowSpan;
+        const name = colSpan === 2 ? 'Wide' : rowSpan === 2 ? 'Tall' : 'Small';
+        sizes.append(caseButton(`${colSpan}×${rowSpan} ${name}`, () => {
+          if (!active) act({ type: 'resize', cupId, colSpan, rowSpan }, '.case-sizes [aria-pressed=true]');
+        }, { class: 'od-btn' + (active ? ' on' : ''), 'aria-pressed': String(active), disabled: !ok, title: reason }));
+      }
+      bar.append(sizes, caseButton('Move / Swap', () => {
+        ui.movingCupId = ui.movingCupId ? null : cupId;
+        ui.assigningId = null;
+        ui.notice = '';
+        draw(ui.movingCupId ? '.case-banner button' : '.case-move', true);
+      }, { class: 'od-btn case-move', 'aria-pressed': String(ui.movingCupId === cupId) }));
+    }
+    const remove = well ? 'Clear well' : 'Remove cup';
+    const confirmation = h('div', { class: 'case-banner case-confirm', hidden: true });
+    const trigger = caseButton(remove, () => {
+      const latest = findCup(cupId);
+      const count = latest.qty == null ? 'count unknown' : `${latest.qty} ${latest.unit}`;
+      confirmation.replaceChildren(h('span', null, `${remove}? ${latest.name || latest.label || 'Empty cup'} · ${count}`),
+        h('div', { class: 'case-row' },
+          caseButton('Confirm', () => act({ type: 'remove', cupId }, '.case-hole'), { class: 'od-btn danger' }),
+          caseButton('Cancel', () => { confirmation.hidden = true; trigger.focus(); })));
+      confirmation.hidden = false;
+      confirmation.querySelector('button').focus();
+    }, { class: 'od-btn danger' });
+    bar.append(trigger, confirmation);
+    return bar;
+  }
+
+  function cupForm(cup) {
+    const cupId = cup.id;
+    const product = { 'data-product': '', disabled: cup.empty };
+    const stock = h('select', { name: 'status', ...product },
+      Object.entries(CASE_STOCK).map(([value, label]) => h('option', { value }, label)));
+    stock.value = cup.status;
+    stock.addEventListener('change', () => {
+      const live = findCup(cupId);
+      const next = stock.value;
+      stock.value = live.status;
+      if (next === 'empty' && !window.confirm(`Clear ${live.name} and its stock details? The cup will stay in place.`)) return;
+      act({ type: 'editCup', cupId, patch: { status: next, empty: next === 'empty' } }, next === 'empty' ? '[name=name]' : '[name=status]');
+    });
+    return h('div', { class: 'case-form' }, caseIdentity(cup), presetPicker(cupId), arrangement(cup),
+      editField(cupId, 'label', 'Tape label', 48),
+      cup.empty && h('span', { class: 'case-muted case-empty-hint' }, 'Choose a verified part or enter a name to assign this cup.'),
+      editField(cupId, 'name', 'Name', 160, { required: !cup.empty }),
+      h('label', null, 'Status', stock, h('span', { class: 'case-error case-stock-error' })),
+      h('div', { class: 'case-pair' }, editField(cupId, 'qty', 'Qty', 7, product), editField(cupId, 'min', 'Min', 7, product)),
+      h('span', { class: 'case-muted' }, 'Leave unknown counts blank. Known counts determine status.'),
+      editField(cupId, 'unit', 'Unit', 16, { ...product, required: true }),
+      editField(cupId, 'spec', 'Spec', 320, product),
+      editField(cupId, 'driveTool', 'Drive tool', 80, product),
+      editField(cupId, 'material', 'Material', 80, product),
+      editField(cupId, 'packQty', 'Pack qty', 7, product),
+      editField(cupId, 'sku', 'SKU', 80, product),
+      editField(cupId, 'vendor', 'Vendor', 80, product),
+      editField(cupId, 'url', 'Reorder URL (HTTPS)', 2048, product));
+  }
+
+  function editor(cup) {
+    const details = h('details', { open: !!ui.detailsOpen },
+      h('summary', null, 'Case details'),
+      h('div', { class: 'case-form' },
+        editField(null, 'label', 'Handle tape label', 32, { required: true, name: 'case-label' }),
+        editField(null, 'title', 'Long title', 120, { required: true }),
+        caseButton('Reset case', reset, { class: 'od-btn danger' })));
+    details.addEventListener('toggle', () => { if (details.isConnected) ui.detailsOpen = details.open; });
+    return h('div', { class: 'case-detail' }, details, cup ? cupForm(cup)
+      : h('div', { class: 'case-muted' }, 'Choose a cup to edit or tap + in a free position to add a cup.'));
+  }
+
+  function draw(focus, reveal = false) {
+    const meta = cases?.getMeta(slot) || {};
+    const showPhoto = !!photo && ui.surface === 'photo';
+    const selected = findCup(ui.selectedCupId);
+    const items = ui.draft?.unplacedItems || meta.unplacedItems || [];
+    root.replaceChildren(header(showPhoto));
+    if (showPhoto) {
+      root.append(casePhoto(photo, meta.isModified || dirty(), () => switchSurface('tray')));
+    } else {
+      if (ui.recovered) root.append(h('span', { class: 'case-muted' }, ui.recovered));
+      if (ui.conflicts) root.append(conflictBanner());
+      if (targeting()) root.append(targetBanner());
+      root.append(trayGrid(), status);
+      report(ui.notice || '');
+      root.append(ui.draft ? editor(selected) : caseInspector(slot, selected, meta));
+      if (items.length) root.append(unplacedList(items));
+      if (targeting() && !root.querySelector('.is-target')) report('No available position. Cancel and free space first.', true);
+    }
+    if (focus) root.querySelector(focus)?.focus({ preventScroll: !reveal });
+  }
+
+  draw();
+  return root;
+}
+
 function compartmentsFor(slot) {
   const comps = toArray(slot && slot.compartments);
   if (comps.length) return comps;
@@ -777,12 +1358,16 @@ function compartmentsFor(slot) {
 }
 
 /**
- * Interactive compartment tray. Clicking a cell cycles Full → Low → Out → Full,
+ * Modular cases are inspect-only until Edit. Legacy cells cycle Full → Low → Out → Full,
  * mutates the compartment (status + fill), then calls
  * `onClickCompartment(compartment, nextStatus, slot)`.
  * @returns {HTMLElement}
  */
-export function renderTarkovGrid(slot, onClickCompartment, { categoryMeta } = {}) {
+export function renderTarkovGrid(slot, onClickCompartment, opts = {}) {
+  if (opts.cases?.isModular(slot) || slot?.caseProduct?.version === 1) {
+    return renderOrganizer(slot, onClickCompartment, opts);
+  }
+  const { categoryMeta } = opts;
   const root = h('div', { class: 'uiw-root uiw-tarkov' });
   let activeId = null;
   const comps = compartmentsFor(slot);
@@ -1913,8 +2498,21 @@ function drawReceiving(container, st, flashId) {
               title: slot ? '' : 'Target shelf not found',
               onClick: () => {
                 if (line.received) return;
+                let item;
+                if (o.cases?.isModular(slot)) {
+                  const result = o.cases.receive(slot, line);
+                  if (!result.ok) {
+                    soundFX.errorThud();
+                    row.querySelector('[role="alert"]')?.remove();
+                    row.append(h('span', { role: 'alert', style: { gridColumn: '1 / -1', overflowWrap: 'anywhere' } },
+                      result.error || 'Could not receive this item.'));
+                    return;
+                  }
+                  item = result.item;
+                } else {
+                  item = receiveLine(line, slot);
+                }
                 soundFX.scanBeep();
-                const item = receiveLine(line, slot);
                 line.received = true;
                 setTimeout(() => soundFX.snapHome(), 120);
                 if (lines.every((l) => l.received)) setTimeout(() => soundFX.wledChime(), 320);

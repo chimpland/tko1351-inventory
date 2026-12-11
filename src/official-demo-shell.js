@@ -61,6 +61,16 @@ export function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSyn
     ALL_LOOSE_ITEMS, INCOMING_DELIVERIES,
     getSlot, getFixture, getSlotAlertLevel, searchSlots, computeWalkDistanceFt,
   } = DataModel;
+  const cases = DataModel.Cases;
+  let safeLocalStorage = null;
+  try { safeLocalStorage = window.localStorage; } catch { /* Browsing policy can block access. */ }
+  const recovery = cases?.init(SLOTS, safeLocalStorage);
+  const caseUiBySlot = new Map();
+  function caseUi(slot) {
+    if (!cases?.isModular(slot)) return null;
+    if (!caseUiBySlot.has(slot.id)) caseUiBySlot.set(slot.id, { surface: 'tray', scrollTop: 0 });
+    return caseUiBySlot.get(slot.id);
+  }
   const { createStorageRoom3D } = SceneBuilder;
   const {
     soundFX, renderMiniQR, renderTarkovGrid, renderToolTraceMap, renderFloorplan2D,
@@ -235,7 +245,7 @@ export function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSyn
     const cleanOn = cleanupContext();
     room3d.updateState({
       slots: SLOTS,
-      selectedSlotId: state.selectedId,
+      selectedSlotId: state.searchMatchIds[0] || state.selectedId,
       searchMatchIds: state.searchMatchIds,
       viewMode: state.viewMode,
       lidOpen: state.lidOpen,
@@ -250,13 +260,14 @@ export function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSyn
   }
 
   function render2D() {
+    const selectedId = state.searchMatchIds[0] || state.selectedId;
     const routeIds = cleanupContext() && state.cleanupRouteSlotIds.length
       ? state.cleanupRouteSlotIds
-      : (state.selectedId ? [state.selectedId] : []);
+      : (selectedId ? [selectedId] : []);
     renderFloorplan2D(floorHost, {
       fixtures: FIXTURES,
       slots: SLOTS,
-      selectedId: state.selectedId,
+      selectedId,
       activeRouteIds: routeIds,
       getSlotPosition: (id) => room3d.getSlotWorldPosition(id),
       onSelectFixture(fixtureId) {
@@ -281,6 +292,16 @@ export function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSyn
   }
 
   // ---------------------------------------------------------------- navigation
+  function leaveSlot() {
+    if (state.screen !== 'slot') return true;
+    const ui = caseUiBySlot.get(state.selectedId);
+    if (ui?.draft) {
+      if ((ui.draft.dirty || ui.invalid?.size) && !window.confirm('Discard unsaved case edits?')) return false;
+      caseUiBySlot.delete(state.selectedId);
+    }
+    return true;
+  }
+
   function resetSlotUi() {
     state.lookInside = false;
     state.moreOpen = false;
@@ -293,9 +314,25 @@ export function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSyn
   }
 
   function openSlot(id, { focus = true, from } = {}) {
-    if (!getSlot(id)) return;
+    const slot = getSlot(id);
+    const opening = id !== state.selectedId || state.screen !== 'slot';
+    if (!slot || (opening && !leaveSlot())) return;
     if (state.screen !== 'slot') state.slotFrom = from || state.screen;
-    if (id !== state.selectedId || state.screen !== 'slot') resetSlotUi();
+    const ui = caseUi(slot);
+    if (opening) {
+      resetSlotUi();
+      state.lookInside = !!ui;
+      if (ui) Object.assign(ui, { surface: 'tray', selectedCupId: null, highlightCupIds: [], notice: '', scrollTop: 0 });
+    }
+    const query = state.searchQuery.trim();
+    if (ui && query) {
+      const ids = cases.match(slot, query);
+      state.lookInside = true;
+      Object.assign(ui, {
+        surface: 'tray', selectedCupId: ids.length === 1 ? ids[0] : null,
+        highlightCupIds: ids.length > 1 ? ids : [], movingCupId: null, assigningId: null,
+      });
+    }
     state.selectedId = id;
     state.screen = 'slot';
     clearSearch({ silent: true });
@@ -316,6 +353,8 @@ export function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSyn
 
   function go(screen) {
     if (screen === 'home') return goHome();
+    if (screen !== 'slot' && !leaveSlot()) return;
+    if (state.searchQuery) clearSearch({ silent: true });
     const prev = state.screen;
     state.screen = screen;
     state.listLimit = 5;
@@ -329,6 +368,7 @@ export function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSyn
   }
 
   function goHome() {
+    if (!leaveSlot()) return;
     state.screen = 'home';
     state.slotFrom = 'home';
     state.selectedId = null;
@@ -343,6 +383,7 @@ export function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSyn
   function goBackFromSlot() {
     const to = state.slotFrom || 'home';
     if (to === 'home') return goHome();
+    if (!leaveSlot()) return;
     state.screen = to;
     sync3D();
     render();
@@ -383,7 +424,8 @@ export function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSyn
     const found = findMatches(t);
     state.searchMatchIds = found.map((s) => s.id);
     if (found.length) {
-      state.selectedId = found[0].id;
+      // The camera previews a result. Keep the actual editor id until navigation succeeds.
+      if (state.screen !== 'slot') state.selectedId = found[0].id;
       dismissHint();
       if (state.stageView === '3d') room3d.focusSlot(found[0].id);
     }
@@ -419,6 +461,17 @@ export function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSyn
       meta: `${walkFt(s.id).toFixed(1)} ft`,
       onClick: () => { soundFX.click(); openSlot(s.id, { from: state.screen === 'slot' ? state.slotFrom : state.screen }); },
     }))));
+  }
+
+  function refreshInventory() {
+    if (state.searchQuery.trim()) {
+      const found = findMatches(state.searchQuery.trim());
+      state.searchMatchIds = found.map((s) => s.id);
+      renderResults(found);
+    }
+    if (bomContext()) computeBom();
+    sync3D();
+    render({ preserveEditor: true });
   }
 
   // ---------------------------------------------------------------- shared bits
@@ -551,7 +604,8 @@ export function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSyn
     // ---- Contextual actions
     const actions = h('div', { class: 'od-actions' });
 
-    const hasComps = Array.isArray(s.compartments) && s.compartments.length > 0;
+    const ui = caseUi(s);
+    const hasComps = !!ui || (Array.isArray(s.compartments) && s.compartments.length > 0);
     const hasTools = Array.isArray(s.tools) && s.tools.length > 0;
     if (hasComps || hasTools) {
       actions.append(h('button', {
@@ -563,9 +617,9 @@ export function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSyn
     if (s.zone === 'omega_upper') {
       const atHome = s.current === s.home;
       actions.append(h('button', {
-        type: 'button', class: `od-btn${atHome ? '' : ' on'}`,
+        type: 'button', 'data-checkout': '', class: `od-btn${atHome ? '' : ' on'}`,
         onClick: () => {
-          if (atHome) {
+          if (s.current === s.home) {
             soundFX.checkout();
             s.current = 'BENCH';
             s.checkedOutBy = 'You';
@@ -610,7 +664,9 @@ export function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSyn
     out.push(actions);
 
     // ---- Look inside
-    if (state.lookInside && (hasComps || hasTools)) {
+    if (state.lookInside && ui) {
+      out.push(renderTarkovGrid(s, refreshInventory, { categoryMeta: CATEGORY_META, cases, caseUi: ui }));
+    } else if (state.lookInside && (hasComps || hasTools)) {
       const inset = h('div', { class: 'od-inset' });
       if (hasComps) {
         inset.append(renderTarkovGrid(s, () => { sync3D(); }, { categoryMeta: CATEGORY_META }));
@@ -642,7 +698,22 @@ export function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSyn
             render();
           },
         }, s.missingFlag ? 'Mark found' : 'Report missing'),
-        tabBtn('add', 'Add item'));
+        ui ? h('button', {
+          type: 'button', class: 'od-btn',
+          onClick: () => {
+            state.moreOpen = false;
+            state.moreTab = null;
+            state.lookInside = true;
+            ui.draft ??= cases.begin(s);
+            const empty = ui.draft.compartments.find((cup) => cup.empty);
+            Object.assign(ui, {
+              surface: 'tray', movingCupId: null, assigningId: null, selectedCupId: empty?.id,
+              notice: empty ? 'Choose a verified part or enter its name.' : 'Tap + to add a cup. If the tray is full, make space first.',
+            });
+            render();
+            (tray.querySelector('[name=preset]') || tray.querySelector('.case-hole') || tray.querySelector('.case-cup'))?.focus();
+          },
+        }, 'Add item') : tabBtn('add', 'Add item'));
       out.push(row);
 
       if (state.moreTab === 'qr') {
@@ -662,7 +733,7 @@ export function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSyn
                 showToast(`Scanned · ${s.id}`);
               },
             }, 'Simulate scan')))));
-      } else if (state.moreTab === 'add') {
+      } else if (!ui && state.moreTab === 'add') {
         const input = h('input', { type: 'text', placeholder: 'Item name', 'aria-label': 'Item name', maxlength: '80' });
         const form = h('form', { class: 'od-add' }, input, h('button', { type: 'submit', class: 'od-btn primary' }, 'Add'));
         form.addEventListener('submit', (e) => {
@@ -685,7 +756,7 @@ export function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSyn
     }
 
     // ---- Items
-    out.push(itemsList(s));
+    if (!ui || !state.lookInside) out.push(itemsList(s));
     return out;
   }
 
@@ -704,6 +775,23 @@ export function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSyn
       return list;
     }
     const items = s.items || [];
+    const ui = caseUi(s);
+    if (ui) {
+      list.append(h('span', { class: 'od-item-meta' }, `${items.length} item${items.length === 1 ? '' : 's'}`));
+      for (const item of items) {
+        list.append(h('button', {
+          type: 'button', class: 'od-row',
+          onClick: () => {
+            state.lookInside = true;
+            Object.assign(ui, { surface: 'tray', selectedCupId: item.cupId, movingCupId: null, assigningId: null });
+            render();
+            tray.querySelector(item.cupId ? '.case-cup[aria-pressed=true]' : '.case-unplaced')?.focus();
+          },
+        }, h('span', { class: 'od-row-title' }, item.name),
+        h('span', { class: 'od-row-meta' }, item.cupId ? 'Inspect' : 'Unplaced')));
+      }
+      return list;
+    }
     const exact = s.tracking === 'exact' || s.tracking === 'raw_stock';
     for (const item of items) {
       const row = h('div', { class: 'od-item' }, h('span', { class: 'od-item-name', title: item.name }, item.name));
@@ -837,6 +925,7 @@ export function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSyn
   function screenShopDeliveries() {
     renderReceivingPanel(recvHost, {
       deliveries: INCOMING_DELIVERIES,
+      cases,
       slots: SLOTS,
       // ui-widgets already adds line.qty to the item and plays the sounds — don't double-add.
       onReceiveLine(_line, ctx) {
@@ -844,7 +933,8 @@ export function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSyn
         if (!slot) return;
         state.selectedId = slot.id;
         blink(slot.id);
-        sync3D();
+        if (cases?.isModular(slot)) refreshInventory();
+        else sync3D();
         if (state.stageView === '3d') room3d.focusSlot(slot.id);
         room3d.triggerReturnSnap(slot.id);
       },
@@ -872,7 +962,7 @@ export function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSyn
   function screenSheet() {
     const st = sheets ? sheets.getStatus() : { connected: false, rawUrl: '', stats: null, error: null, pollSeconds: 15 };
     const totalBins = SLOTS.length;
-    const totalParts = SLOTS.reduce((acc, s) => acc + ((s.items && s.items.length) || 1), 0);
+    const totalParts = SLOTS.reduce((acc, s) => acc + (s.items?.length || (cases?.isModular(s) ? 0 : 1)), 0);
 
     const input = h('input', {
       type: 'url',
@@ -889,7 +979,7 @@ export function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSyn
       soundFX.click();
       const ok = await sheets.connect(input.value);
       if (ok) showToast('Sheet synced');
-      render();
+      else refreshInventory();
     });
 
     const previewRows = sheets?.getPreviewRows ? sheets.getPreviewRows() : [];
@@ -914,8 +1004,8 @@ export function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSyn
           h('td', { class: 'is-lock code' }, r.slotId),
           h('td', { class: 'is-lock' }, r.fixture.replace('Omega Case — ', 'Omega · ')),
           h('td', null, r.itemName),
-          h('td', { class: 'num' }, String(r.qty)),
-          h('td', { class: 'num' }, String(r.min)),
+          h('td', { class: 'num' }, String(r.qty ?? '')),
+          h('td', { class: 'num' }, String(r.min ?? '')),
           h('td', { class: 'ctr' }, h('span', { class: `od-tag ${statusCls(r.status)}` }, r.status)))))));
 
     const kids = [
@@ -925,11 +1015,15 @@ export function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSyn
 
     if (st.connected && st.stats) {
       const ago = Math.max(0, Math.round((Date.now() - (st.stats.updatedAt || Date.now())) / 1000));
+      const warnings = st.stats.caseStats?.conflicts || [];
       kids.push(h('div', { class: 'od-sheet-step is-live' },
         h('div', { class: 'od-sheet-meta' },
           h('span', { class: 'od-tag ok' }, 'Live'),
           h('strong', null, `${st.stats.matchedSlots} bins · ${st.stats.itemCount} items`),
           h('span', null, `synced ${ago < 3 ? 'just now' : `${ago}s ago`} · every ${st.pollSeconds}s`)),
+        warnings.length ? h('details', { class: 'od-sheet-err', style: { overflowWrap: 'anywhere' } },
+          h('summary', null, `${warnings.length} organizer rows to review`),
+          warnings.map((warning) => h('div', null, warning))) : null,
         h('div', { class: 'od-actions' },
           h('button', {
             type: 'button', class: 'od-btn primary',
@@ -950,7 +1044,7 @@ export function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSyn
           }, 'Export .xlsx'),
           h('button', {
             type: 'button', class: 'od-btn danger',
-            onClick: () => { soundFX.click(); sheets.disconnect(); showToast('Disconnected'); render(); },
+            onClick: () => { soundFX.click(); sheets.disconnect(); showToast('Disconnected'); refreshInventory(); },
           }, 'Disconnect')),
         form,
         st.error ? h('div', { class: 'od-sheet-err' }, st.error) : null));
@@ -1016,7 +1110,7 @@ export function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSyn
             input.value = viewUrl;
             const ok = await sheets.connect(viewUrl);
             if (ok) showToast('Connected to live template');
-            render();
+            else refreshInventory();
           },
         }, 'Try live template now') : null)));
 
@@ -1076,11 +1170,34 @@ export function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSyn
     soundBtn.title = muted ? 'Sound off' : 'Sound on';
   }
 
-  function render() {
+  function render({ preserveEditor = false } = {}) {
+    const ui = state.screen === 'slot' && caseUiBySlot.get(state.selectedId);
+    const previous = tray.querySelector('.od-case');
+    const sameCase = ui && previous?.dataset.slot === state.selectedId;
+    // Polling must leave active inputs (including composition and selection) attached.
+    if (preserveEditor && sameCase && ui.draft) {
+      const slot = getSlot(state.selectedId);
+      const checkout = tray.querySelector('[data-checkout]');
+      if (checkout) {
+        checkout.textContent = slot.current === slot.home ? 'Take to bench' : 'Return home';
+        checkout.classList.toggle('on', slot.current !== slot.home);
+      }
+      tray.querySelector('.od-bar-title').textContent = slot.title || slot.label || slot.id;
+      updateChrome();
+      return;
+    }
+    if (sameCase && !tray.hidden) ui.scrollTop = tray.scrollTop;
     const fn = SCREENS[state.screen] || screenHome;
     const kids = fn();
     tray.replaceChildren(h('div', { class: 'od-screen', 'data-screen': state.screen }, kids));
     updateChrome();
+    if (ui && state.lookInside && !tray.hidden) {
+      tray.scrollTop = ui.scrollTop || 0;
+      if (ui.restoreFocus) {
+        tray.querySelector('.case-head .case-edit')?.focus({ preventScroll: true });
+        ui.restoreFocus = false;
+      }
+    }
   }
 
   // ---------------------------------------------------------------- wiring
@@ -1136,11 +1253,10 @@ export function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSyn
       SLOTS,
       FIXTURES,
       CATEGORY_META,
+      cases,
       onSynced(info) {
         if (info.changed) {
-          sync3D();
-          render();
-          if (state.searchQuery.trim()) runSearch(state.searchQuery);
+          refreshInventory();
         } else {
           updateChrome();
           if (state.screen === 'sheet' || state.screen === 'shop_sheet') render();
@@ -1161,10 +1277,7 @@ export function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSyn
         updateChrome();
         if (state.screen === 'ops' || state.screen === 'home') render();
       },
-      onApplySlotOverrides() {
-        sync3D();
-        render();
-      },
+      onApplySlotOverrides() { refreshInventory(); },
       onFocusSlot(slotId) {
         flyTo(slotId);
       },
@@ -1176,6 +1289,14 @@ export function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSyn
   // ---------------------------------------------------------------- start
   sync3D();
   render();
+
+  if (recovery?.recovered?.length) {
+    showToast('Invalid organizer edits skipped');
+    for (const { slotId } of recovery.recovered) {
+      const slot = getSlot(slotId);
+      if (slot && caseUi(slot)) caseUi(slot).recovered = 'Invalid local edits were skipped. Check this layout.';
+    }
+  }
 
   // Support deep links from Zoom Team Chat cards (?slot=MC-2B, ?screen=ops, ?screen=zoom)
   try {

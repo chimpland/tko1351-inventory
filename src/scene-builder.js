@@ -1665,7 +1665,7 @@ export function createStorageRoom3D({ canvas, stageWrap, overlayLayer, fixtures 
       for (const sx of [-1, 1]) box(parent, 0.12, 0.08, 0.04, P.yellow, sx * bw * 0.32, bh * 0.28, bd / 2 + 0.01);
       box(parent, 0.3, 0.05, 0.05, P.black, 0, bh * 0.3, bd / 2 + 0.02);
     }
-    labelPlane(parent, TX.boxLabel(slot.id, slot.label || slot.title || slot.id, catHex(slot.category)), 0.62, 0.186, -0.24, isTub ? -0.02 : -0.06, bd / 2 + 0.03);
+    return labelPlane(parent, TX.boxLabel(slot.id, slot.label || slot.title || slot.id, catHex(slot.category)), 0.62, 0.186, -0.24, isTub ? -0.02 : -0.06, bd / 2 + 0.03);
   }
   function makeGhost(parent, pos, size, id) {
     const gg = new THREE.Group(); gg.position.copy(pos); parent.add(gg);
@@ -2488,7 +2488,11 @@ export function createStorageRoom3D({ canvas, stageWrap, overlayLayer, fixtures 
     const bw = 1.3, bh = isTub ? 0.5 : 0.42, bd = 0.95;
     const home = new V3(omegaColX(col), omegaRowBase(row) + bh / 2, -0.68);
     const rec = makeRec(s, omega.group, home, new V3(bw, bh, bd));
-    buildOrganizer(rec.visual, s, bw, bh, bd, isTub);
+    const front = buildOrganizer(rec.visual, s, bw, bh, bd, isTub);
+    if (s.caseProduct?.version === 1) {
+      rec.frontLabel = front;
+      rec.frontText = s.label || s.title || s.id;
+    }
     addAccent(rec, 0.62, 0.035, -0.24, (isTub ? -0.02 : -0.06) - 0.12, bd / 2 + 0.031);
     rec.mover = { home: home.clone(), bench: home.clone(), from: home.clone(), to: home.clone(), p: 1, ghost: makeGhost(omega.group, home, new V3(bw, bh, bd), s.id), out: false };
     rec.strip = omega.hutchStrip; rec.seg = stripSeg(omega.hutchStrip, home.x - 0.68, home.x + 0.68);
@@ -2677,6 +2681,9 @@ export function createStorageRoom3D({ canvas, stageWrap, overlayLayer, fixtures 
   };
   const isCheckedOut = (s) => !!s && s.current != null && s.current !== (s.home ?? s.id);
   function slotHealth(s) {
+    if (s.caseProduct?.version === 1) {
+      return s.items.reduce((level, item) => Math.max(level, item.status === 'out' ? 2 : item.status === 'low' ? 1 : 0), 0);
+    }
     let lvl = 0;
     for (const it of s.items || []) {
       const hasQty = typeof it.qty === 'number';
@@ -2694,6 +2701,10 @@ export function createStorageRoom3D({ canvas, stageWrap, overlayLayer, fixtures 
   function refreshDerived() {
     for (const rec of recs.values()) {
       const s = rec.slot;
+      if (rec.frontLabel && rec.frontText !== (s.label || s.title || s.id)) {
+        rec.frontText = s.label || s.title || s.id;
+        rec.frontLabel.material.map = TX.boxLabel(s.id, rec.frontText, catHex(s.category));
+      }
       rec.flags.sel = rec.id === state.selectedId;
       rec.flags.match = state.matchIds.has(rec.id);
       rec.flags.bom = state.bomIds.has(rec.id);
@@ -2984,11 +2995,11 @@ export function createStorageRoom3D({ canvas, stageWrap, overlayLayer, fixtures 
   function setPin(pin, rec) {
     if (!pin) return;
     if (!rec) { if (pin.shown) { pin.el.style.transform = 'translate(-9999px,-9999px)'; pin.shown = false; } pin.id = null; return; }
-    const key = rec.id + ':' + fixturesVersion + ':' + (rec.mover?.out ? 1 : 0);
+    const label = rec.slot.label || rec.slot.title || '';
+    const key = rec.id + ':' + fixturesVersion + ':' + (rec.mover?.out ? 1 : 0) + ':' + label;
     if (pin.id !== key) {
       pin.id = key;
       const d = walkDistance(rec);
-      const label = rec.slot.label || rec.slot.title || '';
       const out = rec.mover?.out ? ' · <span style="color:var(--warning,#f59e0b)">on bench</span>' : '';
       if (BLUEPRINT) {
         pin.body.innerHTML =

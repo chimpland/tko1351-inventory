@@ -269,7 +269,7 @@ function wrapModule(source, exportNames, { stripImports = false, params = '' } =
 }
 
 const dataBundle = wrapModule(dataRaw, [
-  'CATEGORY_META', 'FIXTURES', 'SLOTS', 'BOM_PRESETS', 'CLEANUP_PRESETS',
+  'CATEGORY_META', 'FIXTURES', 'SLOTS', 'Cases', 'BOM_PRESETS', 'CLEANUP_PRESETS',
   'ALL_LOOSE_ITEMS', 'INCOMING_DELIVERIES', 'getSlot', 'getSlotAlertLevel',
   'searchSlots', 'getFixture', 'computeWalkDistanceFt',
 ]);

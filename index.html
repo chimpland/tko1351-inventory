@@ -567,6 +567,134 @@ a.od-btn { text-decoration: none; }
   .od-hint, .od-toast, .od-card, .od-btn { transition: none; }
 }
 
+/* Omega organizers. Keep the five fixed tracks independent of legacy tray rules. */
+.od-inset.od-case {
+  container-type: inline-size; min-width: 0; padding: 6px; gap: 8px;
+  font-size: 13px; overflow-wrap: anywhere; --case-quiet: #486f80;
+}
+.od-case .case-head, .od-case .case-row, .od-case .case-arrange {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0;
+}
+.od-case .case-head { justify-content: space-between; }
+.od-case .case-head .case-row { margin-left: auto; }
+.od-case .case-badge, .od-case .case-stock {
+  display: inline-block; border-radius: 5px; padding: 3px 6px; font-size: 12px;
+  color: var(--case-quiet); background: #f1f6f8;
+}
+.od-case .case-provisional { flex: 1 1 110px; text-align: center; }
+.od-case .case-provisional:has(~ .case-dirty) { order: 1; flex-basis: 100%; }
+.od-case .case-dirty { color: #84520a; background: #fff5d8; }
+.od-case .case-muted { color: var(--case-quiet); }
+.od-case .od-btn, .od-case .case-switch button {
+  height: auto; min-width: 44px; min-height: 44px; padding: 6px 10px;
+  font-size: 13px; white-space: normal; color: var(--od-ink);
+}
+.od-case .od-btn.primary { background: #106e87; color: white; border-color: #106e87; }
+.od-case .od-btn.danger { color: #a62b2b; }
+.od-case .case-switch button.on { box-shadow: inset 0 -3px var(--od-blue); }
+.od-case button:disabled { opacity: .55; cursor: default; }
+.od-case a { color: var(--od-ink); text-underline-offset: 3px; }
+.od-case .case-tray {
+  display: grid; width: 100%; min-width: 0; isolation: isolate;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(60px, auto));
+  padding: 4px; gap: 3px; border-radius: 10px; background: #343d42;
+}
+.od-case .case-cup, .od-case .case-hole, .od-case .case-handle {
+  appearance: none; min-width: 0; min-height: 44px; padding: 4px 2px; border-radius: 6px;
+  font: 400 12px/1.2 var(--font-sans); color: var(--od-ink);
+  display: grid; grid-template-columns: minmax(0, 1fr); place-items: center;
+  align-content: center; gap: 3px; text-align: center; overflow-wrap: anywhere;
+}
+.od-case .case-cup { border: 2px solid #efbd46; background: #fffdf6; box-shadow: inset 0 1px #fff2bc; }
+.od-case .case-cup[aria-pressed=true] { background: #eef9fc; border-color: #1c8ea6; box-shadow: inset 0 0 0 1px #1c8ea6; }
+.od-case .case-hole { background: #414d54; border: 1px dashed #a6b7bd; color: white; font-size: 22px; }
+.od-case .case-handle {
+  grid-column: 2 / 5; grid-row: 3 / 4; background: #191e22; color: white;
+  border: 1px solid #11171b; border-radius: 5px 5px 12px 12px; padding: 5px;
+}
+.od-case .case-handle span {
+  display: block; max-width: 100%; min-width: 0; padding: 4px 8px; border-radius: 2px;
+  color: #191e22; background: #fff; font-size: 13px; letter-spacing: .015em;
+}
+.od-case .case-tape {
+  /* Cap at two line boxes without adding an ellipsis wider than a narrow track. */
+  min-width: 0; max-width: 100%; max-height: 2.4em; overflow: hidden;
+}
+.od-case .case-stock { font-size: 11px; padding: 2px 5px; color: #0e5a78; background: #e2f4fb; }
+.od-case .case-stock.is-low { color: #825004; background: #ffedbd; }
+.od-case .case-stock.is-out { color: #a01f23; background: #ffe4df; }
+.od-case .case-stock.is-empty { color: var(--case-quiet); background: #eff2f3; }
+.od-case .case-well, .od-case .case-well[aria-pressed=true] {
+  background: #21292e; color: white; border-color: #687b85; box-shadow: none; border-top-right-radius: 0;
+}
+.od-case .case-well[aria-pressed=true] { background: #123d4c; border-color: #5ac7da; }
+.od-case .case-well.case-extension {
+  margin-left: -6px; border-left: 0; border-radius: 0 6px 6px 0; z-index: 1;
+}
+.od-case .case-cup.is-match { border-color: #68e4ff; box-shadow: inset 0 0 0 2px #007790; }
+.od-case .case-tray [aria-disabled=true] { opacity: .62; cursor: default; }
+.od-case .case-tray .is-target {
+  opacity: 1; border: 2px solid #77f4ff; box-shadow: inset 0 0 0 2px #037892, 0 0 5px #6adff0; cursor: pointer;
+}
+.od-case .case-tray button:hover:not([aria-disabled=true]) { border-color: #5ac7da; }
+.od-case :focus-visible { outline: 2px solid #0e5a78; outline-offset: 1px; }
+.od-case button:focus-visible { outline-offset: -4px; }
+.od-case :is(.case-hole, .case-well, .od-btn.primary):focus-visible { outline-color: white; }
+.od-case .case-detail, .od-case .case-form, .od-case .case-unplaced {
+  display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: 9px; overflow-wrap: anywhere;
+}
+.od-case .case-detail, .od-case .case-unplaced { padding: 4px; }
+.od-case .case-summary { gap: 5px; }
+.od-case .case-full-label { font-size: 16px; }
+.od-case dl {
+  margin: 0; display: grid; grid-template-columns: minmax(0, 30%) minmax(0, 1fr);
+  gap: 6px 9px; font-size: 13px;
+}
+.od-case dt, .od-case footer { color: var(--case-quiet); font-size: 12px; }
+.od-case dd { margin: 0; }
+.od-case footer, .od-case .case-unplaced { border-top: 1px solid var(--od-line); padding-top: 9px; }
+.od-case .case-unplaced .case-row > span, .od-case .case-banner > span { flex: 1 1 140px; min-width: 0; }
+.od-case .case-detail details { min-width: 0; border-block: 1px solid var(--od-line); }
+.od-case .case-detail summary { cursor: pointer; min-height: 44px; padding: 12px 3px; }
+.od-case details .case-form { padding-bottom: 10px; }
+.od-case .case-form label { display: block; min-width: 0; font-size: 12px; }
+.od-case input, .od-case select, .od-case textarea {
+  width: 100%; min-width: 0; min-height: 44px; max-width: 100%; margin-top: 4px;
+  display: block; font: 400 16px/1.35 var(--font-sans); color: var(--od-ink);
+  border-radius: 7px; border: 1px solid #91c5d4; background: white; padding: 7px;
+}
+.od-case textarea { resize: vertical; }
+.od-case .case-form :disabled { background: #f3f7f9; }
+.od-case .case-pair, .od-case .case-sizes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.od-case .case-sizes { width: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.od-case .case-sizes button { padding: 4px 2px; }
+.od-case .case-arrange > button { flex: 1 1 auto; }
+.od-case .case-banner, .od-case .case-message {
+  padding: 8px; background: var(--od-tint); border-radius: 7px; color: var(--od-ink);
+}
+.od-case .case-message:empty, .od-case .case-error:empty { display: none; }
+.od-case .case-error { display: block; margin-top: 3px; color: #9c2525; }
+.od-case .case-form [aria-invalid=true] { border-color: #a62222; }
+.od-case .case-message.is-error, .od-case .case-confirm, .od-case .case-conflict {
+  width: 100%; background: #fff2ed; color: #982b1f;
+}
+.od-case .case-confirm .case-row, .od-case .case-conflict .case-row { margin-top: 7px; }
+.od-case .case-photo { min-width: 0; margin: 0; }
+.od-case .case-frame {
+  width: 100%; aspect-ratio: 4 / 3; display: grid; place-items: center;
+  background: #21292e; border-radius: 7px; overflow: hidden; position: relative;
+}
+.od-case .case-frame img { position: absolute; width: 100%; height: 100%; object-fit: contain; }
+.od-case .case-photo-error { padding: 12px; color: white; }
+.od-case .case-photo-error .case-row { margin-top: 9px; }
+.od-case figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 12px; padding: 6px 3px 0; color: var(--case-quiet); }
+.od-case figcaption a, .od-case .case-detail > a { display: inline-flex; align-items: center; min-height: 44px; }
+@container (min-width: 355px) {
+  .od-case .case-tray { grid-template-rows: repeat(3, minmax(68px, auto)); }
+  .od-case .case-tape { font-size: 13px; }
+}
+
 
   /* =====================================================================
      FULL-SCREEN RESPONSIVE WEB APP LAYOUT (Edge-to-Edge Reverse Blueprint)
@@ -947,7 +1075,7 @@ const tl = (id, name, shape, x, y, w, h, present = true, checkedOutBy) =>
   (present ? { id, name, shape, x, y, w, h, present } : { id, name, shape, x, y, w, h, present, checkedOutBy });
 
 const OMEGA_COL_NAMES = ['Upper Col 1 (Left)', 'Upper Col 2', 'Upper Col 3', 'Upper Col 4 (Tubs)'];
-const ORGANIZER_SPEC = 'Husky 10-Comp Organizer (17.8"×11.9"×3.7")';
+const ORGANIZER_SPEC = 'DEWALT DWST14825 Deep PRO Organizer (17.5"×14"×4.5", IP53)';
 const TUB_SPEC = 'Sterilite Gray Latching Tub (16.6"×11.6"×6.6")';
 const SHELF_LED = 28;
 
@@ -963,8 +1091,8 @@ function omegaUpper(col, row, d) {
     breadcrumb: ['Storage Corridor', 'Omega Case', OMEGA_COL_NAMES[col], id],
     containerSpec: d.kind === 'organizer' ? ORGANIZER_SPEC : TUB_SPEC,
     wledRange: wr('wled-omega', (col * 4 + row) * 12, 12),
-    photoStyle: d.kind === 'organizer' ? 'organizer_10comp' : 'tub_clear',
-    ...(d.kind === 'organizer' ? { compartmentGrid: { cols: 5, rows: 2 } } : {}),
+    photoStyle: d.kind === 'organizer' ? 'organizer' : 'tub_clear',
+    ...(d.kind === 'organizer' ? { compartmentGrid: { cols: 5, rows: 3 } } : {}),
     ...d,
   };
 }
@@ -1015,6 +1143,750 @@ function battery(n, col, row, b) {
 // ---------------------------------------------------------------------------
 // Slots — matched to actual photographed labels + best-guess FRC contents
 // ---------------------------------------------------------------------------
+// Verified ordering references, 2026-12-11. A sale pack is never a stock count.
+function preset(key, group, label, name, spec, sku, vendor, url, driveTool, material, packQty) {
+  return Object.freeze({ key, group, label, name, spec, sku, vendor, url, driveTool, material, packQty, unit: 'ea' });
+}
+const CATALOG_PRESETS = Object.freeze([
+  preset("bhcs_10-32_0.250", "10-32 BHCS", "0.250", "#10-32 × 1/4\" BHCS", "10-32 · Fully Threaded · under head length · head 0.361\" dia × 0.101\" high", "91255A261", "McMaster-Carr", "https://www.mcmaster.com/91255A261/", "1/8\" hex key", "Black-oxide alloy steel", 100),
+  preset("bhcs_10-32_0.375", "10-32 BHCS", "0.375", "#10-32 × 3/8\" BHCS", "10-32 · Fully Threaded · under head length · head 0.361\" dia × 0.101\" high", "91255A263", "McMaster-Carr", "https://www.mcmaster.com/91255A263/", "1/8\" hex key", "Black-oxide alloy steel", 100),
+  preset("bhcs_10-32_0.500", "10-32 BHCS", "0.500", "#10-32 × 1/2\" BHCS", "10-32 · Fully Threaded · under head length · head 0.361\" dia × 0.101\" high", "91255A265", "McMaster-Carr", "https://www.mcmaster.com/91255A265/", "1/8\" hex key", "Black-oxide alloy steel", 50),
+  preset("bhcs_10-32_0.625", "10-32 BHCS", "0.625", "#10-32 × 5/8\" BHCS", "10-32 · Fully Threaded · under head length · head 0.361\" dia × 0.101\" high", "91255A267", "McMaster-Carr", "https://www.mcmaster.com/91255A267/", "1/8\" hex key", "Black-oxide alloy steel", 50),
+  preset("bhcs_10-32_0.750", "10-32 BHCS", "0.750", "#10-32 × 3/4\" BHCS", "10-32 · Fully Threaded · under head length · head 0.361\" dia × 0.101\" high", "91255A269", "McMaster-Carr", "https://www.mcmaster.com/91255A269/", "1/8\" hex key", "Black-oxide alloy steel", 50),
+  preset("bhcs_10-32_0.875", "10-32 BHCS", "0.875", "#10-32 × 7/8\" BHCS", "10-32 · Fully Threaded · under head length · head 0.361\" dia × 0.101\" high", "91255A271", "McMaster-Carr", "https://www.mcmaster.com/91255A271/", "1/8\" hex key", "Black-oxide alloy steel", 50),
+  preset("bhcs_10-32_1.000", "10-32 BHCS", "1.000", "#10-32 × 1\" BHCS", "10-32 · Fully Threaded · under head length · head 0.361\" dia × 0.101\" high", "91255A273", "McMaster-Carr", "https://www.mcmaster.com/91255A273/", "1/8\" hex key", "Black-oxide alloy steel", 50),
+  preset("bhcs_10-32_1.250", "10-32 BHCS", "1.250", "#10-32 × 1 1/4\" BHCS", "10-32 · Fully Threaded · under head length · head 0.361\" dia × 0.101\" high", "91255A274", "McMaster-Carr", "https://www.mcmaster.com/91255A274/", "1/8\" hex key", "Black-oxide alloy steel", 10),
+  preset("bhcs_10-32_1.500", "10-32 BHCS", "1.500", "#10-32 × 1 1/2\" BHCS", "10-32 · Partially Threaded · under head length · head 0.361\" dia × 0.101\" high", "91255A275", "McMaster-Carr", "https://www.mcmaster.com/91255A275/", "1/8\" hex key", "Black-oxide alloy steel", 10),
+  preset("bhcs_10-32_1.750", "10-32 BHCS", "1.750", "#10-32 × 1 3/4\" BHCS", "10-32 · Partially Threaded · under head length · head 0.361\" dia × 0.101\" high", "91255A276", "McMaster-Carr", "https://www.mcmaster.com/91255A276/", "1/8\" hex key", "Black-oxide alloy steel", 10),
+  preset("bhcs_10-32_2.500", "10-32 BHCS", "2.500", "#10-32 × 2 1/2\" BHCS", "10-32 · Fully Threaded · under head length · head 0.361\" dia × 0.101\" high", "91255A029", "McMaster-Carr", "https://www.mcmaster.com/91255A029/", "1/8\" hex key", "Black-oxide alloy steel", 10),
+  preset("bhcs_10-32_3.000", "10-32 BHCS", "3.000", "#10-32 × 3\" BHCS", "10-32 · Fully Threaded · under head length · head 0.361\" dia × 0.101\" high", "91255A030", "McMaster-Carr", "https://www.mcmaster.com/91255A030/", "1/8\" hex key", "Black-oxide alloy steel", 10),
+  preset("shcs_10-32_0.375", "10-32 SHCS", "3/8\"", "#10-32 × 3/8\" SHCS", "10-32 · Fully Threaded · under head length · head 0.3125\" dia × 0.19\" high", "91251A340", "McMaster-Carr", "https://www.mcmaster.com/91251A340/", "5/32\" hex key", "Black-oxide alloy steel", 100),
+  preset("shcs_10-32_0.500", "10-32 SHCS", "1/2\"", "#10-32 × 1/2\" SHCS", "10-32 · Fully Threaded · under head length · head 0.3125\" dia × 0.19\" high", "91251A342", "McMaster-Carr", "https://www.mcmaster.com/91251A342/", "5/32\" hex key", "Black-oxide alloy steel", 100),
+  preset("shcs_10-32_0.750", "10-32 SHCS", "3/4\"", "#10-32 × 3/4\" SHCS", "10-32 · Fully Threaded · under head length · head 0.3125\" dia × 0.19\" high", "91251A345", "McMaster-Carr", "https://www.mcmaster.com/91251A345/", "5/32\" hex key", "Black-oxide alloy steel", 100),
+  preset("shcs_10-32_1.000", "10-32 SHCS", "1\"", "#10-32 × 1\" SHCS", "10-32 · Fully Threaded · under head length · head 0.3125\" dia × 0.19\" high", "91251A347", "McMaster-Carr", "https://www.mcmaster.com/91251A347/", "5/32\" hex key", "Black-oxide alloy steel", 50),
+  preset("shcs_10-32_1.250", "10-32 SHCS", "1 1/4\"", "#10-32 × 1 1/4\" SHCS", "10-32 · Partially Threaded · under head length · head 0.3125\" dia × 0.19\" high", "91251A349", "McMaster-Carr", "https://www.mcmaster.com/91251A349/", "5/32\" hex key", "Black-oxide alloy steel", 50),
+  preset("shcs_10-32_1.500", "10-32 SHCS", "1 1/2\"", "#10-32 × 1 1/2\" SHCS", "10-32 · Partially Threaded · under head length · head 0.3125\" dia × 0.19\" high", "91251A351", "McMaster-Carr", "https://www.mcmaster.com/91251A351/", "5/32\" hex key", "Black-oxide alloy steel", 50),
+  preset("shcs_10-32_2.000", "10-32 SHCS", "2\"", "#10-32 × 2\" SHCS", "10-32 · Partially Threaded · under head length · head 0.3125\" dia × 0.19\" high", "91251A353", "McMaster-Carr", "https://www.mcmaster.com/91251A353/", "5/32\" hex key", "Black-oxide alloy steel", 25),
+  preset("shcs_10-32_2.250", "10-32 SHCS", "2 1/4\"", "#10-32 × 2 1/4\" SHCS", "10-32 · Partially Threaded · under head length · head 0.3125\" dia × 0.19\" high", "91251A354", "McMaster-Carr", "https://www.mcmaster.com/91251A354/", "5/32\" hex key", "Black-oxide alloy steel", 25),
+  preset("shcs_10-32_2.500", "10-32 SHCS", "2 1/2\"", "#10-32 × 2 1/2\" SHCS", "10-32 · Partially Threaded · under head length · head 0.3125\" dia × 0.19\" high", "91251A355", "McMaster-Carr", "https://www.mcmaster.com/91251A355/", "5/32\" hex key", "Black-oxide alloy steel", 25),
+  preset("shcs_10-32_3.000", "10-32 SHCS", "3\"", "#10-32 × 3\" SHCS", "10-32 · Partially Threaded · under head length · head 0.3125\" dia × 0.19\" high", "91251A360", "McMaster-Carr", "https://www.mcmaster.com/91251A360/", "5/32\" hex key", "Black-oxide alloy steel", 25),
+  preset("fhcs_10-32_0.500", "10-32 FHCS", "1/2\"", "#10-32 × 1/2\" FHCS", "10-32 · Fully Threaded · overall length · head 0.411\" dia × 0.127\" high · 82° countersink", "91253A003", "McMaster-Carr", "https://www.mcmaster.com/91253A003/", "1/8\" hex key", "Black-oxide alloy steel", 100),
+  preset("fhcs_10-32_0.750", "10-32 FHCS", "3/4\"", "#10-32 × 3/4\" FHCS", "10-32 · Fully Threaded · overall length · head 0.411\" dia × 0.127\" high · 82° countersink", "91253A008", "McMaster-Carr", "https://www.mcmaster.com/91253A008/", "1/8\" hex key", "Black-oxide alloy steel", 100),
+  preset("fhcs_10-32_1.000", "10-32 FHCS", "1\"", "#10-32 × 1\" FHCS", "10-32 · Fully Threaded · overall length · head 0.411\" dia × 0.127\" high · 82° countersink", "91253A010", "McMaster-Carr", "https://www.mcmaster.com/91253A010/", "1/8\" hex key", "Black-oxide alloy steel", 50),
+  preset("shcs_8-32_0.375", "Other screws", "3/8\"", "#8-32 × 3/8\" SHCS", "8-32 · Fully Threaded · under head length · head 0.27\" dia × 0.164\" high", "91251A192", "McMaster-Carr", "https://www.mcmaster.com/91251A192/", "9/64\" hex key", "Black-oxide alloy steel", 100),
+  preset("shcs_8-32_0.750", "Other screws", "3/4\"", "#8-32 × 3/4\" SHCS", "8-32 · Fully Threaded · under head length · head 0.27\" dia × 0.164\" high", "91251A197", "McMaster-Carr", "https://www.mcmaster.com/91251A197/", "9/64\" hex key", "Black-oxide alloy steel", 100),
+  preset("shcs_1-4-20_0.750", "Other screws", "3/4\"", "1/4-20 × 3/4\" SHCS", "1/4-20 · Fully Threaded · under head length · head 0.375\" dia × 0.25\" high", "91251A540", "McMaster-Carr", "https://www.mcmaster.com/91251A540/", "3/16\" hex key", "Black-oxide alloy steel", 50),
+  preset("shcs_1-4-20_1.500", "Other screws", "1 1/2\"", "1/4-20 × 1 1/2\" SHCS", "1/4-20 · Partially Threaded · under head length · head 0.375\" dia × 0.25\" high", "91251A546", "McMaster-Carr", "https://www.mcmaster.com/91251A546/", "3/16\" hex key", "Black-oxide alloy steel", 50),
+  preset("bhcs_8-32_0.500", "Other screws", "1/2\"", "#8-32 × 1/2\" BHCS", "8-32 · Fully Threaded · under head length · head 0.312\" dia × 0.087\" high", "91255A194", "McMaster-Carr", "https://www.mcmaster.com/91255A194/", "3/32\" hex key", "Black-oxide alloy steel", 100),
+  preset("bhcs_1-4-20_0.500", "Other screws", "1/2\"", "1/4-20 × 1/2\" BHCS", "1/4-20 · Fully Threaded · under head length · head 0.437\" dia × 0.132\" high", "91255A537", "McMaster-Carr", "https://www.mcmaster.com/91255A537/", "5/32\" hex key", "Black-oxide alloy steel", 50),
+  preset("nylock_10-32", "Nuts, washers & plugs", "10-32", "10-32 nylon-insert locknut", "10-32 nylon-insert locknut", "91831A411", "McMaster-Carr", "https://www.mcmaster.com/91831A411/", "3/8\" wrench", "18-8 stainless steel with nylon insert", 100),
+  preset("nylock_1-4-20", "Nuts, washers & plugs", "1/4-20", "1/4-20 nylon-insert locknut", "1/4-20 nylon-insert locknut", "91831A029", "McMaster-Carr", "https://www.mcmaster.com/91831A029/", "7/16\" wrench", "18-8 stainless steel with nylon insert", 50),
+  preset("nylock_8-32", "Nuts, washers & plugs", "8-32", "8-32 nylon-insert locknut", "8-32 nylon-insert locknut", "91831A009", "McMaster-Carr", "https://www.mcmaster.com/91831A009/", "11/32\" wrench", "18-8 stainless steel with nylon insert", 100),
+  preset("washer_sae_10", "Nuts, washers & plugs", "#10 washer", "#10 SAE flat washer", "#10 SAE flat washer", "96659A104", "McMaster-Carr", "https://www.mcmaster.com/96659A104/", "", "18-8 stainless steel", 100),
+  preset("washer_sae_1-4", "Nuts, washers & plugs", "1/4 washer", "1/4 SAE flat washer", "1/4 SAE flat washer", "96659A106", "McMaster-Carr", "https://www.mcmaster.com/96659A106/", "", "18-8 stainless steel", 50),
+  preset("tube-plug_1x1_0.062", "Nuts, washers & plugs", "1x1 Tube Plugs", "1\"x1\"x.062\" Aluminum Tube Plug (#10-32 Tapped)", "1\"x1\"x.062\" Aluminum Tube Plug (#10-32 Tapped)", "WCP-2066", "WestCoast Products", "https://wcproducts.com/products/wcp-2066", "", "Aluminum", null),
+  preset("tube-plug_2x1_0.062", "Nuts, washers & plugs", "2x1 Tube Plugs", "2\"x1\"x.062\" Aluminum Tube Plug (#10-32 Tapped)", "2\"x1\"x.062\" Aluminum Tube Plug (#10-32 Tapped)", "WCP-2069", "WestCoast Products", "https://wcproducts.com/products/wcp-2069", "", "Aluminum", null),
+  preset("rivet_3-16_0.126-0.250", "Nuts, washers & plugs", "3/16\" rivet", "3/16″ domed blind rivet, 0.126–0.25″ grip", "3/16″ domed blind rivet, 0.126–0.25″ grip", "97447A050", "McMaster-Carr", "https://www.mcmaster.com/97447A050/", "3/16\" blind riveter", "5052 aluminum body, aluminum mandrel", 100),
+  preset("bearing_hex_0.500_1.125", "Bearings", "1/2\" hex flanged", "0.500\" Hex ID x 1.125\" OD x 0.313\" WD (Flanged Bearing)", "0.500\" Hex ID x 1.125\" OD x 0.313\" WD (Flanged Bearing)", "WCP-0783", "WestCoast Products", "https://wcproducts.com/products/wcp-0783", "", "", null),
+  preset("bearing_hex_0.375_0.875", "Bearings", "3/8\" hex flanged", "3/8 (0.375) in. Hex ID 7/8 (0.875) in. OD Sealed Flanged Bearing (FR62RS-Hex)", "3/8 (0.375) in. Hex ID 7/8 (0.875) in. OD Sealed Flanged Bearing (FR62RS-Hex)", "am-4489", "AndyMark", "https://andymark.com/products/3-8-0-375-in-hex-id-7-8-0-875-in-od-sealed-flanged-bearing-fr62rs-hex", "", "Steel", null),
+  preset("bearing_fr8-2rs", "Bearings", "FR8-2RS", "1/2 in. ID 1 1/8 in. OD Sealed Flanged Bearing (FR82RS)", "1/2 in. ID 1 1/8 in. OD Sealed Flanged Bearing (FR82RS)", "am-4465", "AndyMark", "https://andymark.com/products/1-2-in-id-1-1-8-in-od-sealed-flanged-bearing-fr82rs", "", "Steel", null),
+  preset("bearing_fr8zz-hexhd", "Bearings", "FR8ZZ-HexHD", "1/2 in. Hex ID 1.125 in. OD Shielded Flanged Bearing (FR8ZZ-HexHD)", "1/2 in. Hex ID 1.125 in. OD Shielded Flanged Bearing (FR8ZZ-HexHD)", "am-2986", "AndyMark", "https://andymark.com/products/1-2-in-hex-id-1-125-in-od-shielded-flanged-bearing-fr8zz-hexhd", "", "Steel", null),
+  preset("snap-spacer_hex_0.500_0.0625", "Shaft hardware", "1/16 Snap", "Acetal shaft spacer, 1/2\" Hex / Snap-On / 1/16\" (50 Pack)", "Acetal shaft spacer, 1/2\" Hex / Snap-On / 1/16\" (50 Pack)", "SR-SPACER-FRC-HEX-0.0625IN-FLEX", "SWYFT Robotics", "https://shop.swyftrobotics.com/products/acetal-spacers?variant=54575874834726", "", "Acetal", 50),
+  preset("snap-spacer_hex_0.500_0.125", "Shaft hardware", "1/8 Snap", "Acetal shaft spacer, 1/2\" Hex / Snap-On / 1/8\" (50 Pack)", "Acetal shaft spacer, 1/2\" Hex / Snap-On / 1/8\" (50 Pack)", "SR-SPACER-FRC-HEX-0.125IN-FLEX", "SWYFT Robotics", "https://shop.swyftrobotics.com/products/acetal-spacers?variant=54575874867494", "", "Acetal", 50),
+  preset("snap-spacer_hex_0.500_0.25", "Shaft hardware", "1/4 Snap", "Acetal shaft spacer, 1/2\" Hex / Snap-On / 1/4\" (50 Pack)", "Acetal shaft spacer, 1/2\" Hex / Snap-On / 1/4\" (50 Pack)", "SR-SPACER-FRC-HEX-0.250IN-FLEX", "SWYFT Robotics", "https://shop.swyftrobotics.com/products/acetal-spacers?variant=54575874900262", "", "Acetal", 50),
+  preset("snap-spacer_hex_0.500_0.5", "Shaft hardware", "1/2 Snap", "Acetal shaft spacer, 1/2\" Hex / Snap-On / 1/2\" (50 Pack)", "Acetal shaft spacer, 1/2\" Hex / Snap-On / 1/2\" (50 Pack)", "SR-SPACER-FRC-HEX-0.500IN-FLEX", "SWYFT Robotics", "https://shop.swyftrobotics.com/products/acetal-spacers?variant=54575874933030", "", "Acetal", 50),
+  preset("collar_hex_0.500_split", "Shaft hardware", "1/2\" split collar", "1/2\" Hex Clamping Shaft Collar (Split)", "1/2\" Hex Clamping Shaft Collar (Split)", "WCP-0071", "WestCoast Products", "https://wcproducts.com/products/wcp-0071", "", "", null),
+  preset("collar_hex_0.375", "Shaft hardware", "3/8\" collar", "3/8\" Hex Clamping Shaft Collar", "3/8\" Hex Clamping Shaft Collar", "WCP-0797", "WestCoast Products", "https://wcproducts.com/products/wcp-0797", "", "", null),
+  preset("ring_external_0.500", "Shaft hardware", "1/2\" ring", "1/2″ external retaining ring", "1/2″ external retaining ring", "97633A200", "McMaster-Carr", "https://www.mcmaster.com/97633A200/", "External retaining ring pliers", "Phosphate-coated carbon steel", 100),
+  preset("ferrule_insulated_12awg", "Electrical", "12 AWG ferrules", "12 AWG insulated ferrule, gray", "12 AWG insulated ferrule, gray", "3200535", "Phoenix Contact", "https://www.phoenixcontact.com/en-us/products/ferrule-ai-4-10-gy-3200535", "Ferrule crimper", "Tin-plated copper with insulated collar", 100),
+  preset("ferrule_insulated_18awg", "Electrical", "18 AWG ferrules", "18 AWG insulated ferrule, gray", "18 AWG insulated ferrule, gray", "3200519", "Phoenix Contact", "https://www.phoenixcontact.com/en-us/products/ferrule-ai-075-8-gy-3200519", "Ferrule crimper", "Tin-plated copper with insulated collar", 100),
+  preset("wago_221-412", "Electrical", "WAGO 221-412", "WAGO 221 lever connector, 2 ports", "WAGO 221 lever connector, 2 ports", "221-412", "WAGO", "https://www.wago.com/us/wire-splicing-connectors/compact-splicing-connector/p/221-412", "Hand lever", "", 100),
+  preset("wago_221-413", "Electrical", "WAGO 221-413", "WAGO 221 lever connector, 3 ports", "WAGO 221 lever connector, 3 ports", "221-413", "WAGO", "https://www.wago.com/us/wire-splicing-connectors/compact-splicing-connector/p/221-413", "Hand lever", "", 50),
+  preset("pp45_housing_red", "Electrical", "PP45 red", "Powerpole PP15/45 standard housing, red", "Powerpole PP15/45 standard housing, red", "1327", "Anderson Power Products", "https://www.andersonpower.com/product/powerpole-connector-housing-red/", "", "Polycarbonate", null),
+  preset("pp45_contact_loose", "Electrical", "PP45 contact", "Powerpole 45 A contact, loose piece", "Powerpole 45 A contact, loose piece", "261G2-LPBK", "Anderson Power Products", "https://www.andersonpower.com/product/powerpole-15-45-tin-plated-power-contacts-14-10-awg-k-stranded-low-mating-force-bulk/", "Open-barrel contact crimper", "Tin-plated contact", null),
+  preset("can_22awg_yellow-green", "Electrical", "22 AWG CAN", "22AWG CAN Wire (25-feet)", "22AWG CAN Wire (25-feet)", "WCP-1152", "WestCoast Products", "https://wcproducts.com/products/wcp-1152", "", "", 1),
+  preset("zip-tie_black_4", "Electrical", "4\" black ties", "Cable Ties 4 in. - Black", "Cable Ties 4 in. - Black · 0.1\" wide · 18 lb", "am-1589_black", "AndyMark", "https://andymark.com/products/cable-ties-4-in?variant=44493467451564", "", "Nylon", null),
+  preset("zip-tie_black_8", "Electrical", "8\" black ties", "Cable Tie 8 in. - Black", "Cable Tie 8 in. - Black · 0.19\" wide · 50 lb", "am-1552_black", "AndyMark", "https://andymark.com/products/cable-tie-8-in?variant=44497350230188", "", "Nylon", null),
+  preset("zip-tie_black_14", "Electrical", "14\" black ties", "Cable Ties 14 in. - Black", "Cable Ties 14 in. - Black · 0.19\" wide · 50 lb", "am-1067_black", "AndyMark", "https://andymark.com/products/cable-ties-14-in?variant=44497376149676", "", "Nylon", null),
+]);
+
+const SCHEMA_VERSION = 1;
+const SEED_REVISION = '2026-12-11-v1';
+const ORGANIZER_PRODUCT = Object.freeze({
+  version: SCHEMA_VERSION, brand: 'DEWALT', model: 'Deep PRO Organizer (Metal Latch)', sku: 'DWST14825',
+  url: 'https://www.dewalt.com/en-us/product/dwst14825/deep-pro-organizer-metal-latch',
+  homeDepotUrl: 'https://www.homedepot.com/p/DEWALT-Plastic-10-Compartment-Deep-Pro-Small-Parts-Organizer-DWST14825/203367153',
+  dimensionsText: '17.5" × 14" × 4.5" · IP53 · 17.6 lb max',
+  loadCapacityLb: 17.6, emptyWeightLb: 4.3, ipRating: 'IP53',
+  factoryConfig: '10 factory cups (8 small + 2 wide); trays customized up to 12 cups',
+  photoMatchNote: 'Best catalog match (DWST14825); verify model stamp on case',
+  cols: 5, rows: 3, handle: Object.freeze({ col: 1, row: 2, colSpan: 3, rowSpan: 1 }), photo: null,
+});
+const isModular = slot => slot?.caseProduct?.version === SCHEMA_VERSION;
+const blankProduct = {
+  name: '', spec: '', sku: '', vendor: '', url: '', driveTool: '', material: '', packQty: null, unit: 'ea',
+};
+const emptyStock = { ...blankProduct, itemId: null, qty: null, min: null, status: 'empty', fill: 0, empty: true };
+const productFields = Object.keys(blankProduct);
+const stockFields = ['qty', 'min', 'status', 'fill'];
+const cupFields = [...Object.keys(emptyStock), 'id', 'kind', 'col', 'row', 'colSpan', 'rowSpan', 'label', 'source'];
+const itemFields = [...productFields, 'id', 'qty', 'min', 'status', 'source'];
+const pickFields = (record, fields) => Object.fromEntries(fields.map(k => [k, record[k]]));
+const productOf = record => pickFields(record, productFields);
+const presets = new Map(CATALOG_PRESETS.map(p => [p.key, p]));
+const byAnchor = (a, b) => a.row - b.row || a.col - b.col;
+const displayFill = status => status === 'ok' ? 0.85 : status === 'low' ? 0.20 : 0;
+const countStatus = ({ qty, min }) => qty === 0 ? 'out' : qty == null || min == null ? null : qty < min ? 'low' : 'ok';
+const validCount = n => n === null || (Number.isInteger(n) && n >= 0 && n <= 9999999);
+const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const validId = id => typeof id === 'string' && /^[\w-]{1,80}$/.test(id) && !Object.hasOwn(Object.prototype, id);
+function check(condition, message) {
+  if (!condition) throw new Error(message);
+}
+function newId() {
+  if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
+  const bytes = globalThis.crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 15) | 64;
+  bytes[8] = (bytes[8] & 63) | 128;
+  return Array.from(bytes, (b, i) => ([4, 6, 8, 10].includes(i) ? '-' : '') + b.toString(16).padStart(2, '0')).join('');
+}
+function posCode(col, row) {
+  if (!Number.isInteger(col) || col < 0 || col > 4) return '';
+  if (row === 2) return col === 0 ? 'BL' : col === 4 ? 'BR' : '';
+  return row === 0 ? 'T' + (col + 1) : row === 1 ? 'M' + (col + 1) : '';
+}
+const positions = Array.from({ length: 15 }, (_, i) => ({ col: i % 5, row: Math.floor(i / 5) }))
+  .filter(p => posCode(p.col, p.row));
+
+function cupCells(cup) {
+  const cells = [];
+  for (let y = 0; y < cup.rowSpan; y++) {
+    for (let x = 0; x < cup.colSpan; x++) cells.push({ col: cup.col + x, row: cup.row + y });
+  }
+  if (cup.kind === 'well') cells.push({ col: 4, row: 0 });
+  return cells;
+}
+function owners({ slotId, compartments }) {
+  const occupied = new Map();
+  for (const cup of compartments) {
+    const { col, row, colSpan: w, rowSpan: h } = cup;
+    if (cup.kind === 'well') {
+      check(slotId === 'MC-2A' && col === 0 && row === 0 && w === 4 && h === 2, 'Invalid well.');
+    } else {
+      check(cup.kind === 'cup' && [1, 2].includes(w) && [1, 2].includes(h) && w * h <= 2, 'Choose Small, Wide or Tall.');
+    }
+    check(Number.isInteger(col) && Number.isInteger(row) && col >= 0 && row >= 0 && col + w <= 5 && row + h <= 3,
+      'That cup would extend outside the tray.');
+    for (const cell of cupCells(cup)) {
+      const code = posCode(cell.col, cell.row);
+      check(code, 'The handle blocks that position.');
+      check(!occupied.has(code), code + ' is occupied. Move that cup first.');
+      occupied.set(code, cup);
+    }
+  }
+  return occupied;
+}
+function checkText(value, max, required = false) {
+  check(typeof value === 'string' && value.length <= max && (!required || value.trim()),
+    'Enter ' + (required ? '1–' : 'up to ') + max + ' characters.');
+}
+function checkKeys(obj, keys) {
+  check(obj && typeof obj === 'object' && !Array.isArray(obj) && Object.keys(obj).every(k => keys.includes(k)),
+    'Unexpected case data.');
+}
+function validateCase(data) {
+  checkText(data.label, 32, true);
+  checkText(data.title, 120, true);
+  owners(data);
+  const ids = new Set();
+  function claim(id) {
+    check(validId(id) && !ids.has(id), 'Duplicate or invalid inventory ID.');
+    ids.add(id);
+  }
+  for (const r of [...data.compartments, ...data.unplacedItems]) {
+    const cup = Object.hasOwn(r, 'kind');
+    checkKeys(r, cup ? cupFields : itemFields);
+    claim(r.id);
+    if (cup) {
+      checkText(r.label, 48);
+      check(typeof r.empty === 'boolean' && Number.isFinite(r.fill) && r.fill >= 0 && r.fill <= 1, 'Invalid cup stock.');
+      if (r.empty) {
+        check(Object.keys(emptyStock).every(k => r[k] === emptyStock[k]), 'Empty cups cannot have stock.');
+      } else claim(r.itemId);
+    }
+    check(['photo', 'catalog', 'sheet', 'user'].includes(r.source), 'Unknown inventory source.');
+    checkText(r.name, 160, !r.empty);
+    checkText(r.spec, 320);
+    checkText(r.unit, 16, true);
+    for (const k of ['sku', 'vendor', 'driveTool', 'material']) checkText(r[k], 80);
+    checkText(r.url, 2048);
+    if (r.url) {
+      let url;
+      try { url = new URL(r.url); } catch { /* rejected below */ }
+      check(/^https:\/\/[^\s/\\]+[^\s\\]*$/i.test(r.url) && url?.protocol === 'https:' && !url.username && !url.password,
+        'Enter an HTTPS product URL without credentials.');
+    }
+    check(validCount(r.qty) && validCount(r.min) && validCount(r.packQty) && r.packQty !== 0,
+      'Use whole numbers from 0 to 9,999,999 or leave the count blank.');
+    if (!r.empty) {
+      check(['ok', 'low', 'out'].includes(r.status), 'Choose Full, Low or Out.');
+      check(!countStatus(r) || r.status === countStatus(r), 'Status conflicts with the count. Correct or clear quantity or minimum.');
+    }
+  }
+}
+
+// The tape and stock estimates describe the photo. Ordering details come only
+// from an explicit catalog match. Unmarked hardware keeps its observed description.
+function observed(id, col, row, colSpan, rowSpan, label, name, spec, status, fill, itemId, key) {
+  const cup = { id, kind: colSpan === 4 ? 'well' : 'cup', col, row, colSpan, rowSpan, label, source: 'photo' };
+  if (!name && !key) return { ...cup, ...emptyStock };
+  const product = key ? productOf(presets.get(key)) : { ...blankProduct, name };
+  if (key) spec += ' · ' + product.spec;
+  return { ...cup, ...product, spec, itemId: itemId || id + '-item', qty: null, min: null, status, fill, empty: false };
+}
+
+const provisionalLinks = {
+  'MC-1A': { c3: 'mc1a-rivnut', c4: 'mc1a-316s' },
+  'MC-2B': { c1: 'mc2b-hex12', c2: 'mc2b-hex38', c3: 'mc2b-r8' },
+};
+function provisionalCups(slot) {
+  const occupied = new Set();
+  return slot.compartments.map(c => {
+    const { colSpan, rowSpan, label, spec, fill } = c;
+    const id = slot.id.toLowerCase().replace('-', '') + '-c' + c.id.slice(1).padStart(2, '0');
+    const item = slot.items.find(i => i.id === provisionalLinks[slot.id][c.id]);
+    const match = item && CATALOG_PRESETS.find(p => p.sku === item.sku);
+    const cup = {
+      id, kind: 'cup', colSpan, rowSpan, label, fill, source: 'catalog', empty: false,
+      ...(match ? productOf(match) : blankProduct), name: item?.name || label, spec,
+      itemId: item?.id || id + '-item', qty: item?.qty ?? null, min: item?.min ?? null, status: item?.status || 'ok',
+    };
+    const anchor = positions.find(p => cupCells({ ...cup, ...p }).every(({ col, row }) =>
+      posCode(col, row) && !occupied.has(posCode(col, row))));
+    check(anchor, 'Provisional cup does not fit.');
+    Object.assign(cup, anchor);
+    for (const { col, row } of cupCells(cup)) occupied.add(posCode(col, row));
+    return cup;
+  });
+}
+
+const factories = new Map();
+const caseStates = new WeakMap();
+const draftBases = new WeakMap();
+const ITEM_INDEX = new Map();
+const copyCase = data => ({
+  slotId: data.slotId, label: data.label, title: data.title,
+  compartments: data.compartments.map(c => ({ ...c })), unplacedItems: data.unplacedItems.map(i => ({ ...i })),
+});
+function project(slot, data) {
+  slot.label = data.label;
+  slot.title = data.title;
+  slot.compartments = data.compartments.slice().sort(byAnchor);
+  slot.items = slot.compartments.filter(c => !c.empty).map(c => ({
+    id: c.itemId, cupId: c.id, ...pickFields(c, ['name', 'sku', 'vendor', 'qty', 'min', 'unit', 'status']),
+  })).concat(data.unplacedItems.map(i => ({ ...i, cupId: null })));
+}
+function seedCase(slot) {
+  const photo = slot.frame ? {
+    src: 'assets/cases/' + slot.id.toLowerCase() + '-' + slot.frame + '.jpg',
+    alt: slot.id + ' open organizer, ' + slot.label + ', viewed with the handle at the bottom', taken: '2026-12-08',
+  } : null;
+  delete slot.frame;
+  slot.caseProduct = { ...ORGANIZER_PRODUCT, photo };
+  const compartments = photo ? slot.compartments : provisionalCups(slot);
+  const assigned = new Set(compartments.map(c => c.itemId));
+  const unplacedItems = slot.items.filter(i => !assigned.has(i.id)).map(i => {
+    const part = CATALOG_PRESETS.find(p => p.sku === i.sku);
+    return { ...(part ? productOf(part) : blankProduct), ...i, source: 'catalog' };
+  });
+  const data = { slotId: slot.id, label: slot.label, title: slot.title, compartments, unplacedItems };
+  validateCase(data);
+  for (const list of [compartments, unplacedItems]) {
+    list.forEach(Object.freeze);
+    Object.freeze(list);
+  }
+  factories.set(slot.id, Object.freeze(data));
+  const current = copyCase(data);
+  caseStates.set(slot, { baseline: data, current, revision: 0 });
+  project(slot, current);
+}
+
+function getMeta(slot) {
+  const { current, patch, hasSheetBaseline } = caseStates.get(slot);
+  const counts = { cups: 0, assigned: 0, empty: 0, ok: 0, low: 0, out: 0 };
+  for (const c of current.compartments) {
+    counts.cups++;
+    counts[c.status]++;
+    if (!c.empty) counts.assigned++;
+  }
+  const photo = slot.caseProduct.photo;
+  return {
+    isModified: !!patch && !!(patch.label || patch.title || patch.removedIds.length || Object.keys(patch.changesById).length),
+    hasSheetBaseline: !!hasSheetBaseline, isProvisional: !photo, photo, counts,
+    unplacedItems: current.unplacedItems.map(i => ({ ...i })),
+  };
+}
+
+function begin(slot) {
+  const state = caseStates.get(slot);
+  const draft = { ...copyCase(state.current), baseRevision: state.revision, dirty: false };
+  draftBases.set(draft, state.current);
+  return draft;
+}
+
+function editCup(cup, patch) {
+  checkKeys(patch, [...productFields, 'label', 'qty', 'min', 'status', 'empty']);
+  if (patch.empty === true) {
+    Object.assign(cup, emptyStock, { label: patch.label ?? cup.label, source: 'user' });
+    return;
+  }
+  const wasEmpty = cup.empty;
+  if (wasEmpty && (patch.empty === false || patch.name)) {
+    Object.assign(cup, { itemId: newId(), empty: false, status: 'ok', fill: 0.85 });
+  }
+  const stockEdit = ['qty', 'min', 'status'].some(k => k in patch && patch[k] !== cup[k]);
+  Object.assign(cup, patch);
+  if (stockEdit && !cup.empty) {
+    if (!('status' in patch)) cup.status = countStatus(cup) || cup.status;
+    cup.fill = displayFill(cup.status);
+  }
+  if (stockEdit || wasEmpty !== cup.empty || productFields.some(k => k in patch)) cup.source = 'user';
+}
+function tryAction(draft, action) {
+  try {
+    const next = { ...copyCase(draft), baseRevision: draft.baseRevision, dirty: true };
+    const { compartments, unplacedItems } = next;
+    let cup = compartments.find(c => c.id === action.cupId);
+    if (!['add', 'editCase', 'assign'].includes(action.type)) check(cup, 'Select an installed cup.');
+    switch (action.type) {
+      case 'editCase':
+        for (const k of ['label', 'title']) if (k in action) next[k] = action[k];
+        break;
+      case 'editCup':
+        editCup(cup, action.patch);
+        break;
+      case 'applyPreset': {
+        const part = presets.get(action.presetKey);
+        check(part, 'Select a catalog product.');
+        if (cup.empty || cup.sku !== part.sku) cup.itemId = newId();
+        if (cup.empty) Object.assign(cup, { status: 'ok', fill: 0.85 });
+        Object.assign(cup, productOf(part), { label: part.label, empty: false, source: 'catalog' });
+        break;
+      }
+      case 'resize':
+        check(cup.kind !== 'well', 'The open well cannot be resized.');
+        cup.colSpan = action.colSpan;
+        cup.rowSpan = action.rowSpan;
+        break;
+      case 'moveOrSwap': {
+        const code = posCode(action.targetCol, action.targetRow);
+        check(code, 'Choose a tray position outside the handle.');
+        const other = owners(next).get(code);
+        check(cup.kind !== 'well' && other?.kind !== 'well', 'The open well cannot move or swap.');
+        check(other !== cup, 'Choose a different position.');
+        const target = other ? { col: other.col, row: other.row } : { col: action.targetCol, row: action.targetRow };
+        if (other) Object.assign(other, { col: cup.col, row: cup.row });
+        Object.assign(cup, target);
+        break;
+      }
+      case 'add':
+      case 'assign': {
+        if (action.type === 'add' || !action.cupId) {
+          check((action.colSpan ?? 1) === 1 && (action.rowSpan ?? 1) === 1, 'Add a small cup first.');
+          cup = { id: newId(), kind: 'cup', col: action.col, row: action.row, colSpan: 1, rowSpan: 1,
+            label: '', ...emptyStock, source: 'user' };
+          compartments.push(cup);
+        }
+        if (action.type === 'assign') {
+          const item = unplacedItems.find(i => i.id === action.unplacedId);
+          check(item, 'That item is no longer unplaced.');
+          check(cup?.empty, 'Choose an empty cup or a free position.');
+          Object.assign(cup, productOf(item), {
+            itemId: item.id, empty: false, source: item.source, qty: item.qty, min: item.min,
+            status: item.status, fill: displayFill(item.status),
+          });
+          unplacedItems.splice(unplacedItems.indexOf(item), 1);
+        }
+        break;
+      }
+      case 'remove':
+        compartments.splice(compartments.indexOf(cup), 1);
+        cup = null;
+        break;
+      default:
+        throw new Error('Unknown case action.');
+    }
+    validateCase(next);
+    next.compartments.sort(byAnchor);
+    draftBases.set(next, draftBases.get(draft));
+    return { ok: true, draft: next, selectedCupId: cup?.id };
+  } catch (error) {
+    return { ok: false, draft, error: error.message };
+  }
+}
+
+function legalTargets(draft, cupId) {
+  const result = { move: [], swap: [] };
+  const occupied = owners(draft);
+  for (const { col, row } of positions) {
+    const other = occupied.get(posCode(col, row));
+    if (other && (other.col !== col || other.row !== row || other.id === cupId)) continue;
+    if (!tryAction(draft, { type: 'moveOrSwap', cupId, targetCol: col, targetRow: row }).ok) continue;
+    if (other) result.swap.push({ cupId: other.id, col, row });
+    else result.move.push({ col, row });
+  }
+  return result;
+}
+function legalSizes(draft, cupId) {
+  return [[1, 1, 'Small 1×1'], [2, 1, 'Wide 2×1'], [1, 2, 'Tall 1×2']].map(([colSpan, rowSpan, label]) => {
+    const { ok, error } = tryAction(draft, { type: 'resize', cupId, colSpan, rowSpan });
+    return { colSpan, rowSpan, label, ok, reason: error };
+  });
+}
+
+function cupText(cup) {
+  return [posCode(cup.col, cup.row), cup.label, cup.name, cup.spec, cup.driveTool, cup.sku, cup.vendor].join(' ');
+}
+function match(slot, query) {
+  const terms = String(query || '').split(/\s+/).map(squash).filter(Boolean);
+  if (!terms.length || !isModular(slot)) return [];
+  return slot.compartments.filter(c => {
+    const text = squash(cupText(c));
+    return terms.every(t => text.includes(t));
+  }).map(c => c.id);
+}
+
+// Keep the immutable factory, latest sheet baseline and device overrides separate.
+// Both cups and unplaced items have stable IDs. Moving an item into a cup tombstones
+// its unplaced record, even when that record is absent from a later feed.
+const storageKey = slot => 'tko1351:omega:v1:' + slot.id;
+const records = data => new Map([...data.compartments, ...data.unplacedItems].map(r => [r.id, r]));
+const patchKeys = ['version', 'slotId', 'seedRevision', 'revision', 'label', 'title', 'changesById', 'removedIds'];
+function diffCase(base, data, revision) {
+  const before = records(base);
+  const changesById = {};
+  const patch = { version: SCHEMA_VERSION, slotId: data.slotId, seedRevision: SEED_REVISION,
+    revision, changesById, removedIds: [] };
+  for (const key of ['label', 'title']) if (data[key] !== base[key]) patch[key] = data[key];
+  for (const [id, r] of records(data)) {
+    const old = before.get(id);
+    before.delete(id);
+    if (!old) {
+      changesById[id] = { ...r };
+      continue;
+    }
+    const fields = Object.keys(r).filter(k => old[k] !== r[k]);
+    if (!fields.length) continue;
+    // Replacements must never inherit the previous product's sheet data.
+    if (old.itemId !== r.itemId) fields.push(...Object.keys(emptyStock), 'source');
+    if (fields.some(k => stockFields.includes(k))) fields.push(...stockFields.filter(k => k in r), 'source');
+    changesById[id] = pickFields(r, fields);
+  }
+  patch.removedIds = [...before.keys()];
+  return patch;
+}
+function applyPatch(base, patch) {
+  const data = copyCase(base);
+  if (!patch) return data;
+  checkKeys(patch, patchKeys);
+  check(patch.slotId === data.slotId && patch.version === SCHEMA_VERSION && patch.seedRevision === SEED_REVISION &&
+    Number.isSafeInteger(patch.revision) && patch.revision > 0, 'Incompatible organizer revision.');
+  check(Array.isArray(patch.removedIds) && patch.removedIds.every(validId) &&
+    patch.changesById && typeof patch.changesById === 'object' && !Array.isArray(patch.changesById), 'Invalid organizer patch.');
+  const removed = new Set(patch.removedIds);
+  const existing = records(data);
+  check(removed.size === patch.removedIds.length, 'Duplicate removal.');
+  const feedId = id => id.startsWith('sh-' + data.slotId + '-') || uuidPattern.test(id);
+  for (const id of removed) check(existing.has(id) || feedId(id), 'Unknown removed record.');
+  for (const key of ['label', 'title']) if (key in patch) data[key] = patch[key];
+  for (const [id, changes] of Object.entries(patch.changesById)) {
+    check(validId(id) && !removed.has(id), 'Invalid changed ID.');
+    const old = existing.get(id);
+    if (old) {
+      checkKeys(changes, (old.kind ? cupFields : itemFields).filter(k => !['id', 'kind'].includes(k)));
+      Object.assign(old, changes);
+    } else if (feedId(id) && !changes?.kind) {
+      // An edited sheet-only item can be absent until cached startup or the next poll.
+      checkKeys(changes, itemFields.filter(k => k !== 'id'));
+    } else {
+      checkKeys(changes, cupFields);
+      check(uuidPattern.test(id) && changes.id === id && changes.kind === 'cup', 'Invalid added cup.');
+      data.compartments.push({ ...changes });
+    }
+  }
+  data.compartments = data.compartments.filter(c => !removed.has(c.id)).sort(byAnchor);
+  // A sheet row matching a device-only assignment belongs in Unplaced on
+  // Reset. While that assignment exists, project it only at its local anchor.
+  const placed = new Set(data.compartments.map(c => c.itemId));
+  data.unplacedItems = data.unplacedItems.filter(i =>
+    !removed.has(i.id) && !(i.source === 'sheet' && feedId(i.id) && placed.has(i.id)));
+  validateCase(data);
+  return data;
+}
+function checkCatalog(slot, data) {
+  for (const r of [...data.compartments, ...data.unplacedItems]) {
+    const ref = ITEM_INDEX.get(r.kind ? r.itemId : r.id);
+    check(!ref || ref.slotId === slot.id, 'That item ID belongs to another slot.');
+  }
+}
+function publish(slot, state, current) {
+  checkCatalog(slot, current);
+  caseStates.set(slot, { ...state, current, revision: state.revision + 1 });
+  if (SLOT_BY_ID.get(slot.id) === slot) {
+    for (const item of slot.items) ITEM_INDEX.delete(item.id);
+  }
+  project(slot, current);
+  if (SLOT_BY_ID.get(slot.id) === slot) {
+    for (const item of slot.items) ITEM_INDEX.set(item.id, { slotId: slot.id, item });
+  }
+}
+function init(slots, storage) {
+  const loaded = [], recovered = [];
+  for (const slot of slots.filter(isModular)) {
+    const baseline = factories.get(slot.id);
+    const state = { storage, baseline, revision: 0, raw: null };
+    try {
+      state.raw = storage?.getItem(storageKey(slot)) ?? null;
+      if (state.raw !== null) {
+        state.patch = JSON.parse(state.raw);
+        check(state.patch, 'Invalid organizer patch.');
+      }
+      publish(slot, state, applyPatch(baseline, state.patch));
+      if (state.patch) loaded.push(slot.id);
+    } catch (error) {
+      recovered.push({ slotId: slot.id, error: error.message });
+      publish(slot, { ...state, patch: null }, copyCase(baseline));
+    }
+  }
+  return { loaded, recovered };
+}
+
+function conflictsSince(base, latest, edits) {
+  const conflicts = [];
+  const before = records(base), now = records(latest);
+  for (const k of ['label', 'title']) {
+    if (k in edits && latest[k] !== base[k] && latest[k] !== edits[k]) conflicts.push(k);
+  }
+  for (const id of edits.removedIds) {
+    const old = before.get(id), current = now.get(id);
+    if (current && Object.keys(old).some(k => old[k] !== current[k])) conflicts.push(id + ' removal');
+  }
+  for (const [id, changes] of Object.entries(edits.changesById)) {
+    const old = before.get(id), current = now.get(id);
+    if (!old || !current) {
+      if (old || current) conflicts.push(id);
+      continue;
+    }
+    for (const [k, v] of Object.entries(changes)) {
+      if (k !== 'source' && old[k] !== current[k] && current[k] !== v) conflicts.push(id + ' ' + k);
+    }
+  }
+  return conflicts;
+}
+
+function commit(slot, draft, options = {}) {
+  try {
+    let state = caseStates.get(slot);
+    const base = draftBases.get(draft);
+    check(base && draft.slotId === slot.id && base.slotId === slot.id, 'Reopen this case to edit it.');
+    validateCase(draft);
+    check(state.storage, 'Device storage is unavailable. Your draft has not been saved.');
+    const key = storageKey(slot);
+    const raw = state.storage.getItem(key) ?? null;
+    if (raw !== state.raw) {
+      const patch = raw == null ? null : JSON.parse(raw);
+      publish(slot, { ...state, patch, raw }, applyPatch(state.baseline, patch));
+      state = caseStates.get(slot);
+    }
+    const revision = Math.max(state.revision, state.patch?.revision || 0) + 1;
+    const edits = diffCase(base, draft, revision);
+    const conflicts = conflictsSince(base, state.current, edits);
+    if (conflicts.length && options?.force !== true) {
+      return { ok: false, conflicts, error: 'This case changed while editing.' };
+    }
+    const latest = copyCase(state.current);
+    if (options?.force) {
+      const now = records(latest);
+      for (const c of base.compartments) {
+        if (edits.changesById[c.id] && !now.has(c.id)) latest.compartments.push({ ...c });
+      }
+    }
+    const available = records(latest);
+    edits.removedIds = edits.removedIds.filter(id => available.has(id));
+    const current = applyPatch(latest, edits);
+    checkCatalog(slot, current);
+    const patch = diffCase(state.baseline, current, revision);
+    for (const id of state.patch?.removedIds || []) {
+      if (id.startsWith('sh-') && !patch.removedIds.includes(id)) patch.removedIds.push(id);
+    }
+    const serialized = JSON.stringify(patch);
+    state.storage.setItem(key, serialized);
+    publish(slot, { ...state, patch, raw: serialized }, current);
+    return { ok: true, slot };
+  } catch (error) {
+    return { ok: false, error: error.message };
+  }
+}
+
+function reset(slot) {
+  try {
+    const state = caseStates.get(slot);
+    check(state.storage, 'Device storage is unavailable.');
+    const current = copyCase(state.baseline);
+    checkCatalog(slot, current);
+    state.storage.removeItem(storageKey(slot));
+    publish(slot, { ...state, patch: null, raw: null }, current);
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, error: error.message };
+  }
+}
+
+const normalized = value => String(value ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
+function receive(slot, line) {
+  const draft = begin(slot);
+  const id = line.targetItemId || line.itemId;
+  if (line.received || (line.targetSlotId && line.targetSlotId !== slot.id) || !validCount(line.qty) || !line.qty) {
+    return { ok: false, error: 'Check this delivery, destination and quantity.' };
+  }
+  const items = [...draft.compartments.filter(c => !c.empty), ...draft.unplacedItems];
+  let matches = id ? items.filter(r => (r.itemId || r.id) === id) : [];
+  if (!id && line.sku) matches = items.filter(r => normalized(r.sku) === normalized(line.sku));
+  if (!id && !matches.length && line.name) matches = items.filter(r => normalized(r.name) === normalized(line.name));
+  if (matches.length !== 1) return { ok: false, error: 'Select a unique inventory item before receiving.' };
+  const r = matches[0];
+  if (r.qty !== null) r.qty += line.qty;
+  r.status = countStatus(r) || (r.status === 'out' ? 'ok' : r.status);
+  if (r.kind) r.fill = displayFill(r.status);
+  r.source = 'user';
+  const result = commit(slot, draft);
+  if (!result.ok) return result;
+  const item = slot.items.find(i => i.id === (r.itemId || r.id));
+  line.received = true;
+  return { ok: true, item, cupId: item.cupId };
+}
+
+// Match both sides before changing any stock. Duplicate codes cannot be
+// disambiguated by the row order of a spreadsheet.
+function sheetCount(value) {
+  if (value == null || String(value).trim() === '') return null;
+  return /^\d+$/.test(String(value).trim()) && validCount(Number(value)) ? Number(value) : null;
+}
+function sheetStock(row, previous) {
+  const qty = sheetCount(row.qty), min = sheetCount(row.min ?? row.min_qty);
+  const text = normalized(row.status);
+  const status = countStatus({ qty, min }) ||
+    (/out|empty|missing|zero/.test(text) ? 'out' : /low|warn|reorder|partial/.test(text) ? 'low'
+      : /full|ok|good|ready|stocked/.test(text) ? 'ok' : previous || 'ok');
+  return { qty, min, status, source: 'sheet' };
+}
+function sheetId(slotId, row, seen) {
+  const key = [row.itemId, row.cupId, row.sku, row.name, row.vendor].map(normalized).join('|');
+  let hash = 2166136261;
+  for (const c of key) hash = Math.imul(hash ^ c.charCodeAt(0), 16777619);
+  const prefix = 'sh-' + slotId + '-' + (hash >>> 0).toString(36);
+  let id = prefix;
+  for (let i = 2; seen.has(id); i++) id = prefix + '-' + i;
+  seen.add(id);
+  return id;
+}
+const recordItemId = r => r.kind ? r.itemId : r.id;
+function sheetBaseline(slot, state, rows, stats) {
+  const data = copyCase(factories.get(slot.id));
+  if (!rows.length) return data;
+  const first = rows[0];
+  const title = String(first.title || first.bin_shelf || '').trim();
+  const label = String(first.label || '').trim();
+  if (title && title.length <= 120) data.title = title;
+  if (label && label.length <= 32) data.label = label;
+  const original = RAW_SLOTS.find(s => s.id === slot.id).items;
+  const targets = [...data.compartments.filter(c => !c.empty), ...data.unplacedItems];
+  const aliases = new Map(original.map(i => [i.id, i]));
+  const current = new Map([...records(state.current).values()].map(r => [recordItemId(r), r]));
+  // Include local products in uniqueness checks. Sheet-only rows are rebuilt
+  // from this feed, never matched to an old row just because its index agrees.
+  const factoryIds = new Set(targets.map(recordItemId));
+  const local = state.current.compartments.filter(c => !c.empty && !factoryIds.has(c.itemId));
+  targets.push(...local);
+  const seen = new Set();
+  const candidates = [];
+  const claims = new Map();
+  const string = value => String(value ?? '').trim();
+  for (const input of rows) {
+    const row = {
+      ...input, itemId: string(input.itemId || input.item_id), cupId: string(input.cupId || input.cup_id),
+      name: string(input.name || input.item_name || input.item), sku: string(input.sku),
+      vendor: string(input.vendor), unit: string(input.unit),
+    };
+    if (!(row.name || row.sku || row.itemId || row.cupId)) continue;
+    const findBy = field => targets.filter(r => [r, aliases.get(recordItemId(r)), current.get(recordItemId(r))]
+      .some(ref => ref && normalized(ref[field]) === normalized(row[field])));
+    let hits = [];
+    if (row.itemId || row.cupId) {
+      hits = targets.filter(r => (!row.itemId || recordItemId(r) === row.itemId) &&
+        (!row.cupId || (r.kind && r.id === row.cupId)));
+    } else {
+      if (row.sku) hits = findBy('sku');
+      if (!hits.length && row.name) hits = findBy('name');
+    }
+    const target = hits.length === 1 ? hits[0] : null;
+    if (target) claims.set(target, (claims.get(target) || 0) + 1);
+    candidates.push({ row, target, ambiguous: hits.length > 1 });
+  }
+  for (const { row, target, ambiguous } of candidates) {
+    if (target && claims.get(target) === 1) {
+      // Never mutate the live cup while constructing a baseline. A subsequent
+      // reset must retain this sheet row even if the device-only cup disappears.
+      const destination = local.includes(target)
+        ? { ...productOf(target), id: target.itemId }
+        : target;
+      if (destination !== target) data.unplacedItems.push(destination);
+      const live = current.get(recordItemId(target));
+      if (!live && state.patch) stats.conflicts.push(slot.id + ' · locally removed ' + target.name);
+      const stock = sheetStock(row, target.status);
+      for (const k of ['name', 'sku', 'vendor', 'unit']) {
+        const max = k === 'name' ? 160 : k === 'unit' ? 16 : 80;
+        if (row[k] && row[k].length <= max) destination[k] = row[k];
+      }
+      Object.assign(destination, stock);
+      if (destination.kind) destination.fill = displayFill(destination.status);
+      stats.matched++;
+    } else {
+      const id = sheetId(slot.id, row, seen);
+      const name = (row.name || row.sku || row.itemId || row.cupId).slice(0, 160);
+      data.unplacedItems.push({
+        ...blankProduct, id, name, sku: row.sku.slice(0, 80), vendor: row.vendor.slice(0, 80),
+        unit: row.unit.slice(0, 16) || 'ea', ...sheetStock(row),
+      });
+      if (!state.patch?.removedIds.includes(id)) {
+        stats.unplaced++;
+        stats.conflicts.push(slot.id + ' · ' + (ambiguous || target ? 'ambiguous' : 'unmatched') + ' · ' + name);
+      }
+    }
+  }
+  validateCase(data);
+  return data;
+}
+function applySheet(slots, rowsBySlot) {
+  const stats = { matched: 0, unplaced: 0, conflicts: [] };
+  for (const slot of slots.filter(isModular)) {
+    const state = caseStates.get(slot);
+    const rows = (rowsBySlot instanceof Map ? rowsBySlot.get(slot.id) : rowsBySlot[slot.id]) || [];
+    const baseline = sheetBaseline(slot, state, rows, stats);
+    const current = applyPatch(baseline, state.patch);
+    publish(slot, { ...state, baseline, hasSheetBaseline: !!rows.length }, current);
+  }
+  return stats;
+}
+function clearSheet(slots) {
+  applySheet(slots, new Map());
+}
+const Cases = {
+  SCHEMA_VERSION, SEED_REVISION, ORGANIZER_PRODUCT, CATALOG_PRESETS,
+  isModular, posCode, cupCells, init, getMeta, begin, tryAction, legalTargets, legalSizes,
+  commit, reset, receive, match, applySheet, clearSheet,
+};
+
 const RAW_SLOTS = [
   // ======================= OMEGA CASE — UPPER 4×4 ==========================
   // Verified from IMG_1308 upright crop:
@@ -1026,7 +1898,7 @@ const RAW_SLOTS = [
     items: [
       it('mc1a-pins', 'Clevis & Hitch Pins (assorted)', '98335A040', 'McMaster-Carr', 28, 15),
       it('mc1a-rivnut', '10-32 Al Rivet Nut', '94020A331', 'McMaster-Carr', 36, 25),
-      it('mc1a-316s', '3/16" Al Rivet, 0.126–0.187" grip (pit backup)', '97524A305', 'McMaster-Carr', 45, 100),
+      it('mc1a-316s', '3/16" Al Rivet, 0.126–0.187" grip (pit backup)', '97447A050', 'McMaster-Carr', 45, 100),
       it('mc1a-rubber', 'Rubber Bumpers & Grommets', '9540K12', 'McMaster-Carr', 24, 10),
     ],
     compartments: [
@@ -1047,42 +1919,47 @@ const RAW_SLOTS = [
     category: 'fasteners', tracking: 'stock', goesToComp: true, picksPerWeek: 14,
     aliases: ['wood screw', 'wood screws', 'self tapping', 'tek screw', 'drywall screw', 'bumper screws', 'c1'],
     items: [
-      it('mc1b-8x34', '#8 × 3/4" Wood Screw (bumpers)', '90031A148', 'McMaster-Carr', 180, 100),
-      it('mc1b-10tek', '#10 × 3/4" Self-Drilling Tek Screw', '90316A125', 'McMaster-Carr', 75, 50),
+      it('mc1b-8x34', '#8 × 3/4" Wood Screw (bumpers)', '90031A563', 'McMaster-Carr', 180, 100),
+      it('mc1b-10tek', '#10 × 3/4" Self-Drilling Tek Screw', '90064A450', 'McMaster-Carr', 75, 50),
       it('mc1b-6pc', '#6 × 3/8" Pan Head (polycarb)', '90190A146', 'McMaster-Carr', 60, 50),
     ],
+    frame: 3726,
     compartments: [
-      cp('c1', '#8 × 1/2" Wood', '#8 × 1/2" flat head wood screw', 0.66),
-      cp('c2', '#8 × 3/4" Wood', '#8 × 3/4" (bumper corner blocks)', 0.78, 2),
-      cp('c3', '#10 × 1" Wood', '#10 × 1" flat head wood screw', 0.50),
-      cp('c4', '#10 × 1.5" Wood', '#10 × 1-1/2" (bumper backing)', 0.41),
-      cp('c5', '#8 Self-Tap', '#8 × 1/2" pan head sheet metal', 0.57),
-      cp('c6', '#10 Tek', '#10 × 3/4" self-drilling hex washer', 0.36),
-      cp('c7', 'Drywall 1-5/8"', '#6 × 1-5/8" coarse drywall (field props)', 0.84),
-      cp('c8', '#6 Polycarb', '#6 × 3/8" pan head for polycarb panels', 0.29),
-      cp('c9', 'Finish Washer', '#8 nickel finish washers', 0.46),
+      observed("mc1b-c01", 0, 0, 2, 1, "", "Short mixed coarse-thread screws", "Large pile of short shiny pointed coarse-thread screws, mixed heads", "ok", 0.36),
+      observed("mc1b-c02", 2, 0, 1, 1, "", "Short silver-colored screws", "Small silver-colored short screws at the front edge", "low", 0.09),
+      observed("mc1b-c03", 3, 0, 1, 1, "", "Short bright screws", "A shallow group of short bright screws, several rounded heads", "low", 0.08),
+      observed("mc1b-c04", 4, 0, 1, 1, "", "Broad-head pointed screws", "Small pile of shiny pointed screws, mostly broad heads", "ok", 0.16),
+      observed("mc1b-c05", 0, 1, 1, 1, "", "Mixed wood screws", "Mixed dark, brass-colored and bright pointed wood screws", "ok", 0.16),
+      observed("mc1b-c06", 1, 1, 1, 1, "", "Hex washer head screws", "Bright hex washer head coarse-thread screws and a small clear packet", "ok", 0.3),
+      observed("mc1b-c07", 2, 1, 2, 1, "", "Long mixed star-drive screws", "Long gold-colored star-drive wood screws with several dark and silver-colored screws mixed in", "ok", 0.54),
+      observed("mc1b-c08", 4, 1, 1, 1, "", "Mixed pointed wood screws", "Mixed gold, black and silver-colored pointed wood screws, several cross recesses", "ok", 0.35),
+      observed("mc1b-c09", 0, 2, 1, 1, "0.250\" - 0.438\"", "Short broad-head screws", "Short bright pointed screws with broad heads", "ok", 0.31),
+      observed("mc1b-c10", 4, 2, 1, 1, "", "Gold-colored star-drive screws", "Mostly gold-colored star-drive wood screws with a few dark screws", "ok", 0.38),
     ],
   }),
   omegaUpper(0, 2, {
-    kind: 'organizer', label: 'OTHER 10-32', title: 'Other #10-32: Flat-Head, Flange & Specialty (B1)',
+    kind: 'organizer', label: 'Other 10-32', title: 'Other #10-32: Flat-Head, Flange & Specialty (B1)',
     category: 'fasteners', tracking: 'stock', goesToComp: true, picksPerWeek: 24,
     aliases: ['other 10-32', 'fhcs', 'flat head', 'countersunk', 'low profile', 'flange bolt', 'b1', '10-32'],
     items: [
-      it('mc1c-fh50', '10-32 × 1/2" FHCS, Black-Oxide', '91253A831', 'McMaster-Carr', 95, 50),
-      it('mc1c-fh75', '10-32 × 3/4" FHCS, Black-Oxide', '91253A833', 'McMaster-Carr', 70, 50),
-      it('mc1c-low', '10-32 × 1/2" Low-Profile SHCS', '92855A312', 'McMaster-Carr', 55, 40),
+      it('mc1c-fh50', '10-32 × 1/2" FHCS, Black-Oxide', '91253A003', 'McMaster-Carr', 95, 50),
+      it('mc1c-fh75', '10-32 × 3/4" FHCS, Black-Oxide', '91253A008', 'McMaster-Carr', 70, 50),
+      it('mc1c-low', '10-32 × 1/2" Low-Profile SHCS', '92220A173', 'McMaster-Carr', 55, 40),
     ],
+    frame: 3725,
     compartments: [
-      cp('c1', 'FHCS 3/8"', '#10-32 × 0.375" flat head', 0.54),
-      cp('c2', 'FHCS 1/2"', '#10-32 × 0.50" flat head (hubs)', 0.78),
-      cp('c3', 'FHCS 3/4"', '#10-32 × 0.75" flat head', 0.62),
-      cp('c4', 'FHCS 1"', '#10-32 × 1.00" flat head', 0.38),
-      cp('c5', 'Low-Prof 1/2"', '#10-32 × 0.50" low-profile SHCS', 0.65),
-      cp('c6', 'Low-Prof 3/4"', '#10-32 × 0.75" low-profile SHCS', 0.44),
-      cp('c7', 'Flange 1/2"', '#10-32 × 0.50" serrated flange bolt', 0.52),
-      cp('c8', 'Thread-Form', '#10-32 thread-forming screw (2×1 tube)', 0.70),
-      cp('c9', 'Stainless 1/2"', '#10-32 × 0.50" 18-8 stainless', 0.48),
-      cp('c10', 'Csk Washer', '#10 countersunk finishing washer', 0.32),
+      observed("mc1c-c01", 0, 0, 1, 1, "1/2\"", "", "Short black 10-32 × 1/2\" screws, flat heads visible", "ok", 0.11, "mc1c-fh50", "fhcs_10-32_0.500"),
+      observed("mc1c-c02", 1, 0, 1, 1, "", "Black flat head screws", "Black recessed flat head machine screws", "ok", 0.17),
+      observed("mc1c-c03", 2, 0, 1, 1, "1\"", "", "Black 10-32 × 1\" flat head socket screws", "ok", 0.13, "mc1c-fh100", "fhcs_10-32_1.000"),
+      observed("mc1c-c04", 3, 0, 1, 1, "", "Black screws", "A few black screws just visible above the front wall", "low", 0.05),
+      observed("mc1c-c05", 4, 0, 1, 1, "", "Short silver-colored screws", "Small group of short silver-colored screws", "low", 0.07),
+      observed("mc1c-c06", 0, 1, 1, 1, "", "Short countersunk screws", "Short silver-colored machine screws with countersunk heads", "ok", 0.17),
+      observed("mc1c-c07", 1, 1, 1, 1, "", "Cross-recess flat head screws", "Silver-colored flat head machine screws with cross recesses", "ok", 0.23),
+      observed("mc1c-c08", 2, 1, 1, 1, "", "Long cross-recess screws", "Longer silver-colored cross-recess flat head screws", "ok", 0.27),
+      observed("mc1c-c09", 3, 1, 1, 1, "", "Long countersunk screws", "Long silver-colored countersunk screws, some stacked horizontally", "ok", 0.15),
+      observed("mc1c-c10", 4, 1, 1, 1, "", "", "Empty", "out", 0.0),
+      observed("mc1c-c11", 0, 2, 1, 1, "", "Broad-base studs or screws", "Very short black studs or screws with broad flat circular bases, some blue thread patches", "ok", 0.23),
+      observed("mc1c-c12", 4, 2, 1, 1, "", "Broad-base screws", "Black broad-base screws with projecting threaded ends, some blue patches", "ok", 0.18),
     ],
   }),
   omegaUpper(0, 3, {
@@ -1090,20 +1967,25 @@ const RAW_SLOTS = [
     category: 'fasteners', tracking: 'stock', goesToComp: true, picksPerWeek: 48,
     aliases: ['10-32 bhcs', 'bhcs', 'button head', '10-32', '10 32', 'a1', 'button screw'],
     items: [
-      it('mc1d-bh375', '10-32 × 3/8" Button Head (BHCS)', '91255A266', 'McMaster-Carr', 260, 150),
-      it('mc1d-bh500', '10-32 × 1/2" Button Head (BHCS)', '91255A268', 'McMaster-Carr', 210, 120),
-      it('mc1d-bh750', '10-32 × 3/4" Button Head (BHCS)', '91255A270', 'McMaster-Carr', 140, 100),
-      it('mc1d-bh100', '10-32 × 1" Button Head (BHCS)', '91255A272', 'McMaster-Carr', 90, 60),
+      it('mc1d-bh375', '10-32 × 3/8" Button Head (BHCS)', '91255A263', 'McMaster-Carr', 260, 150),
+      it('mc1d-bh500', '10-32 × 1/2" Button Head (BHCS)', '91255A265', 'McMaster-Carr', 210, 120),
+      it('mc1d-bh750', '10-32 × 3/4" Button Head (BHCS)', '91255A269', 'McMaster-Carr', 140, 100),
+      it('mc1d-bh100', '10-32 × 1" Button Head (BHCS)', '91255A273', 'McMaster-Carr', 90, 60),
     ],
+    frame: 3724,
     compartments: [
-      cp('c1', '0.25" BHCS', '#10-32 × 0.25" button head', 0.62),
-      cp('c2', '0.375" BHCS', '#10-32 × 0.375" button head', 0.90, 2),
-      cp('c3', '0.50" BHCS', '#10-32 × 0.50" button head', 0.85, 2),
-      cp('c4', '0.625" BHCS', '#10-32 × 0.625" button head', 0.58),
-      cp('c5', '0.75" BHCS', '#10-32 × 0.75" button head', 0.72),
-      cp('c6', '1.00" BHCS', '#10-32 × 1.00" button head', 0.60),
-      cp('c7', '1.25" BHCS', '#10-32 × 1.25" button head', 0.45),
-      cp('c8', '1.50" BHCS', '#10-32 × 1.50" button head', 0.38),
+      observed("mc1d-c01", 0, 0, 1, 1, "0.250", "", "Short black 10-32 × 1/4\" BHCS", "ok", 0.31, "mc1d-0250", "bhcs_10-32_0.250"),
+      observed("mc1d-c02", 1, 0, 1, 1, "0.375", "", "Black 10-32 × 3/8\" BHCS", "ok", 0.4, "mc1d-bh375", "bhcs_10-32_0.375"),
+      observed("mc1d-c03", 2, 0, 1, 1, "0.500", "", "Mostly black 10-32 × 1/2\" BHCS with a few bright heads", "ok", 0.34, "mc1d-bh500", "bhcs_10-32_0.500"),
+      observed("mc1d-c04", 3, 0, 1, 1, "", "Dark screw", "One dark threaded screw partly hidden against the left wall", "out", 0.01),
+      observed("mc1d-c05", 4, 0, 1, 1, "0.750", "", "Black 10-32 × 3/4\" BHCS clustered at left", "ok", 0.17, "mc1d-bh750", "bhcs_10-32_0.750"),
+      observed("mc1d-c06", 0, 1, 1, 1, "0.875", "", "Black 10-32 × 7/8\" BHCS", "ok", 0.36, "mc1d-0875", "bhcs_10-32_0.875"),
+      observed("mc1d-c07", 1, 1, 1, 1, "1.000", "", "Black and bright metal 10-32 × 1\" BHCS", "ok", 0.41, "mc1d-bh100", "bhcs_10-32_1.000"),
+      observed("mc1d-c08", 2, 1, 1, 1, "1.250", "", "Black 10-32 × 1 1/4\" BHCS", "ok", 0.3, "mc1d-1250", "bhcs_10-32_1.250"),
+      observed("mc1d-c09", 3, 1, 1, 1, "", "Black button head screw", "One black button head screw lying across the back", "out", 0.01),
+      observed("mc1d-c10", 4, 1, 1, 1, "1.500", "", "Mostly black 10-32 × 1 1/2\" BHCS", "ok", 0.18, "mc1d-1500", "bhcs_10-32_1.500"),
+      observed("mc1d-c11", 0, 2, 1, 1, "1.750", "", "Black 10-32 × 1 3/4\" BHCS", "ok", 0.21, "mc1d-1750", "bhcs_10-32_1.750"),
+      observed("mc1d-c12", 4, 2, 1, 1, "", "Long button head screws", "Long black button head screws in a shallow stack, length unmarked", "ok", 0.16),
     ],
   }),
 
@@ -1115,19 +1997,14 @@ const RAW_SLOTS = [
     aliases: ['zip tie', 'zipties', 'cable tie', 'tie wraps', 'cable management', 'd2'],
     items: [
       it('mc2a-8nat', '8" Natural Nylon Zip Tie (50 lb)', '7130K25', 'McMaster-Carr', 300, 200),
-      it('mc2a-4blk', '4" Black UV Zip Tie (18 lb)', '7130K13', 'McMaster-Carr', 450, 200),
+      it('mc2a-4blk', '4" Black UV Zip Tie (18 lb)', 'am-1589_black', 'AndyMark', 450, 200),
       it('mc2a-mount', 'Adhesive Zip Tie Mount, 3/4"', '7621K11', 'McMaster-Carr', 22, 40),
     ],
+    frame: 3730,
     compartments: [
-      cp('c1', '4" Black', '4" × 18 lb UV-black', 0.90),
-      cp('c2', '8" Natural', '8" × 50 lb natural nylon', 0.76, 2),
-      cp('c3', '8" Black', '8" × 50 lb UV-black', 0.58),
-      cp('c4', '11" Heavy', '11" × 75 lb heavy duty', 0.44),
-      cp('c5', '14" Heavy', '14" × 120 lb (bumper/cart)', 0.35),
-      cp('c6', 'Adh. Mounts', '3/4" adhesive tie mounts', 0.15),
-      cp('c7', 'Screw Mounts', '#8 screw-down tie mounts', 0.52),
-      cp('c8', 'Velcro Strap', '8" One-Wrap straps (pit)', 0.63),
-      cp('c9', 'Releasable', 'Releasable 8" ties', 0.37),
+      observed("mc2a-c01", 0, 0, 4, 2, "", "Bagged long cable ties", "Clear bags of long black cable ties across the open case, with pale or translucent strips behind them", "ok", 0.56),
+      observed("mc2a-c02", 0, 2, 1, 1, "", "Short black cable ties", "Densely packed short loose black cable ties laid horizontally", "ok", 0.83),
+      observed("mc2a-c03", 4, 1, 1, 2, "", "Longer black cable ties", "Loose longer black cable ties grouped diagonally along the left of the right-hand cup", "ok", 0.34),
     ],
   }),
   omegaUpper(1, 1, {
@@ -1135,9 +2012,9 @@ const RAW_SLOTS = [
     category: 'motion', tracking: 'stock', goesToComp: true, picksPerWeek: 26,
     aliases: ['bearing', 'bearings', 'flanged bearing', 'hex bearing', 'ball bearing', 'thrust washer', 'c2'],
     items: [
-      it('mc2b-hex12', '1/2" Hex Flanged Bearing (1.125" OD)', 'WCP-0040', 'WestCoast Products', 22, 12),
-      it('mc2b-hex38', '3/8" Hex Flanged Bearing (0.875" OD)', 'WCP-0042', 'WestCoast Products', 8, 6),
-      it('mc2b-r8', '1/2" Round Flanged Bearing (FR8-2RS)', 'WCP-0029', 'WestCoast Products', 14, 8),
+      it('mc2b-hex12', '1/2" Hex Flanged Bearing (1.125" OD)', 'WCP-0783', 'WestCoast Products', 22, 12),
+      it('mc2b-hex38', '3/8" Hex Flanged Bearing (0.875" OD)', 'am-4489', 'AndyMark', 8, 6),
+      it('mc2b-r8', '1/2" Round Flanged Bearing (FR8-2RS)', 'am-4465', 'AndyMark', 14, 8),
     ],
     compartments: [
       cp('c1', '1/2" Hex Flng', '1/2" hex bore × 1.125" OD flanged', 0.72, 2),
@@ -1155,20 +2032,24 @@ const RAW_SLOTS = [
     category: 'fasteners', tracking: 'stock', goesToComp: true, picksPerWeek: 21,
     aliases: ['long bolts', '2 inch bolt', '2.5 inch', '3 inch', 'tube bolt', 'through bolt', 'b2', '10-32'],
     items: [
-      it('mc2c-2000', '10-32 × 2" Black-Oxide SHCS', '91251A354', 'McMaster-Carr', 55, 40),
-      it('mc2c-2500', '10-32 × 2-1/2" Black-Oxide SHCS (tube-through)', '91251A356', 'McMaster-Carr', 18, 25),
-      it('mc2c-3000', '10-32 × 3" Black-Oxide SHCS', '91251A358', 'McMaster-Carr', 26, 20),
+      it('mc2c-2000', '10-32 × 2" Black-Oxide SHCS', '91251A353', 'McMaster-Carr', 55, 40),
+      it('mc2c-2500', '10-32 × 2-1/2" Black-Oxide SHCS (tube-through)', '91251A355', 'McMaster-Carr', 18, 25),
+      it('mc2c-3000', '10-32 × 3" Black-Oxide SHCS', '91251A360', 'McMaster-Carr', 26, 20),
     ],
+    frame: 3728,
     compartments: [
-      cp('c1', '2.00" SHCS', '#10-32 × 2.0" socket head', 0.55),
-      cp('c2', '2.25" SHCS', '#10-32 × 2.25" socket head', 0.42),
-      cp('c3', '2.50" SHCS', '#10-32 × 2.5" (2×1 tube-through)', 0.16, 2),
-      cp('c4', '2.75" SHCS', '#10-32 × 2.75" socket head', 0.48),
-      cp('c5', '3.00" SHCS', '#10-32 × 3.0" socket head', 0.52),
-      cp('c6', '3.50" SHCS', '#10-32 × 3.5" socket head', 0.34),
-      cp('c7', '2.00" BHCS', '#10-32 × 2.0" button head', 0.60),
-      cp('c8', '2.50" BHCS', '#10-32 × 2.5" button head', 0.44),
-      cp('c9', '3.00" BHCS', '#10-32 × 3.0" button head', 0.31),
+      observed("mc2c-c01", 0, 0, 1, 1, "", "Long black socket head screws", "Long black cylindrical socket head screws lying across each other", "ok", 0.22),
+      observed("mc2c-c02", 1, 0, 1, 1, "2 1/4\"", "", "Black 2 1/4\" SHCS, several inclined against the wall", "ok", 0.35, "mc2c-2250", "shcs_10-32_2.250"),
+      observed("mc2c-c03", 2, 0, 1, 1, "", "Dark screws", "Few dark screw ends visible over the rim", "low", 0.04),
+      observed("mc2c-c04", 3, 0, 1, 1, "", "Long black screws", "Small group of long black screws partly hidden by the front wall", "low", 0.06),
+      observed("mc2c-c05", 4, 0, 1, 1, "", "Long black SHCS", "A few long black SHCS lying side by side", "low", 0.05),
+      observed("mc2c-c06", 0, 1, 1, 1, "", "Long button head screws", "Long black button head cap screws, mostly parallel with several crosswise", "ok", 0.25),
+      observed("mc2c-c07", 1, 1, 1, 1, "3.000", "", "Black 3\" BHCS in a parallel stack", "ok", 0.2, "mc2c-bh3000", "bhcs_10-32_3.000"),
+      observed("mc2c-c08", 2, 1, 1, 1, "2.50", "", "Black 2 1/2\" BHCS grouped to the left", "ok", 0.15, "mc2c-bh2500", "bhcs_10-32_2.500"),
+      observed("mc2c-c09", 3, 1, 1, 1, "", "", "Empty", "out", 0.0),
+      observed("mc2c-c10", 4, 1, 1, 1, "", "", "Empty", "out", 0.0),
+      observed("mc2c-c11", 0, 2, 1, 1, "", "", "Empty", "out", 0.0),
+      observed("mc2c-c12", 4, 2, 1, 1, "", "", "Empty", "out", 0.0),
     ],
   }),
   omegaUpper(1, 3, {
@@ -1176,91 +2057,104 @@ const RAW_SLOTS = [
     category: 'fasteners', tracking: 'stock', goesToComp: true, picksPerWeek: 58,
     aliases: ['10-32', '10 32', '#10', '10-32 shcs', 'shcs', 'socket head', 'main bolt', 'a2'],
     items: [
-      it('mc2d-0500', '10-32 × 1/2" Black-Oxide SHCS', '91251A344', 'McMaster-Carr', 140, 100),
-      it('mc2d-0750', '10-32 × 3/4" Black-Oxide SHCS', '91251A346', 'McMaster-Carr', 210, 100),
-      it('mc2d-1000', '10-32 × 1" Black-Oxide SHCS', '91251A348', 'McMaster-Carr', 120, 75),
-      it('mc2d-1500', '10-32 × 1-1/2" Black-Oxide SHCS', '91251A352', 'McMaster-Carr', 64, 50),
+      it('mc2d-0500', '10-32 × 1/2" Black-Oxide SHCS', '91251A342', 'McMaster-Carr', 140, 100),
+      it('mc2d-0750', '10-32 × 3/4" Black-Oxide SHCS', '91251A345', 'McMaster-Carr', 210, 100),
+      it('mc2d-1000', '10-32 × 1" Black-Oxide SHCS', '91251A347', 'McMaster-Carr', 120, 75),
+      it('mc2d-1500', '10-32 × 1-1/2" Black-Oxide SHCS', '91251A351', 'McMaster-Carr', 64, 50),
     ],
+    frame: 3727,
     compartments: [
-      cp('c1', '0.25" SHCS', '#10-32 × 0.25" socket head', 0.58),
-      cp('c2', '0.375" SHCS', '#10-32 × 0.375" socket head', 0.82),
-      cp('c3', '0.50" SHCS', '#10-32 × 0.50" socket head', 0.85, 2),
-      cp('c4', '0.625" SHCS', '#10-32 × 0.625" socket head', 0.61),
-      cp('c5', '0.75" SHCS', '#10-32 × 0.75" socket head', 0.90, 2),
-      cp('c6', '1.00" SHCS', '#10-32 × 1.00" socket head', 0.70),
-      cp('c7', '1.25" SHCS', '#10-32 × 1.25" socket head', 0.46),
-      cp('c8', '1.50" SHCS', '#10-32 × 1.50" socket head', 0.37),
+      observed("mc2d-c01", 0, 0, 1, 1, "<3/8\"", "10-32 SHCS under 3/8\"", "Very short silver-colored and black 10-32 SHCS under 3/8\"", "ok", 0.12),
+      observed("mc2d-c02", 1, 0, 1, 1, "3/8\"", "", "Black 10-32 × 3/8\" SHCS", "ok", 0.15, "mc2d-0375", "shcs_10-32_0.375"),
+      observed("mc2d-c03", 2, 0, 1, 1, "", "Black screws", "A few black screw heads barely visible behind the rim", "low", 0.04),
+      observed("mc2d-c04", 3, 0, 1, 1, "1/2\"", "", "Mostly black 10-32 × 1/2\" SHCS with some bright screws", "ok", 0.28, "mc2d-0500", "shcs_10-32_0.500"),
+      observed("mc2d-c05", 4, 0, 1, 1, "", "Mixed socket head screws", "Small cluster of black socket head screws and at least one silver-colored head", "low", 0.09),
+      observed("mc2d-c06", 0, 1, 1, 1, "3/4\"", "", "Predominantly black 10-32 × 3/4\" SHCS with several bright ones", "ok", 0.39, "mc2d-0750", "shcs_10-32_0.750"),
+      observed("mc2d-c07", 1, 1, 1, 1, "", "Medium socket head screws", "Black socket head screws of intermediate length", "ok", 0.2),
+      observed("mc2d-c08", 2, 1, 1, 1, "1\"", "", "Black 10-32 × 1\" SHCS", "ok", 0.34, "mc2d-1000", "shcs_10-32_1.000"),
+      observed("mc2d-c09", 3, 1, 1, 1, "1 1/4\"", "", "Dark 10-32 × 1 1/4\" SHCS grouped to the left", "ok", 0.19, "mc2d-1250", "shcs_10-32_1.250"),
+      observed("mc2d-c10", 4, 1, 1, 1, "", "Long dark socket head screws", "A few long dark socket head screws at the left edge", "low", 0.04),
+      observed("mc2d-c11", 0, 2, 1, 1, "1 1/2\"", "", "Black and silver-colored 10-32 × 1 1/2\" SHCS", "ok", 0.31, "mc2d-1500", "shcs_10-32_1.500"),
+      observed("mc2d-c12", 4, 2, 1, 1, "", "Mixed screws and packet", "A few loose dark screws, a bright pointed screw and a partly visible AndyMark packet", "low", 0.05),
     ],
   }),
 
   // Col 3 (top→bottom): D3 "8-32 AND 1/4-20", C3 "Shaft Stuff", B3 "Electrical", A3 "NUTS"
   omegaUpper(2, 0, {
-    kind: 'organizer', label: '8-32 & 1/4-20', title: '#8-32 and 1/4-20 Bolts (D3)',
+    kind: 'organizer', label: '8-32 AND 1/4-20', title: '#8-32 and 1/4-20 Bolts (D3)',
     category: 'fasteners', tracking: 'stock', goesToComp: true, picksPerWeek: 27,
     aliases: ['8-32', '8 32', '1/4-20', 'quarter twenty', 'quarter inch bolt', 'gearbox bolt', 'd3'],
     items: [
       it('mc3a-832-38', '8-32 × 3/8" Black-Oxide SHCS', '91251A192', 'McMaster-Carr', 160, 100),
-      it('mc3a-832-75', '8-32 × 3/4" Black-Oxide SHCS', '91251A196', 'McMaster-Carr', 90, 75),
+      it('mc3a-832-75', '8-32 × 3/4" Black-Oxide SHCS', '91251A197', 'McMaster-Carr', 90, 75),
       it('mc3a-1420-75', '1/4-20 × 3/4" Black-Oxide SHCS', '91251A540', 'McMaster-Carr', 70, 50),
       it('mc3a-1420-15', '1/4-20 × 1-1/2" Black-Oxide SHCS', '91251A546', 'McMaster-Carr', 45, 40),
     ],
+    frame: 3737,
     compartments: [
-      cp('c1', '8-32 × 3/8"', '#8-32 × 0.375" SHCS', 0.86),
-      cp('c2', '8-32 × 1/2"', '#8-32 × 0.50" SHCS', 0.63),
-      cp('c3', '8-32 × 3/4"', '#8-32 × 0.75" SHCS', 0.58),
-      cp('c4', '8-32 × 1-1/2"', '#8-32 × 1.50" (VersaPlanetary)', 0.45),
-      cp('c5', '8-32 × 2"', '#8-32 × 2.00" SHCS', 0.38),
-      cp('c6', '1/4-20 × 1/2"', '1/4-20 × 0.50" SHCS', 0.60),
-      cp('c7', '1/4-20 × 3/4"', '1/4-20 × 0.75" SHCS', 0.72),
-      cp('c8', '1/4-20 × 1"', '1/4-20 × 1.00" SHCS', 0.55),
-      cp('c9', '1/4-20 × 1.5"', '1/4-20 × 1.50" SHCS', 0.49),
-      cp('c10', '1/4-20 × 2.5"', '1/4-20 × 2.50" pivot bolt', 0.28),
+      observed("mc3a-c01", 0, 0, 1, 1, "", "Countersunk socket screws", "Black countersunk flat head socket screws, a few shiny threads", "ok", 0.26),
+      observed("mc3a-c02", 1, 0, 1, 1, "", "Short heavy button heads", "Short heavy button head socket screws, silver-colored and black", "ok", 0.41),
+      observed("mc3a-c03", 2, 0, 1, 1, "", "Medium button heads", "Mostly black medium-length button head socket screws", "ok", 0.34),
+      observed("mc3a-c04", 3, 0, 1, 1, "", "Short socket head screws", "Short silver-colored and dark cylindrical socket head screws", "ok", 0.35),
+      observed("mc3a-c05", 4, 0, 1, 1, "", "Longer socket head screws", "Longer mostly dark socket head screws and a few shiny shanks", "ok", 0.18),
+      observed("mc3a-c06", 0, 1, 1, 1, "", "Slim shoulder screws", "Long slim black and silver-colored socket head screws, several smooth shoulders", "ok", 0.32),
+      observed("mc3a-c07", 1, 1, 1, 1, "", "Mixed medium screws", "Mixed medium-length dark screws with countersunk and rounded heads and some shiny screws", "ok", 0.43),
+      observed("mc3a-c08", 2, 1, 1, 1, "", "Short mixed machine screws", "Many smaller short black machine screws, mixed heads and a stray bright pointed screw", "ok", 0.42),
+      observed("mc3a-c09", 3, 1, 1, 1, "", "Long partially threaded screws", "Aligned long partially threaded silver-colored socket head screws with a few black screws", "ok", 0.15),
+      observed("mc3a-c10", 4, 1, 1, 1, "", "Slim dark screws", "Small stack of slim dark screws along the left wall", "low", 0.1),
+      observed("mc3a-c11", 0, 2, 1, 1, "", "Long smooth-shank socket screws", "Very long black socket head screws with smooth shank sections, crossed in a shallow layer", "ok", 0.23),
+      observed("mc3a-c12", 4, 2, 1, 1, "", "Short thick socket screws", "Assorted short, thick black socket head screws with several bright fasteners", "ok", 0.21),
     ],
   }),
   omegaUpper(2, 1, {
-    kind: 'organizer', label: 'SHAFT STUFF', title: 'Shaft Collars, Hex Spacers & Snap Rings (C3)',
+    kind: 'organizer', label: 'Shaft Stuff', title: 'Shaft Collars, Hex Spacers & Snap Rings (C3)',
     category: 'motion', tracking: 'stock', goesToComp: true, picksPerWeek: 33,
     aliases: ['shaft stuff', 'spacer', 'hex spacer', 'shaft collar', 'collar', 'snap ring', 'circlip', 'keystock', 'c3'],
     items: [
-      it('mc3b-hs125', '1/2" Hex Delrin Spacer, 1/8"', 'WCP-0119', 'WestCoast Products', 64, 40),
-      it('mc3b-collar', '1/2" Hex Shaft Collar (clamping)', 'WCP-0131', 'WestCoast Products', 14, 12),
+      it('mc3b-hs125', '1/2" Hex Delrin Spacer, 1/8"', 'WCP-0788', 'WestCoast Products', 64, 40),
+      it('mc3b-collar', '1/2" Hex Shaft Collar (clamping)', 'WCP-0071', 'WestCoast Products', 14, 12),
       it('mc3b-snap', '1/2" External Retaining Ring', '98408A138', 'McMaster-Carr', 48, 30),
     ],
+    frame: 3735,
     compartments: [
-      cp('c1', '1/8" Hex Spcr', '1/2" hex ID × 1/8" Delrin', 0.80),
-      cp('c2', '1/4" Hex Spcr', '1/2" hex ID × 1/4" Delrin', 0.66),
-      cp('c3', '1/2" Hex Spcr', '1/2" hex ID × 1/2" Delrin', 0.52),
-      cp('c4', '1" Hex Spcr', '1/2" hex ID × 1" Al', 0.31),
-      cp('c5', '1/2" Collar', '1/2" hex clamping shaft collar', 0.42),
-      cp('c6', '3/8" Collar', '3/8" hex clamping shaft collar', 0.44),
-      cp('c7', 'Snap Rings', '1/2" external retaining rings', 0.68),
-      cp('c8', 'Machine Keys', '2mm / 1/8" motor shaft keys', 0.58),
-      cp('c9', 'Shim Washers', '1/2" ID steel arbor shims', 0.74),
-      cp('c10', 'ThunderHex Spcr', '1/2" rounded-hex × 1/4" spacer', 0.0),
+      observed("mc3b-c01", 0, 0, 1, 1, "1/16 Snap", "", "Empty apart from a tiny pale scrap", "out", 0.0, "mc3b-snap0625", "snap-spacer_hex_0.500_0.0625"),
+      observed("mc3b-c02", 1, 0, 1, 1, "1/8 Snap", "", "Empty", "out", 0.0, "mc3b-snap125", "snap-spacer_hex_0.500_0.125"),
+      observed("mc3b-c03", 2, 0, 1, 1, "1/4 Snap", "", "Empty", "out", 0.0, "mc3b-snap250", "snap-spacer_hex_0.500_0.25"),
+      observed("mc3b-c04", 3, 0, 1, 1, "1/2 Snap", "", "Short black cylindrical spacers with hexagonal openings", "ok", 0.37, "mc3b-snap500", "snap-spacer_hex_0.500_0.5"),
+      observed("mc3b-c05", 4, 0, 1, 1, "1\" Snap", "1\" snap spacers", "Empty", "out", 0.0),
+      observed("mc3b-c06", 0, 1, 2, 1, "", "Hex-bore sleeves", "Long black hollow cylindrical spacers or sleeves, hex bores visible", "ok", 0.54),
+      observed("mc3b-c07", 2, 1, 1, 1, "8mm", "8 mm splined rings", "Short black ring-shaped pieces with toothed or splined openings", "ok", 0.22),
+      observed("mc3b-c08", 3, 1, 1, 1, "", "Short hex-bore pieces", "Small group of short black hex-bore pieces", "low", 0.08),
+      observed("mc3b-c09", 4, 1, 1, 1, "", "Toothed part and packet", "Small dark toothed component and a partly obscured clear or silver-colored packet", "low", 0.08),
+      observed("mc3b-c10", 0, 2, 1, 1, "shaft collars", "", "Black and silver-colored split shaft collars with clamp screws, some marked WCP", "ok", 0.64, "mc3b-collar", "collar_hex_0.500_split"),
+      observed("mc3b-c11", 4, 2, 1, 1, "", "Split retaining rings", "Thin dark split retaining rings with plier holes", "ok", 0.12),
     ],
   }),
   omegaUpper(2, 2, {
-    kind: 'organizer', label: 'ELECTRICAL', title: 'Electrical: Anderson, Wago, Ferrules & JST (B3)',
+    kind: 'organizer', label: 'Electrical', title: 'Electrical: Anderson, Wago, Ferrules & JST (B3)',
     category: 'electrical', tracking: 'stock', goesToComp: true, picksPerWeek: 41,
     current: 'BENCH', checkedOutBy: 'Controls / Electrical',
     aliases: ['electrical', 'anderson', 'powerpole', 'pp45', 'wago', 'lever nut', 'ferrule', 'jst', 'dupont', 'crimp', 'b3'],
     items: [
-      it('mc3c-pp45r', 'Anderson PP45 Housing, Red', '1327G6', 'Anderson Power', 60, 40),
-      it('mc3c-pp45c', 'Anderson PP45 Contact, 10–14 AWG', '261G2', 'Anderson Power', 70, 50),
+      it('mc3c-pp45r', 'Anderson PP45 Housing, Red', '1327', 'Anderson Power Products', 60, 40),
+      it('mc3c-pp45c', 'Anderson PP45 Contact, 10–14 AWG', '261G2-LPBK', 'Anderson Power Products', 70, 50),
       it('mc3c-wago412', 'Wago 221-412 Lever Nut (2-port)', '221-412', 'Wago', 46, 30),
       it('mc3c-ferr18', '18 AWG Insulated Ferrule', 'FER-18', 'Generic', 180, 100),
     ],
+    frame: 3733,
     compartments: [
-      cp('c1', 'PP45 Red', 'Anderson PP45 housing, red', 0.74),
-      cp('c2', 'PP45 Black', 'Anderson PP45 housing, black', 0.70),
-      cp('c3', 'PP Contacts', 'PP15/30/45 contacts, 10–20 AWG', 0.50),
-      cp('c4', 'Wago 221-412', '2-port lever nut', 0.62),
-      cp('c5', 'Wago 221-413', '3-port lever nut', 0.40),
-      cp('c6', 'Ferrule 18', '18 AWG insulated ferrule (PDH/Spark)', 0.85),
-      cp('c7', 'Ferrule 22', '22 AWG insulated ferrule (CAN)', 0.56),
-      cp('c8', 'JST-PH', 'JST-PH 2/4/6-pin housings + pins', 0.34),
-      cp('c9', 'Dupont', '0.1" Dupont housings (DIO/PWM)', 0.50),
-      cp('c10', 'Ring 1/4"', '6 AWG 1/4" ring lugs (battery)', 0.33),
+      observed("mc3c-c01", 0, 0, 1, 1, "", "", "Empty", "out", 0.0),
+      observed("mc3c-c02", 1, 0, 1, 1, "", "", "Empty", "out", 0.0),
+      observed("mc3c-c03", 2, 0, 1, 1, "", "Unidentified black pieces", "Small black pieces barely visible behind the front wall, type unclear", "low", 0.04),
+      observed("mc3c-c04", 3, 0, 1, 1, "", "Bag with obscured contents", "Clear resealable bag with a dark narrow piece alongside it, contents obscured", "low", 0.08),
+      observed("mc3c-c05", 4, 0, 1, 1, "", "Clear and orange parts", "Small clear and orange connector-like parts partly visible at the bottom", "low", 0.04),
+      observed("mc3c-c06", 0, 1, 1, 1, "", "", "Empty", "out", 0.0),
+      observed("mc3c-c07", 1, 1, 1, 1, "", "Hand tools, ends hidden", "Two green and black tool grips, possibly wire strippers or cutters. Working ends hidden", "ok", 0.37),
+      observed("mc3c-c08", 2, 1, 1, 1, "", "Wire spool and packets", "One white spool of shiny wire, likely solder, and small barcoded packets", "ok", 0.45),
+      observed("mc3c-c09", 3, 1, 1, 1, "", "White insulated ferrules", "White insulated wire ferrules with short metal sleeves", "ok", 0.21),
+      observed("mc3c-c10", 4, 1, 1, 1, "", "Insulated wire, mixed colors", "Coiled red and black insulated wire with a little blue wire. Gauge unclear", "ok", 0.65),
+      observed("mc3c-c11", 0, 2, 1, 1, "", "", "Empty", "out", 0.0),
+      observed("mc3c-c12", 4, 2, 1, 1, "", "Green and yellow twisted pair", "Coils of green and yellow twisted-pair wire consistent with CAN wiring", "ok", 0.38),
     ],
   }),
   omegaUpper(2, 3, {
@@ -1270,19 +2164,21 @@ const RAW_SLOTS = [
     items: [
       it('mc3d-nyl1032', '10-32 Nylon-Insert Locknut', '91831A411', 'McMaster-Carr', 220, 150),
       it('mc3d-nyl1420', '1/4-20 Nylon-Insert Locknut', '91831A029', 'McMaster-Carr', 110, 75),
-      it('mc3d-keps', '10-32 Keps Nut (external tooth)', '96278A411', 'McMaster-Carr', 85, 75),
-      it('mc3d-wshr', '#10 SAE Flat Washer, 18-8', '92141A011', 'McMaster-Carr', 400, 200),
+      it('mc3d-keps', '10-32 Keps Nut (external tooth)', '90675A195', 'McMaster-Carr', 85, 75),
+      it('mc3d-wshr', '#10 SAE Flat Washer, 18-8', '96659A104', 'McMaster-Carr', 400, 200),
     ],
+    frame: 3731,
     compartments: [
-      cp('c1', '10-32 Nylock', '10-32 nylon-insert locknut', 0.88, 2),
-      cp('c2', '8-32 Nylock', '8-32 nylon-insert locknut', 0.72),
-      cp('c3', '1/4-20 Nylock', '1/4-20 nylon-insert locknut', 0.80),
-      cp('c4', '10-32 Keps', '10-32 Keps nut, zinc', 0.54),
-      cp('c5', 'Thin Nylock', '10-32 thin jam locknut', 0.42),
-      cp('c6', '#10 Washer', '#10 SAE flat washer', 0.95),
-      cp('c7', '1/4" Washer', '1/4" SAE flat washer', 0.82),
-      cp('c8', '#10 Fender', '#10 × 1" OD fender washer', 0.48),
-      cp('c9', 'Nylon Wshr', '#10 nylon insulating washer', 0.73),
+      observed("mc3d-c01", 0, 0, 1, 1, "10-32", "", "Bright 10-32 hex nuts, some with dark or pale locking rings", "ok", 0.32, "mc3d-nyl1032", "nylock_10-32"),
+      observed("mc3d-c02", 1, 0, 1, 1, "1/4-20", "", "Bright 1/4-20 hex nuts, several with locking rings", "ok", 0.33, "mc3d-nyl1420", "nylock_1-4-20"),
+      observed("mc3d-c03", 2, 0, 1, 1, "8-32", "", "Empty", "out", 0.0, "mc3d-nyl832", "nylock_8-32"),
+      observed("mc3d-c04", 3, 0, 1, 1, "", "Flanged nuts", "Larger silver-colored threaded nuts with dark wide flanges or captive washers", "ok", 0.54),
+      observed("mc3d-c05", 4, 0, 1, 1, "10-32 Inserts", "10-32 inserts", "Empty", "out", 0.0),
+      observed("mc3d-c06", 0, 1, 2, 1, "2x1 Tube Plugs", "", "Black and white rectangular tube plugs with metal inserts and bare threaded metal blocks", "ok", 0.36, "mc3d-plug21", "tube-plug_2x1_0.062"),
+      observed("mc3d-c07", 2, 1, 1, 1, "1x1", "", "One square metal tube plug with multiple threaded holes", "out", 0.03, "mc3d-plug11", "tube-plug_1x1_0.062"),
+      observed("mc3d-c08", 3, 1, 2, 1, "", "", "Empty", "out", 0.0),
+      observed("mc3d-c09", 0, 2, 1, 1, "1/4 washer", "", "Stacks of silver-colored 1/4 flat washers", "ok", 0.26, "mc3d-washer14", "washer_sae_1-4"),
+      observed("mc3d-c10", 4, 2, 1, 1, "#10 washer", "", "Small cluster of thin black #10 flat washers", "low", 0.06, "mc3d-wshr", "washer_sae_10"),
     ],
   }),
 
@@ -2258,13 +3154,13 @@ const SLOTS = RAW_SLOTS.map((s) => {
     ...s,
   };
   slot.items = slot.items.map((i) => ({ ...i, status: itemStatus(i) }));
-  if (slot.compartments) slot.compartments = slot.compartments.map((c) => ({ ...c, status: compartmentStatus(c) }));
+  if (slot.zone === 'omega_upper' && slot.kind === 'organizer') seedCase(slot);
+  else if (slot.compartments) slot.compartments = slot.compartments.map((c) => ({ ...c, status: compartmentStatus(c) }));
   if (slot.tools) slot.tools = slot.tools.map((t) => ({ ...t }));
   return slot;
 });
 
 const SLOT_BY_ID = new Map(SLOTS.map((s) => [s.id, s]));
-const ITEM_INDEX = new Map();
 for (const s of SLOTS) for (const i of s.items) ITEM_INDEX.set(i.id, { slotId: s.id, item: i });
 
 function itemRef(itemId) {
@@ -2477,6 +3373,10 @@ function getSlotAlertLevel(slot) {
   if (!s) return 'ok';
   let level = 'ok';
   const bump = (l) => { if (l === 'out') level = 'out'; else if (l === 'low' && level === 'ok') level = 'low'; };
+  if (isModular(s)) {
+    for (const item of s.items) bump(item.status);
+    return level;
+  }
   if (s.battery) bump(s.battery.state === 'quarantine' ? 'out' : s.battery.state === 'charging' ? 'low' : 'ok');
   for (const i of s.items || []) bump(itemStatus(i));
   for (const c of s.compartments || []) bump(compartmentStatus(c));
@@ -2494,7 +3394,7 @@ function searchSlots(query) {
     const fields = [
       [s.id, 100], [s.label, 40], [s.title, 30], [(s.aliases || []).join(' '), 30],
       [(s.items || []).map((i) => `${i.name} ${i.sku} ${i.vendor || ''}`).join(' '), 15],
-      [(s.compartments || []).map((c) => `${c.label} ${c.spec}`).join(' '), 12],
+      [(s.compartments || []).map((c) => isModular(s) ? cupText(c) : `${c.label} ${c.spec}`).join(' '), 12],
       [(s.tools || []).map((t) => t.name).join(' '), 12],
       [cat ? `${cat.label} ${s.category}` : s.category, 8],
       [(s.breadcrumb || []).join(' '), 5], [s.containerSpec || '', 4],
@@ -2552,7 +3452,7 @@ function computeWalkDistanceFt(fixtureId, slotWorldPos) {
   return Math.round(walk * 10) / 10;
 }
 
-return { CATEGORY_META, FIXTURES, SLOTS, BOM_PRESETS, CLEANUP_PRESETS, ALL_LOOSE_ITEMS, INCOMING_DELIVERIES, getSlot, getSlotAlertLevel, searchSlots, getFixture, computeWalkDistanceFt };
+return { CATEGORY_META, FIXTURES, SLOTS, Cases, BOM_PRESETS, CLEANUP_PRESETS, ALL_LOOSE_ITEMS, INCOMING_DELIVERIES, getSlot, getSlotAlertLevel, searchSlots, getFixture, computeWalkDistanceFt };
 })();
 const UIWidgets = (() => {
 // ui-widgets.js — Team 1351 Storage Room UI widgets & procedural sound.
@@ -3300,6 +4200,28 @@ function pickPhotoStyle(slot) {
  * @returns {SVGSVGElement} 68×52 SVG element (use `.outerHTML` for a string).
  */
 function renderSlotVisualPreview(slot, { width = 68, height = 52 } = {}) {
+  if (slot?.caseProduct?.version === 1 || slot?.photoStyle === 'organizer') {
+    const svg = sv('svg', {
+      viewBox: '0 0 68 52', width, height, class: 'uiw-photo', role: 'img',
+      'data-style': 'organizer', 'aria-label': `${slot.title || slot.label || slot.id} preview`,
+    }, sv('rect', { x: 2, y: 6, width: 64, height: 40, rx: 4, fill: '#343d42' }),
+    sv('rect', { x: 17, y: 33, width: 34, height: 11, rx: 3, fill: '#191e22' }),
+    sv('rect', { x: 23, y: 37, width: 22, height: 3, rx: 1, fill: '#fff' }));
+    const colors = { ok: '#bce5f1', low: '#ffda91', out: '#f4a5a5', empty: '#fffdf6' };
+    for (const cup of slot.compartments || []) {
+      const fill = colors[cup.status] || colors.empty;
+      if (cup.kind === 'well') {
+        svg.append(sv('path', { d: 'M5 9H63V19H51V31H5Z', fill: '#191e22', stroke: fill, 'stroke-width': 1.5 }));
+      } else {
+        svg.append(sv('rect', {
+          x: 5 + cup.col * 12, y: 9 + cup.row * 12,
+          width: (cup.colSpan || 1) * 12 - 2, height: (cup.rowSpan || 1) * 12 - 2,
+          rx: 1.5, fill, stroke: '#efbd46', 'stroke-width': 1.4,
+        }));
+      }
+    }
+    return svg;
+  }
   const u = uid('p');
   const style = pickPhotoStyle(slot);
   const body = (ILLUSTRATIONS[style] || ILLUSTRATIONS.box)(u, slot || {});
@@ -3321,6 +4243,565 @@ const STATUS_CYCLE = { ok: 'low', low: 'out', out: 'ok' };
 const STATUS_LABEL = { ok: 'Full', low: 'Low', out: 'Out' };
 const STATUS_FILL = { ok: 0.85, low: 0.25, out: 0 };
 
+// Modular organizers keep unfinished input outside the validated model draft.
+// Structural actions redraw this inset only. Typing updates just the affected nodes.
+const CASE_STOCK = { ...STATUS_LABEL, empty: 'Empty cup' };
+const caseButton = (label, onClick, attrs = {}) =>
+  h('button', { type: 'button', class: 'od-btn', onClick, ...attrs }, label);
+
+function caseUrl(value) {
+  if (!/^https:\/\/[^\s/\\]+[^\s\\]*$/i.test(value || '')) return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && !url.username && !url.password ? url.href : null;
+  } catch { return null; }
+}
+
+function caseLink(value, label) {
+  const href = caseUrl(value);
+  return href ? h('a', { href, target: '_blank', rel: 'noopener noreferrer' }, label) : null;
+}
+
+function caseDate(photo, full = false) {
+  if (!photo?.taken) return '';
+  const date = new Date(photo.taken);
+  return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString('en-US', {
+    timeZone: 'UTC', month: 'short', day: 'numeric', year: full ? 'numeric' : undefined,
+  });
+}
+
+function casePhoto(photo, modified, back) {
+  const frame = h('div', { class: 'case-frame' });
+  let href;
+  try {
+    const url = new URL(photo.src, document.baseURI);
+    if (['https:', 'http:', 'file:'].includes(url.protocol) && !url.username && !url.password) href = url.href;
+  } catch { /* Invalid metadata uses the same recovery controls as a missing file. */ }
+  function unavailable() {
+    frame.replaceChildren(h('div', { class: 'case-photo-error', role: 'status' },
+      'Photo unavailable. Check your connection or the local photo folder.',
+      h('div', { class: 'case-row' }, caseButton('Retry', load), caseButton('Back to Tray', back))));
+  }
+  function load() {
+    if (!href) return unavailable();
+    const image = h('img', { decoding: 'async', alt: photo.alt || 'Open organizer facing the handle', onError: unavailable });
+    frame.replaceChildren(image);
+    image.src = href;
+  }
+  load();
+  return h('figure', { class: 'case-photo' }, frame,
+    h('figcaption', null, h('span', null, `Photo taken ${caseDate(photo, true)}`),
+      modified && h('span', null, 'Live layout may differ after local edits'),
+      href && h('a', { href, target: '_blank', rel: 'noopener noreferrer' }, 'Open full photo')));
+}
+
+function caseInspector(slot, cup, meta) {
+  const product = slot.caseProduct;
+  const detail = h('div', { class: 'case-detail' });
+  if (!cup) {
+    const counts = meta.counts || {};
+    const n = slot.items?.length || 0;
+    detail.append(h('div', { class: 'case-muted' }, 'Tap any cup above to see part details, drive tool & reorder SKU'),
+      h('div', { class: 'case-row case-summary' },
+        h('strong', null, `${n} item${n === 1 ? '' : 's'}`),
+        Object.keys(CASE_STOCK).map((key) => h('span', { class: 'case-stock is-' + key },
+          `${counts[key] ?? 0} ${key === 'empty' ? 'Empty' : CASE_STOCK[key]}`))),
+      h('footer', null, caseLink(product.url, [product.brand, product.sku].join(' ')) || product.sku,
+        ' · ', product.dimensionsText, ' ', caseLink(product.homeDepotUrl, 'Home Depot')));
+    return detail;
+  }
+  detail.append(h('div', { class: 'case-row' }, caseIdentity(cup),
+    h('span', { class: 'case-stock is-' + cup.status }, CASE_STOCK[cup.status])),
+    h('strong', { class: 'case-full-label' }, cup.label || cup.name || 'Empty cup'));
+  if (cup.empty) {
+    detail.append(h('span', { class: 'case-muted' }, cup.kind === 'well'
+      ? 'Empty open well — tap Edit to assign a part or clear the well.'
+      : 'Empty yellow cup installed — tap Edit to assign a part or remove cup.'));
+    return detail;
+  }
+  const source = cup.source === 'photo' ? ['Estimated', caseDate(product.photo)].filter(Boolean).join(' · ')
+    : cup.source === 'catalog' ? 'Catalog · verify' : cup.source === 'sheet' ? 'Sheet' : 'Local edit';
+  const count = `${cup.qty ?? '—'} / ${cup.min ?? '—'} ${cup.unit || 'ea'}`;
+  const facts = h('dl');
+  function fact(key, value) {
+    facts.append(h('dt', null, key), h('dd', null, value || h('span', { class: 'case-muted' }, 'Unverified')));
+  }
+  if (cup.name !== cup.label) fact('Name', cup.name);
+  fact('Spec', cup.spec);
+  fact('Drive tool', cup.driveTool);
+  if (cup.material) fact('Material', cup.material);
+  if (cup.packQty != null && cup.packQty !== '') fact('Pack qty', cup.packQty);
+  fact('Count / Min', cup.qty == null && cup.min == null ? source : count);
+  if (cup.qty != null || cup.min != null) fact('Source', source);
+  fact('SKU', cup.sku);
+  fact('Vendor', cup.vendor);
+  detail.append(facts);
+  const link = caseLink(cup.url, 'Reorder / Product link');
+  if (link) detail.append(link);
+  return detail;
+}
+
+function casePosition({ col, row }) {
+  return row === 2 ? (col === 0 ? 'BL' : 'BR') : (row === 0 ? 'T' : 'M') + (col + 1);
+}
+
+function caseIdentity(cup) {
+  return h('span', { class: 'case-row' }, h('span', { class: 'od-code' }, casePosition(cup)),
+    h('span', { class: 'case-badge' }, cup.kind === 'well' ? 'Open well' : `${cup.colSpan}×${cup.rowSpan}`));
+}
+
+function renderOrganizer(slot, onCommitted, { cases, caseUi: ui = {} }) {
+  const root = h('div', { class: 'od-inset od-case', 'data-slot': slot.id });
+  const photo = slot.caseProduct.photo;
+  const current = () => ui.draft || slot;
+  const findCup = (id) => current().compartments?.find((cup) => cup.id === id);
+  const targeting = () => ui.movingCupId || ui.assigningId;
+  const dirty = () => !!(ui.draft?.dirty || ui.invalid?.size);
+  const status = h('div', { class: 'case-message', role: 'status', 'aria-live': 'polite' });
+  ui.surface ||= 'tray';
+  ui.invalid ??= new Map();
+
+  function report(message, error = false) {
+    ui.notice = message;
+    status.classList.toggle('is-error', error);
+    status.textContent = message || '';
+  }
+
+  function stopTargeting() {
+    ui.movingCupId = null;
+    ui.assigningId = null;
+  }
+
+  root.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && targeting()) {
+      e.preventDefault();
+      stopTargeting();
+      ui.notice = '';
+      draw(ui.selectedCupId ? '.case-cup[aria-pressed=true]' : '.case-save', true);
+    }
+  });
+
+  function finish(notice) {
+    stopTargeting();
+    ui.invalid.clear();
+    Object.assign(ui, { draft: null, conflicts: null, detailsOpen: false, notice, surface: 'tray' });
+    if (notice) {
+      ui.recovered = '';
+      ui.highlightCupIds = [];
+      ui.restoreFocus = true;
+      onCommitted?.(slot);
+    }
+    if (!notice || root.isConnected || !onCommitted) draw('.case-edit');
+  }
+
+  function save(force = false) {
+    const invalid = ui.invalid.values().next().value;
+    if (invalid) {
+      if (invalid.cupId) ui.selectedCupId = invalid.cupId;
+      else ui.detailsOpen = true;
+      draw(`[name="${invalid.name}"]`, true);
+      report(invalid.error, true);
+      return;
+    }
+    const result = cases.commit(slot, ui.draft, { force });
+    if (result.ok) return finish('Saved on this device');
+    if (result.conflicts?.length) {
+      ui.conflicts = result.conflicts;
+      draw('.case-conflict button', true);
+    }
+    report(result.error || 'Unable to save. Your draft is still here.', true);
+    if (!ui.conflicts) status.scrollIntoView({ block: 'nearest' });
+  }
+
+  function reset() {
+    if (!window.confirm('Reset this case to its latest sheet or factory layout? Local edits and this draft will be discarded.')) return;
+    const result = cases.reset(slot);
+    if (!result.ok) return report(result.error || 'Unable to reset this case.', true);
+    ui.selectedCupId = null;
+    finish('Case reset on this device');
+  }
+
+  function act(action, focus) {
+    const result = cases.tryAction(ui.draft, action);
+    if (!result.ok) {
+      report(result.error || 'That placement is unavailable.', true);
+      if (action.type === 'editCup') root.querySelector('.case-stock-error').textContent = status.textContent;
+      return;
+    }
+    ui.draft = result.draft;
+    if (['applyPreset', 'remove'].includes(action.type) || action.patch?.empty) {
+      for (const [key, entry] of ui.invalid) if (entry.cupId === action.cupId) ui.invalid.delete(key);
+    }
+    if (action.type === 'remove') ui.selectedCupId = null;
+    else ui.selectedCupId = result.selectedCupId || action.cupId ||
+      ui.draft.compartments.find((c) => c.col === action.col && c.row === action.row)?.id;
+    stopTargeting();
+    ui.highlightCupIds = [];
+    ui.notice = '';
+    draw(focus || '.case-cup[aria-pressed=true]');
+  }
+
+  function switchSurface(surface) {
+    if (surface === ui.surface) return;
+    const rail = root.closest('.od-tray');
+    if (surface === 'photo') {
+      ui.trayScroll = { top: rail?.scrollTop, page: window.scrollY };
+    }
+    ui.surface = surface;
+    draw('.case-switch [aria-pressed=true]');
+    if (surface === 'tray' && ui.trayScroll) {
+      if (rail) rail.scrollTop = ui.trayScroll.top || 0;
+      if (window.scrollY !== ui.trayScroll.page) window.scrollTo(0, ui.trayScroll.page);
+      ui.trayScroll = null;
+    }
+  }
+
+  function header(showPhoto) {
+    const group = h('div', { class: 'od-seg case-switch', role: 'group', 'aria-label': 'Case view' });
+    for (const surface of photo ? ['tray', 'photo'] : ['tray']) {
+      const active = ui.surface === surface;
+      group.append(caseButton(surface === 'tray' ? 'Tray' : 'Photo', () => switchSurface(surface),
+        { class: active ? 'on' : '', 'aria-pressed': String(active) }));
+    }
+    const controls = h('div', { class: 'case-row' });
+    if (ui.draft) {
+      controls.append(caseButton('Save', () => save(), { class: 'od-btn primary case-save', disabled: showPhoto }),
+        caseButton('Cancel', () => finish(''), { disabled: showPhoto }));
+    } else if (cases) {
+      controls.append(caseButton('Edit', () => {
+        ui.draft = cases.begin(slot);
+        ui.notice = '';
+        draw('.case-save');
+      }, { class: 'od-btn case-edit', disabled: showPhoto }));
+    }
+    return h('div', { class: 'case-head' }, group,
+      !photo && h('span', { class: 'case-badge case-provisional' }, 'Layout unverified · No photo yet'),
+      ui.draft && h('span', { class: 'case-badge case-dirty', hidden: !dirty() }, 'Unsaved'), controls);
+  }
+
+  function paintCup(button, cup) {
+    const label = [cases?.posCode(cup.col, cup.row) || casePosition(cup), cup.label, cup.name, CASE_STOCK[cup.status]]
+      .filter(Boolean).join(', ');
+    button.setAttribute('aria-label', label);
+    button.title = label;
+    button.replaceChildren(h('span', { class: 'case-tape' }, cup.label || cup.name || ''),
+      h('span', { class: 'case-stock is-' + cup.status }, cup.empty ? '—' : CASE_STOCK[cup.status]));
+  }
+
+  function trayGrid() {
+    const grid = h('div', { class: 'case-tray', role: 'group', 'aria-label': 'Organizer tray, handle at front' });
+    const owners = new Map();
+    const positions = [];
+    const cellKey = (col, row) => row * 5 + col;
+    const placement = (col, row, w = 1, height = 1) => ({
+      gridColumn: `${col + 1} / span ${w}`, gridRow: `${row + 1} / span ${height}`,
+    });
+    for (const cup of current().compartments || []) {
+      if (cases) {
+        for (const { col, row } of cases.cupCells(cup)) owners.set(cellKey(col, row), cup);
+      } else {
+        for (let r = 0; r < cup.rowSpan; r++) for (let c = 0; c < cup.colSpan; c++) {
+          owners.set(cellKey(cup.col + c, cup.row + r), cup);
+        }
+        if (cup.kind === 'well') owners.set(4, cup);
+      }
+    }
+    function highlight(id) {
+      const legal = id && cases.legalTargets(ui.draft, id);
+      for (const { cell, col, row, cup } of positions) {
+        const target = ui.assigningId ? !cup || cup.empty : legal && (cup
+          ? legal.swap.some((t) => t.cupId === cup.id)
+          : legal.move.some((t) => t.col === col && t.row === row));
+        cell.classList.toggle('is-target', !!target);
+        if (targeting()) cell.setAttribute('aria-disabled', String(!target));
+      }
+    }
+    function activate(cell, col, row, cup) {
+      if (targeting() && !cell.classList.contains('is-target')) {
+        return report('Choose a highlighted position or cancel placement.', true);
+      }
+      if (ui.movingCupId) {
+        act({ type: 'moveOrSwap', cupId: ui.movingCupId, targetCol: col, targetRow: row });
+      } else if (ui.assigningId) {
+        act({ type: 'assign', unplacedId: ui.assigningId, ...(cup ? { cupId: cup.id } : { col, row }) });
+      } else if (cup) {
+        ui.selectedCupId = cup.id;
+        ui.notice = '';
+        draw('.case-cup[aria-pressed=true]');
+      } else if (ui.draft) {
+        act({ type: 'add', col, row });
+      }
+    }
+    let draggedId = null;
+    for (let row = 0; row < 3; row++) for (let col = 0; col < 5; col++) {
+      if (row === 2 && col > 0 && col < 4) {
+        if (col === 1) grid.append(h('div', { class: 'case-handle', title: 'Carry handle' },
+          h('span', null, current().label)));
+        continue;
+      }
+      const cup = owners.get(cellKey(col, row));
+      const well = cup?.kind === 'well';
+      const extension = well && col === 4 && row === 0;
+      if (cup && !extension && (cup.col !== col || cup.row !== row)) continue;
+      const cell = h(cup || ui.draft ? 'button' : 'div', {
+        type: cup || ui.draft ? 'button' : null,
+        class: cup ? 'case-cup' : 'case-hole',
+        style: cup && !extension ? placement(col, row, cup.colSpan, cup.rowSpan) : placement(col, row),
+      });
+      if (cup) {
+        cell.dataset.cupId = cup.id;
+        cell.classList.toggle('case-well', well);
+        cell.classList.toggle('is-match', !!ui.highlightCupIds?.includes(cup.id));
+        cell.setAttribute('aria-pressed', String(cup.id === ui.selectedCupId));
+        if (extension) {
+          cell.classList.add('case-extension');
+          cell.tabIndex = -1;
+          cell.setAttribute('aria-hidden', 'true');
+          cell.addEventListener('mousedown', (e) => e.preventDefault());
+        } else paintCup(cell, cup);
+      } else if (ui.draft) {
+        cell.textContent = '+';
+        cell.setAttribute('aria-label', `${targeting() ? 'Place at' : 'Add cup at'} ${cases.posCode(col, row)}`);
+      } else cell.setAttribute('aria-hidden', 'true');
+      if (cup || ui.draft) cell.addEventListener('click', () => activate(cell, col, row, cup));
+      if (ui.draft && !targeting() && !well) {
+        if (cup) {
+          cell.draggable = true;
+          cell.addEventListener('dragstart', (e) => {
+            draggedId = cup.id;
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', cup.id);
+            highlight(draggedId);
+          });
+          cell.addEventListener('dragend', () => { draggedId = null; highlight(null); });
+        }
+        cell.addEventListener('dragover', (e) => { if (draggedId) e.preventDefault(); });
+        cell.addEventListener('drop', (e) => {
+          if (!draggedId) return;
+          e.preventDefault();
+          act({ type: 'moveOrSwap', cupId: draggedId, targetCol: col, targetRow: row });
+        });
+      }
+      positions.push({ cell, col, row, cup });
+      grid.append(cell);
+    }
+    if (targeting()) highlight(ui.movingCupId);
+    return grid;
+  }
+
+  function targetBanner() {
+    return h('div', { class: 'case-banner case-row' },
+      h('span', null, ui.assigningId ? 'Tap a highlighted empty cup or cavity to assign'
+        : 'Tap any highlighted cell to move or swap'),
+      caseButton('Cancel', () => { stopTargeting(); ui.notice = ''; draw('.case-save'); }));
+  }
+
+  function unplacedList(items) {
+    return h('section', { class: 'case-unplaced', tabindex: -1 },
+      h('strong', null, 'Unplaced items'),
+      items.map((item) => h('div', { class: 'case-row' },
+        h('span', null, [item.name, item.sku, item.qty == null ? '' : `${item.qty} ${item.unit || 'ea'}`].filter(Boolean).join(' · ')),
+        ui.draft && caseButton('Assign', () => {
+          ui.movingCupId = null;
+          ui.assigningId = item.id;
+          ui.notice = '';
+          draw('.case-banner button', true);
+        }, { 'aria-label': `Assign ${item.name}` }))));
+  }
+
+  function conflictBanner() {
+    const fields = ui.conflicts.map((entry) => typeof entry === 'string' ? entry
+      : [entry?.cupId, entry?.field || entry?.fields?.join(', ') || entry?.message].filter(Boolean).join(' · '));
+    return h('div', { class: 'case-conflict case-banner' },
+      h('strong', null, 'Changed since you started editing'),
+      h('div', null, fields.join(', ')),
+      h('div', { class: 'case-row' },
+        caseButton('Keep mine', () => save(true), { class: 'od-btn primary' }),
+        caseButton('Use latest', () => {
+          stopTargeting();
+          ui.invalid.clear();
+          ui.draft = cases.begin(slot);
+          ui.conflicts = null;
+          ui.notice = 'Latest case loaded';
+          draw('.case-save');
+        })));
+  }
+
+  function editField(cupId, field, title, maxlength, options = {}) {
+    const record = cupId ? findCup(cupId) : ui.draft;
+    const key = (cupId || '') + '/' + field;
+    const invalid = ui.invalid.get(key);
+    const numeric = ['qty', 'min', 'packQty'].includes(field);
+    const value = invalid?.value ?? record[field] ?? '';
+    const input = h(field === 'spec' ? 'textarea' : 'input', {
+      name: field, maxlength: numeric ? null : maxlength, autocomplete: 'off', rows: field === 'spec' ? 3 : null,
+      type: field === 'spec' ? null : field === 'url' ? 'url' : 'text',
+      inputmode: numeric ? 'numeric' : null, placeholder: numeric ? 'Unknown' : null,
+      'aria-invalid': String(!!invalid), ...options,
+    });
+    input.value = value;
+    const errorNode = h('span', { class: 'case-error', 'aria-live': 'polite' }, invalid?.error);
+    input.addEventListener('input', () => {
+      const raw = input.value;
+      let error;
+      const cup = cupId && findCup(cupId);
+      if (input.required && !raw.trim()) error = `${title} is required.`;
+      if (numeric && raw && (!/^\d+$/.test(raw) || Number(raw) > 9999999)) error = 'Enter a whole number from 0 to 9999999 or leave blank.';
+      if (field === 'packQty' && raw && Number(raw) === 0) error = 'Enter a positive pack size or leave blank.';
+      if (field === 'url' && raw && !caseUrl(raw)) error = 'Enter an HTTPS link without credentials.';
+      const patch = { [field]: numeric ? (raw ? Number(raw) : null) : raw };
+      if (cup?.empty && field === 'name' && raw.trim()) Object.assign(patch, { empty: false, status: 'ok' });
+      if (!error) {
+        const result = cases.tryAction(ui.draft, cupId ? { type: 'editCup', cupId, patch } : { type: 'editCase', ...patch });
+        if (!result.ok) error = result.error || 'Check this value.';
+        else ui.draft = result.draft;
+      }
+      if (error) ui.invalid.set(key, { cupId, name: input.name, value: raw, error });
+      else ui.invalid.delete(key);
+      input.setAttribute('aria-invalid', String(!!error));
+      errorNode.textContent = error || '';
+      report(error || '', !!error);
+      root.querySelector('.case-dirty').hidden = !dirty();
+      if (error) return;
+      if (cupId) {
+        const next = findCup(cupId);
+        const selected = root.querySelector('.case-cup[aria-pressed=true]');
+        if (selected) paintCup(selected, next);
+        root.querySelector('[name=status]').value = next.status;
+        if (field === 'min' || field === 'qty') root.querySelector('.case-stock-error').textContent = '';
+        if (cup.empty && !next.empty) {
+          root.querySelector('[name=name]').required = true;
+          root.querySelectorAll('[data-product]').forEach((node) => { node.disabled = false; });
+          const hint = root.querySelector('.case-empty-hint');
+          if (hint) hint.hidden = true;
+        }
+      } else if (field === 'label') root.querySelector('.case-handle span').textContent = ui.draft.label;
+    });
+    return h('label', null, title, input, errorNode);
+  }
+
+  function presetPicker(cupId) {
+    const select = h('select', { name: 'preset' }, h('option', { value: '' }, 'Choose a part…'));
+    const groups = new Map();
+    for (const preset of cases.CATALOG_PRESETS || []) {
+      const label = /nuts|washer/i.test(preset.group) ? 'Nuts & Washers'
+        : /shaft|motion/i.test(preset.group) ? 'Shaft & Motion'
+        : /bearing/i.test(preset.group) ? 'Bearings' : /electrical/i.test(preset.group) ? 'Electrical' : 'Fasteners';
+      if (!groups.has(label)) {
+        groups.set(label, h('optgroup', { label }));
+        select.append(groups.get(label));
+      }
+      groups.get(label).append(h('option', { value: preset.key }, [preset.name || preset.label, preset.sku].filter(Boolean).join(' · ')));
+    }
+    select.addEventListener('change', () => {
+      if (select.value) act({ type: 'applyPreset', cupId, presetKey: select.value }, '[name=preset]');
+    });
+    return h('label', null, 'Quick-fill verified part', select);
+  }
+
+  function arrangement(cup) {
+    const cupId = cup.id;
+    const well = cup.kind === 'well';
+    const bar = h('div', { class: 'case-arrange' });
+    if (!well) {
+      const sizes = h('div', { class: 'case-sizes', role: 'group', 'aria-label': 'Cup size' });
+      for (const { colSpan, rowSpan, ok, reason } of cases.legalSizes(ui.draft, cupId)) {
+        const active = cup.colSpan === colSpan && cup.rowSpan === rowSpan;
+        const name = colSpan === 2 ? 'Wide' : rowSpan === 2 ? 'Tall' : 'Small';
+        sizes.append(caseButton(`${colSpan}×${rowSpan} ${name}`, () => {
+          if (!active) act({ type: 'resize', cupId, colSpan, rowSpan }, '.case-sizes [aria-pressed=true]');
+        }, { class: 'od-btn' + (active ? ' on' : ''), 'aria-pressed': String(active), disabled: !ok, title: reason }));
+      }
+      bar.append(sizes, caseButton('Move / Swap', () => {
+        ui.movingCupId = ui.movingCupId ? null : cupId;
+        ui.assigningId = null;
+        ui.notice = '';
+        draw(ui.movingCupId ? '.case-banner button' : '.case-move', true);
+      }, { class: 'od-btn case-move', 'aria-pressed': String(ui.movingCupId === cupId) }));
+    }
+    const remove = well ? 'Clear well' : 'Remove cup';
+    const confirmation = h('div', { class: 'case-banner case-confirm', hidden: true });
+    const trigger = caseButton(remove, () => {
+      const latest = findCup(cupId);
+      const count = latest.qty == null ? 'count unknown' : `${latest.qty} ${latest.unit}`;
+      confirmation.replaceChildren(h('span', null, `${remove}? ${latest.name || latest.label || 'Empty cup'} · ${count}`),
+        h('div', { class: 'case-row' },
+          caseButton('Confirm', () => act({ type: 'remove', cupId }, '.case-hole'), { class: 'od-btn danger' }),
+          caseButton('Cancel', () => { confirmation.hidden = true; trigger.focus(); })));
+      confirmation.hidden = false;
+      confirmation.querySelector('button').focus();
+    }, { class: 'od-btn danger' });
+    bar.append(trigger, confirmation);
+    return bar;
+  }
+
+  function cupForm(cup) {
+    const cupId = cup.id;
+    const product = { 'data-product': '', disabled: cup.empty };
+    const stock = h('select', { name: 'status', ...product },
+      Object.entries(CASE_STOCK).map(([value, label]) => h('option', { value }, label)));
+    stock.value = cup.status;
+    stock.addEventListener('change', () => {
+      const live = findCup(cupId);
+      const next = stock.value;
+      stock.value = live.status;
+      if (next === 'empty' && !window.confirm(`Clear ${live.name} and its stock details? The cup will stay in place.`)) return;
+      act({ type: 'editCup', cupId, patch: { status: next, empty: next === 'empty' } }, next === 'empty' ? '[name=name]' : '[name=status]');
+    });
+    return h('div', { class: 'case-form' }, caseIdentity(cup), presetPicker(cupId), arrangement(cup),
+      editField(cupId, 'label', 'Tape label', 48),
+      cup.empty && h('span', { class: 'case-muted case-empty-hint' }, 'Choose a verified part or enter a name to assign this cup.'),
+      editField(cupId, 'name', 'Name', 160, { required: !cup.empty }),
+      h('label', null, 'Status', stock, h('span', { class: 'case-error case-stock-error' })),
+      h('div', { class: 'case-pair' }, editField(cupId, 'qty', 'Qty', 7, product), editField(cupId, 'min', 'Min', 7, product)),
+      h('span', { class: 'case-muted' }, 'Leave unknown counts blank. Known counts determine status.'),
+      editField(cupId, 'unit', 'Unit', 16, { ...product, required: true }),
+      editField(cupId, 'spec', 'Spec', 320, product),
+      editField(cupId, 'driveTool', 'Drive tool', 80, product),
+      editField(cupId, 'material', 'Material', 80, product),
+      editField(cupId, 'packQty', 'Pack qty', 7, product),
+      editField(cupId, 'sku', 'SKU', 80, product),
+      editField(cupId, 'vendor', 'Vendor', 80, product),
+      editField(cupId, 'url', 'Reorder URL (HTTPS)', 2048, product));
+  }
+
+  function editor(cup) {
+    const details = h('details', { open: !!ui.detailsOpen },
+      h('summary', null, 'Case details'),
+      h('div', { class: 'case-form' },
+        editField(null, 'label', 'Handle tape label', 32, { required: true, name: 'case-label' }),
+        editField(null, 'title', 'Long title', 120, { required: true }),
+        caseButton('Reset case', reset, { class: 'od-btn danger' })));
+    details.addEventListener('toggle', () => { if (details.isConnected) ui.detailsOpen = details.open; });
+    return h('div', { class: 'case-detail' }, details, cup ? cupForm(cup)
+      : h('div', { class: 'case-muted' }, 'Choose a cup to edit or tap + in a free position to add a cup.'));
+  }
+
+  function draw(focus, reveal = false) {
+    const meta = cases?.getMeta(slot) || {};
+    const showPhoto = !!photo && ui.surface === 'photo';
+    const selected = findCup(ui.selectedCupId);
+    const items = ui.draft?.unplacedItems || meta.unplacedItems || [];
+    root.replaceChildren(header(showPhoto));
+    if (showPhoto) {
+      root.append(casePhoto(photo, meta.isModified || dirty(), () => switchSurface('tray')));
+    } else {
+      if (ui.recovered) root.append(h('span', { class: 'case-muted' }, ui.recovered));
+      if (ui.conflicts) root.append(conflictBanner());
+      if (targeting()) root.append(targetBanner());
+      root.append(trayGrid(), status);
+      report(ui.notice || '');
+      root.append(ui.draft ? editor(selected) : caseInspector(slot, selected, meta));
+      if (items.length) root.append(unplacedList(items));
+      if (targeting() && !root.querySelector('.is-target')) report('No available position. Cancel and free space first.', true);
+    }
+    if (focus) root.querySelector(focus)?.focus({ preventScroll: !reveal });
+  }
+
+  draw();
+  return root;
+}
+
 function compartmentsFor(slot) {
   const comps = toArray(slot && slot.compartments);
   if (comps.length) return comps;
@@ -3332,12 +4813,16 @@ function compartmentsFor(slot) {
 }
 
 /**
- * Interactive compartment tray. Clicking a cell cycles Full → Low → Out → Full,
+ * Modular cases are inspect-only until Edit. Legacy cells cycle Full → Low → Out → Full,
  * mutates the compartment (status + fill), then calls
  * `onClickCompartment(compartment, nextStatus, slot)`.
  * @returns {HTMLElement}
  */
-function renderTarkovGrid(slot, onClickCompartment, { categoryMeta } = {}) {
+function renderTarkovGrid(slot, onClickCompartment, opts = {}) {
+  if (opts.cases?.isModular(slot) || slot?.caseProduct?.version === 1) {
+    return renderOrganizer(slot, onClickCompartment, opts);
+  }
+  const { categoryMeta } = opts;
   const root = h('div', { class: 'uiw-root uiw-tarkov' });
   let activeId = null;
   const comps = compartmentsFor(slot);
@@ -4468,8 +5953,21 @@ function drawReceiving(container, st, flashId) {
               title: slot ? '' : 'Target shelf not found',
               onClick: () => {
                 if (line.received) return;
+                let item;
+                if (o.cases?.isModular(slot)) {
+                  const result = o.cases.receive(slot, line);
+                  if (!result.ok) {
+                    soundFX.errorThud();
+                    row.querySelector('[role="alert"]')?.remove();
+                    row.append(h('span', { role: 'alert', style: { gridColumn: '1 / -1', overflowWrap: 'anywhere' } },
+                      result.error || 'Could not receive this item.'));
+                    return;
+                  }
+                  item = result.item;
+                } else {
+                  item = receiveLine(line, slot);
+                }
                 soundFX.scanBeep();
-                const item = receiveLine(line, slot);
                 line.received = true;
                 setTimeout(() => soundFX.snapHome(), 120);
                 if (lines.every((l) => l.received)) setTimeout(() => soundFX.wledChime(), 320);
@@ -6398,7 +7896,7 @@ function createStorageRoom3D({ canvas, stageWrap, overlayLayer, fixtures = [], s
       for (const sx of [-1, 1]) box(parent, 0.12, 0.08, 0.04, P.yellow, sx * bw * 0.32, bh * 0.28, bd / 2 + 0.01);
       box(parent, 0.3, 0.05, 0.05, P.black, 0, bh * 0.3, bd / 2 + 0.02);
     }
-    labelPlane(parent, TX.boxLabel(slot.id, slot.label || slot.title || slot.id, catHex(slot.category)), 0.62, 0.186, -0.24, isTub ? -0.02 : -0.06, bd / 2 + 0.03);
+    return labelPlane(parent, TX.boxLabel(slot.id, slot.label || slot.title || slot.id, catHex(slot.category)), 0.62, 0.186, -0.24, isTub ? -0.02 : -0.06, bd / 2 + 0.03);
   }
   function makeGhost(parent, pos, size, id) {
     const gg = new THREE.Group(); gg.position.copy(pos); parent.add(gg);
@@ -7221,7 +8719,11 @@ function createStorageRoom3D({ canvas, stageWrap, overlayLayer, fixtures = [], s
     const bw = 1.3, bh = isTub ? 0.5 : 0.42, bd = 0.95;
     const home = new V3(omegaColX(col), omegaRowBase(row) + bh / 2, -0.68);
     const rec = makeRec(s, omega.group, home, new V3(bw, bh, bd));
-    buildOrganizer(rec.visual, s, bw, bh, bd, isTub);
+    const front = buildOrganizer(rec.visual, s, bw, bh, bd, isTub);
+    if (s.caseProduct?.version === 1) {
+      rec.frontLabel = front;
+      rec.frontText = s.label || s.title || s.id;
+    }
     addAccent(rec, 0.62, 0.035, -0.24, (isTub ? -0.02 : -0.06) - 0.12, bd / 2 + 0.031);
     rec.mover = { home: home.clone(), bench: home.clone(), from: home.clone(), to: home.clone(), p: 1, ghost: makeGhost(omega.group, home, new V3(bw, bh, bd), s.id), out: false };
     rec.strip = omega.hutchStrip; rec.seg = stripSeg(omega.hutchStrip, home.x - 0.68, home.x + 0.68);
@@ -7410,6 +8912,9 @@ function createStorageRoom3D({ canvas, stageWrap, overlayLayer, fixtures = [], s
   };
   const isCheckedOut = (s) => !!s && s.current != null && s.current !== (s.home ?? s.id);
   function slotHealth(s) {
+    if (s.caseProduct?.version === 1) {
+      return s.items.reduce((level, item) => Math.max(level, item.status === 'out' ? 2 : item.status === 'low' ? 1 : 0), 0);
+    }
     let lvl = 0;
     for (const it of s.items || []) {
       const hasQty = typeof it.qty === 'number';
@@ -7427,6 +8932,10 @@ function createStorageRoom3D({ canvas, stageWrap, overlayLayer, fixtures = [], s
   function refreshDerived() {
     for (const rec of recs.values()) {
       const s = rec.slot;
+      if (rec.frontLabel && rec.frontText !== (s.label || s.title || s.id)) {
+        rec.frontText = s.label || s.title || s.id;
+        rec.frontLabel.material.map = TX.boxLabel(s.id, rec.frontText, catHex(s.category));
+      }
       rec.flags.sel = rec.id === state.selectedId;
       rec.flags.match = state.matchIds.has(rec.id);
       rec.flags.bom = state.bomIds.has(rec.id);
@@ -7717,11 +9226,11 @@ function createStorageRoom3D({ canvas, stageWrap, overlayLayer, fixtures = [], s
   function setPin(pin, rec) {
     if (!pin) return;
     if (!rec) { if (pin.shown) { pin.el.style.transform = 'translate(-9999px,-9999px)'; pin.shown = false; } pin.id = null; return; }
-    const key = rec.id + ':' + fixturesVersion + ':' + (rec.mover?.out ? 1 : 0);
+    const label = rec.slot.label || rec.slot.title || '';
+    const key = rec.id + ':' + fixturesVersion + ':' + (rec.mover?.out ? 1 : 0) + ':' + label;
     if (pin.id !== key) {
       pin.id = key;
       const d = walkDistance(rec);
-      const label = rec.slot.label || rec.slot.title || '';
       const out = rec.mover?.out ? ' · <span style="color:var(--warning,#f59e0b)">on bench</span>' : '';
       if (BLUEPRINT) {
         pin.body.innerHTML =
@@ -8314,7 +9823,7 @@ function hashText(str) {
 }
 
 // ---- Apply live rows onto SLOTS in place ----
-function applyRowsToSlots(rows, SLOTS) {
+function applyRowsToSlots(rows, SLOTS, cases) {
   const slotByNorm = new Map();
   for (const s of SLOTS) slotByNorm.set(normId(s.id), s);
 
@@ -8330,6 +9839,7 @@ function applyRowsToSlots(rows, SLOTS) {
     grouped.get(slot.id).push(row);
   }
 
+  const modularRows = new Map();
   let itemCount = 0;
   for (const [slotId, slotRows] of grouped.entries()) {
     const slot = SLOTS.find((s) => s.id === slotId);
@@ -8338,9 +9848,10 @@ function applyRowsToSlots(rows, SLOTS) {
     // Optional slot-level metadata from first row
     const first = slotRows[0];
     const titleOverride = pick(first, ['bin_shelf', 'bin_label', 'title', 'bin_name', 'box_name', 'container', 'slot_title']);
-    if (titleOverride) slot.title = titleOverride;
+    const modular = slot.caseProduct?.version === 1;
+    if (!modular && titleOverride) slot.title = titleOverride;
     const labelOverride = pick(first, ['label', 'short_label']);
-    if (labelOverride) slot.label = labelOverride;
+    if (!modular && labelOverride) slot.label = labelOverride;
 
     // Checked-out state (supports native "On Bench?" checkbox AND/OR person name)
     const onBenchRaw = pick(first, ['on_bench', 'bench', 'checked_out_flag']);
@@ -8355,6 +9866,22 @@ function applyRowsToSlots(rows, SLOTS) {
         slot.current = slot.home;
         delete slot.checkedOutBy;
       }
+    }
+
+    if (modular) {
+      modularRows.set(slotId, slotRows.map(row => ({
+        label: labelOverride, title: titleOverride,
+        itemId: pick(row, ['item_id', 'itemId', 'targetItemId']),
+        cupId: pick(row, ['cup_id', 'cupId']),
+        name: pick(row, ITEM_NAME_KEYS),
+        sku: pick(row, ['sku', 'sku_part', 'part_number', 'mpn']),
+        vendor: pick(row, ['vendor', 'supplier', 'brand']),
+        unit: pick(row, ['unit', 'units']),
+        qty: pick(row, ['qty', 'quantity', 'count', 'stock', 'amount']),
+        min: pick(row, ['min_qty', 'min', 'min_stock', 'reorder', 'par']),
+        status: pick(row, ['status', 'level', 'state', 'health', 'stock_status']),
+      })));
+      continue;
     }
 
     // Battery slot telemetry override
@@ -8414,7 +9941,10 @@ function applyRowsToSlots(rows, SLOTS) {
     }
   }
 
+  const caseStats = cases?.applySheet(SLOTS, modularRows);
+  if (caseStats) itemCount += caseStats.matched + caseStats.unplaced;
   return {
+    caseStats,
     matchedSlots: grouped.size,
     itemCount,
     unmatchedIds: [...unmatched],
@@ -8475,13 +10005,14 @@ function buildInventoryRows(SLOTS, FIXTURES = []) {
 
   for (const s of ordered) {
     const { side, fixture } = getRoomLocation(s, fixtureById);
-    const items = s.items && s.items.length ? s.items : [{ name: s.title || s.id, qty: 1, min: 1, unit: 'ea', status: 'ok' }];
+    const modular = s.caseProduct?.version === 1;
+    const items = modular || s.items?.length ? s.items || [] : [{ name: s.title || s.id, qty: 1, min: 1, unit: 'ea', status: 'ok' }];
     const checkedOut = s.current !== s.home ? (s.checkedOutBy || 'Bench') : '';
     const isBattery = !!s.battery;
 
     for (const it of items) {
-      const qtyNum = Number.isFinite(Number(it.qty)) ? Number(it.qty) : 1;
-      const minNum = Number.isFinite(Number(it.min)) ? Number(it.min) : 1;
+      const qtyNum = modular ? it.qty ?? null : Number.isFinite(Number(it.qty)) ? Number(it.qty) : 1;
+      const minNum = modular ? it.min ?? null : Number.isFinite(Number(it.min)) ? Number(it.min) : 1;
       out.push({
         slotId: s.id,
         side,
@@ -8506,10 +10037,15 @@ function buildInventoryRows(SLOTS, FIXTURES = []) {
   return out;
 }
 
+function safeCell(value) {
+  const text = String(value ?? '');
+  return typeof value === 'string' && /^\s*[=+\-@]/.test(text) ? "'" + text : text;
+}
+
 // ---- Export clean human-readable CSV ----
 function exportSlotsToCsv(SLOTS, FIXTURES = []) {
   const esc = (v) => {
-    const s = String(v ?? '');
+    const s = safeCell(v);
     return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const rows = buildInventoryRows(SLOTS, FIXTURES);
@@ -8528,7 +10064,7 @@ function exportSlotsToCsv(SLOTS, FIXTURES = []) {
 
 // ---- Export clean TSV for instant copy-paste into sheets.new ----
 function exportSlotsToTsv(SLOTS, FIXTURES = []) {
-  const clean = (v) => String(v ?? '').replace(/[\t\r\n]+/g, ' ').trim();
+  const clean = (v) => safeCell(v).replace(/[\t\r\n]+/g, ' ').trim();
   const rows = buildInventoryRows(SLOTS, FIXTURES);
   const lines = [TEMPLATE_HEADERS.map(clean).join('\t')];
   for (const r of rows) {
@@ -8821,10 +10357,10 @@ function buildInventorySheetXml(rows) {
     const mut = alt ? 18 : 17;
     const stStyle = statusStyleId(r.status);
 
-    // Status uses a live formula for non-battery rows so changing Qty auto-updates Full / Low / Out
-    const statusCell = r.isBattery
+    // Keep estimated status literal until both counts have been measured.
+    const statusCell = r.isBattery || r.qty == null || r.min == null
       ? cellStr(`I${rn}`, r.status, stStyle)
-      : cellFormulaStr(`I${rn}`, `IF(F${rn}<=0,"Out",IF(F${rn}<G${rn},"Low","Full"))`, r.status, stStyle);
+      : cellFormulaStr(`I${rn}`, `IF(COUNT(F${rn}:G${rn})<2,"",IF(F${rn}<=0,"Out",IF(F${rn}<G${rn},"Low","Full")))`, r.status, stStyle);
 
     rowXmls.push(
       `<row r="${rn}" ht="20" customHeight="1">${[
@@ -9056,7 +10592,7 @@ function exportSlotsToXlsx(SLOTS, FIXTURES = [], CATEGORY_META = {}) {
 }
 
 // ---- Live Polling Controller ----
-function createSheetsSync({ SLOTS, FIXTURES = [], CATEGORY_META = {}, onSynced, onError } = {}) {
+function createSheetsSync({ SLOTS, FIXTURES = [], CATEGORY_META = {}, cases, onSynced, onError } = {}) {
   let source = null;
   let timer = null;
   let lastHash = null;
@@ -9114,6 +10650,7 @@ function createSheetsSync({ SLOTS, FIXTURES = [], CATEGORY_META = {}, onSynced, 
 
   async function syncNow({ force = false } = {}) {
     if (!source || syncing) return null;
+    const request = source;
     syncing = true;
     lastError = null;
     try {
@@ -9122,12 +10659,14 @@ function createSheetsSync({ SLOTS, FIXTURES = [], CATEGORY_META = {}, onSynced, 
       let primaryErr = null;
       try {
         text = await fetchUrlText(source.fetchUrl);
-        rows = parsePayload(text, source.kind);
+        if (request !== source) return null;
+        rows = parsePayload(text, request.kind);
       } catch (err) {
         if (/private/i.test(err?.message || '')) throw err;
         primaryErr = err;
       }
 
+      if (request !== source) return null;
       // Smart fallback: if _3D_Sync isn't present (older or custom sheet) or primary tab has 0 bins,
       // try Inventory, explicit gid, and default first tab seamlessly.
       if (source.kind === 'csv' && source.sheetId && countValidSlots(rows) === 0) {
@@ -9141,6 +10680,7 @@ function createSheetsSync({ SLOTS, FIXTURES = [], CATEGORY_META = {}, onSynced, 
         for (const altUrl of candidates) {
           try {
             const altText = await fetchUrlText(altUrl);
+            if (source !== request) return null;
             const altRows = parsePayload(altText, 'csv');
             if (countValidSlots(altRows) > 0) {
               text = altText;
@@ -9150,6 +10690,7 @@ function createSheetsSync({ SLOTS, FIXTURES = [], CATEGORY_META = {}, onSynced, 
               break;
             }
           } catch (altErr) {
+            if (request !== source) return null;
             if (/private/i.test(altErr?.message || '')) throw altErr;
           }
         }
@@ -9165,8 +10706,8 @@ function createSheetsSync({ SLOTS, FIXTURES = [], CATEGORY_META = {}, onSynced, 
       const changed = force || h !== lastHash;
 
       if (changed) {
+        lastStats = applyRowsToSlots(rows, SLOTS, cases);
         lastHash = h;
-        lastStats = applyRowsToSlots(rows, SLOTS);
         try { localStorage.setItem(STORAGE_CACHE_KEY, JSON.stringify({ url: source.raw, text })); } catch (_) {}
         if (typeof onSynced === 'function') onSynced({ ...lastStats, changed: true });
       } else {
@@ -9175,11 +10716,12 @@ function createSheetsSync({ SLOTS, FIXTURES = [], CATEGORY_META = {}, onSynced, 
       }
       return lastStats;
     } catch (err) {
+      if (request !== source) return null;
       lastError = err?.message || 'Could not reach Google Sheet';
       if (typeof onError === 'function') onError(lastError);
       return null;
     } finally {
-      syncing = false;
+      if (request === source) syncing = false;
     }
   }
 
@@ -9202,7 +10744,11 @@ function createSheetsSync({ SLOTS, FIXTURES = [], CATEGORY_META = {}, onSynced, 
       if (typeof onError === 'function') onError(lastError);
       return false;
     }
+    stopPolling();
+    if (source && source.raw !== parsed.raw) cases?.clearSheet(SLOTS);
     source = parsed;
+    syncing = false;
+    lastStats = null;
     lastHash = null;
     saveUrl(parsed.raw);
     const stats = await syncNow({ force: true });
@@ -9215,7 +10761,9 @@ function createSheetsSync({ SLOTS, FIXTURES = [], CATEGORY_META = {}, onSynced, 
 
   function disconnect() {
     stopPolling();
+    cases?.clearSheet(SLOTS);
     source = null;
+    syncing = false;
     lastHash = null;
     lastStats = null;
     lastError = null;
@@ -9279,11 +10827,11 @@ function createSheetsSync({ SLOTS, FIXTURES = [], CATEGORY_META = {}, onSynced, 
           const rows = parsePayload(cached.text, parsed.kind);
           if (rows.length) {
             lastHash = hashText(cached.text);
-            lastStats = applyRowsToSlots(rows, SLOTS);
+            lastStats = applyRowsToSlots(rows, SLOTS, cases);
           }
         }
       } catch (_) {}
-      setTimeout(() => { syncNow({ force: !lastStats }); startPolling(); }, 80);
+      setTimeout(() => { if (source === parsed) { syncNow({ force: !lastStats }); startPolling(); } }, 80);
     }
   }
 
@@ -9448,6 +10996,8 @@ function createOpsZoom({
         }
         changed = true;
       }
+      // A bin-level Zoom status has no cup identity.
+      if (s.caseProduct?.version === 1) continue;
       if (!s.battery && ov.status && s.items?.[0] && s.items[0].status !== ov.status) {
         const it = s.items[0];
         const min = it.min ?? 2;
@@ -10300,6 +11850,16 @@ function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSync, OpsZ
     ALL_LOOSE_ITEMS, INCOMING_DELIVERIES,
     getSlot, getFixture, getSlotAlertLevel, searchSlots, computeWalkDistanceFt,
   } = DataModel;
+  const cases = DataModel.Cases;
+  let safeLocalStorage = null;
+  try { safeLocalStorage = window.localStorage; } catch { /* Browsing policy can block access. */ }
+  const recovery = cases?.init(SLOTS, safeLocalStorage);
+  const caseUiBySlot = new Map();
+  function caseUi(slot) {
+    if (!cases?.isModular(slot)) return null;
+    if (!caseUiBySlot.has(slot.id)) caseUiBySlot.set(slot.id, { surface: 'tray', scrollTop: 0 });
+    return caseUiBySlot.get(slot.id);
+  }
   const { createStorageRoom3D } = SceneBuilder;
   const {
     soundFX, renderMiniQR, renderTarkovGrid, renderToolTraceMap, renderFloorplan2D,
@@ -10474,7 +12034,7 @@ function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSync, OpsZ
     const cleanOn = cleanupContext();
     room3d.updateState({
       slots: SLOTS,
-      selectedSlotId: state.selectedId,
+      selectedSlotId: state.searchMatchIds[0] || state.selectedId,
       searchMatchIds: state.searchMatchIds,
       viewMode: state.viewMode,
       lidOpen: state.lidOpen,
@@ -10489,13 +12049,14 @@ function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSync, OpsZ
   }
 
   function render2D() {
+    const selectedId = state.searchMatchIds[0] || state.selectedId;
     const routeIds = cleanupContext() && state.cleanupRouteSlotIds.length
       ? state.cleanupRouteSlotIds
-      : (state.selectedId ? [state.selectedId] : []);
+      : (selectedId ? [selectedId] : []);
     renderFloorplan2D(floorHost, {
       fixtures: FIXTURES,
       slots: SLOTS,
-      selectedId: state.selectedId,
+      selectedId,
       activeRouteIds: routeIds,
       getSlotPosition: (id) => room3d.getSlotWorldPosition(id),
       onSelectFixture(fixtureId) {
@@ -10520,6 +12081,16 @@ function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSync, OpsZ
   }
 
   // ---------------------------------------------------------------- navigation
+  function leaveSlot() {
+    if (state.screen !== 'slot') return true;
+    const ui = caseUiBySlot.get(state.selectedId);
+    if (ui?.draft) {
+      if ((ui.draft.dirty || ui.invalid?.size) && !window.confirm('Discard unsaved case edits?')) return false;
+      caseUiBySlot.delete(state.selectedId);
+    }
+    return true;
+  }
+
   function resetSlotUi() {
     state.lookInside = false;
     state.moreOpen = false;
@@ -10532,9 +12103,25 @@ function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSync, OpsZ
   }
 
   function openSlot(id, { focus = true, from } = {}) {
-    if (!getSlot(id)) return;
+    const slot = getSlot(id);
+    const opening = id !== state.selectedId || state.screen !== 'slot';
+    if (!slot || (opening && !leaveSlot())) return;
     if (state.screen !== 'slot') state.slotFrom = from || state.screen;
-    if (id !== state.selectedId || state.screen !== 'slot') resetSlotUi();
+    const ui = caseUi(slot);
+    if (opening) {
+      resetSlotUi();
+      state.lookInside = !!ui;
+      if (ui) Object.assign(ui, { surface: 'tray', selectedCupId: null, highlightCupIds: [], notice: '', scrollTop: 0 });
+    }
+    const query = state.searchQuery.trim();
+    if (ui && query) {
+      const ids = cases.match(slot, query);
+      state.lookInside = true;
+      Object.assign(ui, {
+        surface: 'tray', selectedCupId: ids.length === 1 ? ids[0] : null,
+        highlightCupIds: ids.length > 1 ? ids : [], movingCupId: null, assigningId: null,
+      });
+    }
     state.selectedId = id;
     state.screen = 'slot';
     clearSearch({ silent: true });
@@ -10555,6 +12142,8 @@ function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSync, OpsZ
 
   function go(screen) {
     if (screen === 'home') return goHome();
+    if (screen !== 'slot' && !leaveSlot()) return;
+    if (state.searchQuery) clearSearch({ silent: true });
     const prev = state.screen;
     state.screen = screen;
     state.listLimit = 5;
@@ -10568,6 +12157,7 @@ function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSync, OpsZ
   }
 
   function goHome() {
+    if (!leaveSlot()) return;
     state.screen = 'home';
     state.slotFrom = 'home';
     state.selectedId = null;
@@ -10582,6 +12172,7 @@ function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSync, OpsZ
   function goBackFromSlot() {
     const to = state.slotFrom || 'home';
     if (to === 'home') return goHome();
+    if (!leaveSlot()) return;
     state.screen = to;
     sync3D();
     render();
@@ -10622,7 +12213,8 @@ function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSync, OpsZ
     const found = findMatches(t);
     state.searchMatchIds = found.map((s) => s.id);
     if (found.length) {
-      state.selectedId = found[0].id;
+      // The camera previews a result. Keep the actual editor id until navigation succeeds.
+      if (state.screen !== 'slot') state.selectedId = found[0].id;
       dismissHint();
       if (state.stageView === '3d') room3d.focusSlot(found[0].id);
     }
@@ -10658,6 +12250,17 @@ function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSync, OpsZ
       meta: `${walkFt(s.id).toFixed(1)} ft`,
       onClick: () => { soundFX.click(); openSlot(s.id, { from: state.screen === 'slot' ? state.slotFrom : state.screen }); },
     }))));
+  }
+
+  function refreshInventory() {
+    if (state.searchQuery.trim()) {
+      const found = findMatches(state.searchQuery.trim());
+      state.searchMatchIds = found.map((s) => s.id);
+      renderResults(found);
+    }
+    if (bomContext()) computeBom();
+    sync3D();
+    render({ preserveEditor: true });
   }
 
   // ---------------------------------------------------------------- shared bits
@@ -10790,7 +12393,8 @@ function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSync, OpsZ
     // ---- Contextual actions
     const actions = h('div', { class: 'od-actions' });
 
-    const hasComps = Array.isArray(s.compartments) && s.compartments.length > 0;
+    const ui = caseUi(s);
+    const hasComps = !!ui || (Array.isArray(s.compartments) && s.compartments.length > 0);
     const hasTools = Array.isArray(s.tools) && s.tools.length > 0;
     if (hasComps || hasTools) {
       actions.append(h('button', {
@@ -10802,9 +12406,9 @@ function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSync, OpsZ
     if (s.zone === 'omega_upper') {
       const atHome = s.current === s.home;
       actions.append(h('button', {
-        type: 'button', class: `od-btn${atHome ? '' : ' on'}`,
+        type: 'button', 'data-checkout': '', class: `od-btn${atHome ? '' : ' on'}`,
         onClick: () => {
-          if (atHome) {
+          if (s.current === s.home) {
             soundFX.checkout();
             s.current = 'BENCH';
             s.checkedOutBy = 'You';
@@ -10849,7 +12453,9 @@ function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSync, OpsZ
     out.push(actions);
 
     // ---- Look inside
-    if (state.lookInside && (hasComps || hasTools)) {
+    if (state.lookInside && ui) {
+      out.push(renderTarkovGrid(s, refreshInventory, { categoryMeta: CATEGORY_META, cases, caseUi: ui }));
+    } else if (state.lookInside && (hasComps || hasTools)) {
       const inset = h('div', { class: 'od-inset' });
       if (hasComps) {
         inset.append(renderTarkovGrid(s, () => { sync3D(); }, { categoryMeta: CATEGORY_META }));
@@ -10881,7 +12487,22 @@ function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSync, OpsZ
             render();
           },
         }, s.missingFlag ? 'Mark found' : 'Report missing'),
-        tabBtn('add', 'Add item'));
+        ui ? h('button', {
+          type: 'button', class: 'od-btn',
+          onClick: () => {
+            state.moreOpen = false;
+            state.moreTab = null;
+            state.lookInside = true;
+            ui.draft ??= cases.begin(s);
+            const empty = ui.draft.compartments.find((cup) => cup.empty);
+            Object.assign(ui, {
+              surface: 'tray', movingCupId: null, assigningId: null, selectedCupId: empty?.id,
+              notice: empty ? 'Choose a verified part or enter its name.' : 'Tap + to add a cup. If the tray is full, make space first.',
+            });
+            render();
+            (tray.querySelector('[name=preset]') || tray.querySelector('.case-hole') || tray.querySelector('.case-cup'))?.focus();
+          },
+        }, 'Add item') : tabBtn('add', 'Add item'));
       out.push(row);
 
       if (state.moreTab === 'qr') {
@@ -10901,7 +12522,7 @@ function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSync, OpsZ
                 showToast(`Scanned · ${s.id}`);
               },
             }, 'Simulate scan')))));
-      } else if (state.moreTab === 'add') {
+      } else if (!ui && state.moreTab === 'add') {
         const input = h('input', { type: 'text', placeholder: 'Item name', 'aria-label': 'Item name', maxlength: '80' });
         const form = h('form', { class: 'od-add' }, input, h('button', { type: 'submit', class: 'od-btn primary' }, 'Add'));
         form.addEventListener('submit', (e) => {
@@ -10924,7 +12545,7 @@ function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSync, OpsZ
     }
 
     // ---- Items
-    out.push(itemsList(s));
+    if (!ui || !state.lookInside) out.push(itemsList(s));
     return out;
   }
 
@@ -10943,6 +12564,23 @@ function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSync, OpsZ
       return list;
     }
     const items = s.items || [];
+    const ui = caseUi(s);
+    if (ui) {
+      list.append(h('span', { class: 'od-item-meta' }, `${items.length} item${items.length === 1 ? '' : 's'}`));
+      for (const item of items) {
+        list.append(h('button', {
+          type: 'button', class: 'od-row',
+          onClick: () => {
+            state.lookInside = true;
+            Object.assign(ui, { surface: 'tray', selectedCupId: item.cupId, movingCupId: null, assigningId: null });
+            render();
+            tray.querySelector(item.cupId ? '.case-cup[aria-pressed=true]' : '.case-unplaced')?.focus();
+          },
+        }, h('span', { class: 'od-row-title' }, item.name),
+        h('span', { class: 'od-row-meta' }, item.cupId ? 'Inspect' : 'Unplaced')));
+      }
+      return list;
+    }
     const exact = s.tracking === 'exact' || s.tracking === 'raw_stock';
     for (const item of items) {
       const row = h('div', { class: 'od-item' }, h('span', { class: 'od-item-name', title: item.name }, item.name));
@@ -11076,6 +12714,7 @@ function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSync, OpsZ
   function screenShopDeliveries() {
     renderReceivingPanel(recvHost, {
       deliveries: INCOMING_DELIVERIES,
+      cases,
       slots: SLOTS,
       // ui-widgets already adds line.qty to the item and plays the sounds — don't double-add.
       onReceiveLine(_line, ctx) {
@@ -11083,7 +12722,8 @@ function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSync, OpsZ
         if (!slot) return;
         state.selectedId = slot.id;
         blink(slot.id);
-        sync3D();
+        if (cases?.isModular(slot)) refreshInventory();
+        else sync3D();
         if (state.stageView === '3d') room3d.focusSlot(slot.id);
         room3d.triggerReturnSnap(slot.id);
       },
@@ -11111,7 +12751,7 @@ function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSync, OpsZ
   function screenSheet() {
     const st = sheets ? sheets.getStatus() : { connected: false, rawUrl: '', stats: null, error: null, pollSeconds: 15 };
     const totalBins = SLOTS.length;
-    const totalParts = SLOTS.reduce((acc, s) => acc + ((s.items && s.items.length) || 1), 0);
+    const totalParts = SLOTS.reduce((acc, s) => acc + (s.items?.length || (cases?.isModular(s) ? 0 : 1)), 0);
 
     const input = h('input', {
       type: 'url',
@@ -11128,7 +12768,7 @@ function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSync, OpsZ
       soundFX.click();
       const ok = await sheets.connect(input.value);
       if (ok) showToast('Sheet synced');
-      render();
+      else refreshInventory();
     });
 
     const previewRows = sheets?.getPreviewRows ? sheets.getPreviewRows() : [];
@@ -11153,8 +12793,8 @@ function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSync, OpsZ
           h('td', { class: 'is-lock code' }, r.slotId),
           h('td', { class: 'is-lock' }, r.fixture.replace('Omega Case — ', 'Omega · ')),
           h('td', null, r.itemName),
-          h('td', { class: 'num' }, String(r.qty)),
-          h('td', { class: 'num' }, String(r.min)),
+          h('td', { class: 'num' }, String(r.qty ?? '')),
+          h('td', { class: 'num' }, String(r.min ?? '')),
           h('td', { class: 'ctr' }, h('span', { class: `od-tag ${statusCls(r.status)}` }, r.status)))))));
 
     const kids = [
@@ -11164,11 +12804,15 @@ function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSync, OpsZ
 
     if (st.connected && st.stats) {
       const ago = Math.max(0, Math.round((Date.now() - (st.stats.updatedAt || Date.now())) / 1000));
+      const warnings = st.stats.caseStats?.conflicts || [];
       kids.push(h('div', { class: 'od-sheet-step is-live' },
         h('div', { class: 'od-sheet-meta' },
           h('span', { class: 'od-tag ok' }, 'Live'),
           h('strong', null, `${st.stats.matchedSlots} bins · ${st.stats.itemCount} items`),
           h('span', null, `synced ${ago < 3 ? 'just now' : `${ago}s ago`} · every ${st.pollSeconds}s`)),
+        warnings.length ? h('details', { class: 'od-sheet-err', style: { overflowWrap: 'anywhere' } },
+          h('summary', null, `${warnings.length} organizer rows to review`),
+          warnings.map((warning) => h('div', null, warning))) : null,
         h('div', { class: 'od-actions' },
           h('button', {
             type: 'button', class: 'od-btn primary',
@@ -11189,7 +12833,7 @@ function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSync, OpsZ
           }, 'Export .xlsx'),
           h('button', {
             type: 'button', class: 'od-btn danger',
-            onClick: () => { soundFX.click(); sheets.disconnect(); showToast('Disconnected'); render(); },
+            onClick: () => { soundFX.click(); sheets.disconnect(); showToast('Disconnected'); refreshInventory(); },
           }, 'Disconnect')),
         form,
         st.error ? h('div', { class: 'od-sheet-err' }, st.error) : null));
@@ -11255,7 +12899,7 @@ function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSync, OpsZ
             input.value = viewUrl;
             const ok = await sheets.connect(viewUrl);
             if (ok) showToast('Connected to live template');
-            render();
+            else refreshInventory();
           },
         }, 'Try live template now') : null)));
 
@@ -11315,11 +12959,34 @@ function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSync, OpsZ
     soundBtn.title = muted ? 'Sound off' : 'Sound on';
   }
 
-  function render() {
+  function render({ preserveEditor = false } = {}) {
+    const ui = state.screen === 'slot' && caseUiBySlot.get(state.selectedId);
+    const previous = tray.querySelector('.od-case');
+    const sameCase = ui && previous?.dataset.slot === state.selectedId;
+    // Polling must leave active inputs (including composition and selection) attached.
+    if (preserveEditor && sameCase && ui.draft) {
+      const slot = getSlot(state.selectedId);
+      const checkout = tray.querySelector('[data-checkout]');
+      if (checkout) {
+        checkout.textContent = slot.current === slot.home ? 'Take to bench' : 'Return home';
+        checkout.classList.toggle('on', slot.current !== slot.home);
+      }
+      tray.querySelector('.od-bar-title').textContent = slot.title || slot.label || slot.id;
+      updateChrome();
+      return;
+    }
+    if (sameCase && !tray.hidden) ui.scrollTop = tray.scrollTop;
     const fn = SCREENS[state.screen] || screenHome;
     const kids = fn();
     tray.replaceChildren(h('div', { class: 'od-screen', 'data-screen': state.screen }, kids));
     updateChrome();
+    if (ui && state.lookInside && !tray.hidden) {
+      tray.scrollTop = ui.scrollTop || 0;
+      if (ui.restoreFocus) {
+        tray.querySelector('.case-head .case-edit')?.focus({ preventScroll: true });
+        ui.restoreFocus = false;
+      }
+    }
   }
 
   // ---------------------------------------------------------------- wiring
@@ -11375,11 +13042,10 @@ function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSync, OpsZ
       SLOTS,
       FIXTURES,
       CATEGORY_META,
+      cases,
       onSynced(info) {
         if (info.changed) {
-          sync3D();
-          render();
-          if (state.searchQuery.trim()) runSearch(state.searchQuery);
+          refreshInventory();
         } else {
           updateChrome();
           if (state.screen === 'sheet' || state.screen === 'shop_sheet') render();
@@ -11400,10 +13066,7 @@ function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSync, OpsZ
         updateChrome();
         if (state.screen === 'ops' || state.screen === 'home') render();
       },
-      onApplySlotOverrides() {
-        sync3D();
-        render();
-      },
+      onApplySlotOverrides() { refreshInventory(); },
       onFocusSlot(slotId) {
         flyTo(slotId);
       },
@@ -11415,6 +13078,14 @@ function initOfficialDemo({ DataModel, SceneBuilder, UIWidgets, SheetsSync, OpsZ
   // ---------------------------------------------------------------- start
   sync3D();
   render();
+
+  if (recovery?.recovered?.length) {
+    showToast('Invalid organizer edits skipped');
+    for (const { slotId } of recovery.recovered) {
+      const slot = getSlot(slotId);
+      if (slot && caseUi(slot)) caseUi(slot).recovered = 'Invalid local edits were skipped. Check this layout.';
+    }
+  }
 
   // Support deep links from Zoom Team Chat cards (?slot=MC-2B, ?screen=ops, ?screen=zoom)
   try {
